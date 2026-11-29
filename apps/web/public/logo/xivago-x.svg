@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Xivago X mark: four flared, round-ended arms with a ring cut-out. Paths: xFill, xStroke, ringStroke. -->
+  <defs>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBF8EE"/>
+      <stop offset="100%" stop-color="#F1EBD6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6C873"/>
+      <stop offset="55%" stop-color="#B8892E"/>
+      <stop offset="100%" stop-color="#D9B65C"/>
+    </linearGradient>
+  </defs>
+  <path id="xFill" fill="url(#cream)" fill-rule="evenodd" d="M25.4 12.6Q50 42 74.6 12.6A9 9 0 0 1 87.4 25.4Q58 50 87.4 74.6A9 9 0 0 1 74.6 87.4Q50 58 25.4 87.4A9 9 0 0 1 12.6 74.6Q42 50 12.6 25.4A9 9 0 0 1 25.4 12.6ZM61 50A11 11 0 1 0 39 50A11 11 0 1 0 61 50Z"/>
+  <path id="xStroke" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round" d="M25.4 12.6Q50 42 74.6 12.6A9 9 0 0 1 87.4 25.4Q58 50 87.4 74.6A9 9 0 0 1 74.6 87.4Q50 58 25.4 87.4A9 9 0 0 1 12.6 74.6Q42 50 12.6 25.4A9 9 0 0 1 25.4 12.6Z"/>
+  <path id="ringStroke" fill="none" stroke="url(#gold)" stroke-width="5" d="M61 50A11 11 0 1 0 39 50A11 11 0 1 0 61 50Z"/>
+</svg>

@@ -17,6 +17,7 @@ export type SoundName =
   | "send" // chat message sent: soft whoosh-pop
   | "receive" // chat message arrived: gentle pluck
   | "pop" // reaction / small confirmation
+  | "reload" // pull-to-refresh armed: soft mechanical tick with a metallic shimmer
   | "error"; // something failed: low double buzz
 
 const PREF_KEY = "xivago:sounds";
@@ -103,6 +104,25 @@ function noiseWhoosh(dur = 0.18, gain = 0.12) {
   src.start();
 }
 
+/** A very short high-passed noise burst: the "click" of a mechanism. */
+function noiseTick(dur = 0.025, gain = 0.08) {
+  const ac = audio();
+  if (!ac) return;
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const filter = ac.createBiquadFilter();
+  filter.type = "highpass";
+  filter.frequency.value = 2200;
+  const g = ac.createGain();
+  g.gain.value = gain;
+  src.connect(filter).connect(g).connect(ac.destination);
+  src.start();
+}
+
 export function playSound(name: SoundName) {
   if (!soundsEnabled()) return;
   try {
@@ -150,6 +170,18 @@ export function playSound(name: SoundName) {
         break;
       case "pop":
         play([{ freq: 520, to: 880, start: 0, dur: 0.09, type: "sine" }], 0.18);
+        break;
+      case "reload":
+        // ~120ms at roughly -18 dB: a dry click, then a faint high ring
+        noiseTick(0.025, 0.08);
+        play(
+          [
+            { freq: 180, to: 120, start: 0, dur: 0.04, type: "square", gain: 0.5 },
+            { freq: 2637, start: 0.02, dur: 0.1, type: "sine", gain: 0.35 },
+            { freq: 3951, start: 0.03, dur: 0.08, type: "sine", gain: 0.18 },
+          ],
+          0.12,
+        );
         break;
       case "error":
         play([

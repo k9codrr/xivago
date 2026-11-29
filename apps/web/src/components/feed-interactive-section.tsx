@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/halo-tabs";
 import { useHaptic } from "@/components/ui/haptic";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
-import { motion } from "framer-motion";
 
 const IOS26_TABS_OPTICS: Partial<GlassOptics> = {
   strength: 0.08,
@@ -122,33 +121,6 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
 
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const filterMenuRef = React.useRef<HTMLDivElement>(null);
-  const [tabsShrunk, setTabsShrunk] = React.useState(false);
-
-  // Smooth scroll-shrink matching GlassBottomNav
-  React.useEffect(() => {
-    let lastScrollY = window.scrollY;
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const currentY = window.scrollY;
-        const delta = currentY - lastScrollY;
-        if (currentY > 60 && delta > 10) {
-          setTabsShrunk(true);
-          lastScrollY = currentY;
-        } else if (currentY <= 20 || delta < -10) {
-          setTabsShrunk(false);
-          lastScrollY = currentY;
-        }
-        ticking = false;
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Close the filter dropdown on outside tap
   React.useEffect(() => {
@@ -223,7 +195,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
           )}
         </div>
 
-        <div className="no-scrollbar flex snap-x snap-mandatory scroll-pl-5 gap-[18px] overflow-x-auto px-5 pb-2 pt-2">
+        <div data-swipe-zone className="no-scrollbar flex snap-x snap-mandatory scroll-pl-5 gap-[18px] overflow-x-auto px-5 pb-2 pt-2">
           {categoryCards.map((cat, i) => {
             const isSelected = selectedCategory === cat.id;
             return (
@@ -271,7 +243,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
 
         {/* Sub categories of the selected main category */}
         {selectedParent && (
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-5">
+          <div data-swipe-zone className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-5">
             {[{ id: null as string | null, name: "All" }, ...selectedParent.subCategories].map((sub) => (
               <button
                 key={sub.id ?? "all"}
@@ -300,18 +272,13 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
 
       {/* ── Filters & Demands ── */}
       <div className="relative space-y-5 px-4">
-        {/* Demands Tabs: floating liquid-glass segmented control, pinned while scrolling */}
+        {/* Demands Tabs: liquid-glass segmented control that stays in place */}
         <HaloTabs className="w-full gap-4" defaultValue="all">
           <div className="relative z-50 -mb-1 flex items-center justify-between px-1">
             <h2 className="text-[22px] font-bold leading-none tracking-[-0.02em] text-white">Posts</h2>
-            
+
           </div>
-          <motion.div
-            className="sticky top-[max(env(safe-area-inset-top),0.5rem)] z-40 flex w-full items-center gap-2"
-            style={{ transformOrigin: "top center" }}
-            animate={{ scale: tabsShrunk ? 0.92 : 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
-          >
+          <div className="relative z-40 flex w-full items-center gap-2">
             <Glass
               radius={24}
               optics={IOS26_TABS_OPTICS}
@@ -459,7 +426,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
           <HaloTabsContent value="all">
             <FeedList filters={activeFilters} />
           </HaloTabsContent>
@@ -471,6 +438,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
           </HaloTabsContent>
         </HaloTabs>
       </div>
+
     </div>
   );
 }

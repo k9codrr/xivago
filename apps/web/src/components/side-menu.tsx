@@ -6,8 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useUnreadNotifications } from "@/lib/use-unread-notifications";
 import {
   AudioLines,
+  Bell,
   Bookmark,
   Coins,
   Crown,
@@ -58,19 +60,23 @@ export function MenuButton({
   onClick,
   avatarUrl,
   name,
+  unreadCount = 0,
   className,
 }: {
   open: boolean;
   onClick: () => void;
   avatarUrl: string | null;
   name: string;
+  unreadCount?: number;
   className?: string;
 }) {
   return (
     <Haptic type="medium">
     <motion.button
       type="button"
-      aria-label={open ? "Close menu" : "Open menu"}
+      aria-label={
+        open ? "Close menu" : unreadCount > 0 ? `Open menu, ${unreadCount} unread notifications` : "Open menu"
+      }
       aria-expanded={open}
       onClick={onClick}
       whileTap={{ scale: 0.92 }}
@@ -85,13 +91,30 @@ export function MenuButton({
         alt={name}
         className="h-8 w-8 rounded-full bg-neutral-200 object-cover dark:bg-neutral-800"
       />
+      {unreadCount > 0 && !open && <UnreadBadge count={unreadCount} className="absolute -right-1.5 -top-1.5" />}
     </motion.button>
     </Haptic>
   );
 }
 
+/* Red unread-count pill, shared by the avatar trigger and the Notifications row */
+function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-[#FF3B30] px-[4px] text-[10px] font-bold leading-none text-white tabular-nums",
+        className,
+      )}
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 /* ── Menu items config ── */
 const MENU_ITEMS = [
+  { href: "/activity", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: User },
   // { href: "/premium", label: "Premium", icon: Crown },
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
@@ -127,6 +150,7 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
   const [joinedCommunities, setJoinedCommunities] = React.useState<JoinedCommunity[]>([]);
   const [mounted, setMounted] = React.useState(false);
   const router = useRouter();
+  const unreadCount = useUnreadNotifications();
 
   React.useEffect(() => setMounted(true), []);
 
@@ -277,6 +301,9 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
                         >
                           <Icon strokeWidth={1.8} />
                           <span>{label}</span>
+                          {href === "/activity" && unreadCount > 0 && (
+                            <UnreadBadge count={unreadCount} className="ml-auto h-[22px] min-w-[22px] border-0 text-[12px]" />
+                          )}
                         </SidebarMenuButton>
 
                         {href === "/communities" && joinedCommunities.length > 0 && (
@@ -356,6 +383,7 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
         onClick={() => setOpen((v) => !v)}
         avatarUrl={user.avatarUrl}
         name={user.name}
+        unreadCount={unreadCount}
       />
           {/* <ThemeToggle /> */}
 

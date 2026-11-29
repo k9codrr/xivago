@@ -36,6 +36,7 @@ import { withPriceUnit } from "@/lib/price-units";
 import { serviceAreaLabel } from "@/lib/service-area";
 import { calculateSlotPrice } from "@/lib/slot-pricing";
 import { cn } from "@/lib/utils";
+import { AuroraSlider } from "@/components/ui/aurora-slider";
 import type { CreditAuth } from "@/lib/validation/tpin";
 
 const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
@@ -124,6 +125,10 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
   const isFilled = bids.length >= maxSlots;
   const isOpen = demand.status === "OPEN";
   const slotPrice = calculateSlotPrice(demand.budgetMax, demand.budgetMin);
+  const isOffer = demand.postType === "PROMOTE";
+  const isOwnPost = Boolean(me && demand.author.id === me.id);
+  // Offer posts can be chatted with directly when the provider is visible.
+  const canDirectChat = isOffer && !demand.authorHidden && Boolean(demand.author.id);
 
   const budgetLabel = withPriceUnit(formatBudgetRange(demand.budgetMin, demand.budgetMax), demand.priceUnit);
   const displayName = demand.author.companyName ?? demand.author.name;
@@ -195,22 +200,52 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
     router.refresh();
   }
 
-  async function handleChat() {
-    if (openingChat) return;
+  /** Opens the chat that came with this post's response spot. Resolves whether it worked. */
+  async function handleChat(): Promise<boolean> {
+    if (openingChat) return false;
     setOpeningChat(true);
     try {
       const res = await fetch(`/api/demands/${demand.id}/conversation`);
       const data = await res.json();
       if (!res.ok) {
         toast.error(data?.error?.message ?? "Could not open this chat.");
-        return;
+        return false;
       }
       onClose();
       router.push(`/chats/${data.conversation.id}`);
+      return true;
     } catch {
       toast.error("Could not open chat.");
+      return false;
     } finally {
       setOpeningChat(false);
+    }
+  }
+
+  /** Offer posts: a direct chat with the provider, no response spot needed. */
+  async function handleDirectChat(): Promise<boolean> {
+    if (!me) {
+      toast.info("Log in to chat with this provider.");
+      router.push(`/login?callbackUrl=/demands/${demand.id}`);
+      return false;
+    }
+    try {
+      const res = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: demand.author.id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.conversation?.id) {
+        toast.error(data?.error?.message ?? "Could not open this chat.");
+        return false;
+      }
+      onClose();
+      router.push(`/chats/${data.conversation.id}`);
+      return true;
+    } catch {
+      toast.error("Could not open chat.");
+      return false;
     }
   }
 
@@ -492,7 +527,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                     Bids · {bids.length} of {maxSlots}
                   </p>
                   <span className="text-[13px] font-semibold text-[#FF9F0A]">
-                    ₹{slotPrice.rupees} / slot
+                    {slotPrice.credits.toLocaleString("en-IN")} credits / slot
                   </span>
                 </div>
                 <div className="rounded-[14px] bg-white/[0.08] p-3">
@@ -523,43 +558,47 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
             <DemandStatsPanel demandId={demand.id} openedFromCard tone="glass" />
           </div>
 
-          {/* ── Fixed bottom buttons: Grab Spot / Chat + Make Offer ── */}
-          {isOpen && (slotsEnabled || alreadyHolds) && (
+          {/* ── Fixed bottom bar: slide to grab a spot (requests) or swipe to chat (offers / held spots) + Make Offer ── */}
+          {isOpen && !isOwnPost && (alreadyHolds || canDirectChat || slotsEnabled) && (
             <div className="shrink-0 border-t border-white/15 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
               <div className="flex items-center gap-2.5">
-                {alreadyHolds ? (
-                  <button
-                    type="button"
-                    onClick={handleChat}
-                    disabled={openingChat}
-                    className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#30D158] text-[16px] font-semibold text-white transition active:scale-[0.98]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    {openingChat ? "Opening…" : "Chat"}
-                  </button>
-                ) : slotsEnabled ? (
-                  <button
-                    type="button"
-                    onClick={handleGrabSpot}
+                {alreadyHolds || canDirectChat ? (
+                  <AuroraSlider
+                    className="min-w-0 flex-1"
+                    label="Swipe to chat"
+                    icon={<MessageCircle className="h-5 w-5" strokeWidth={2.4} />}
+                    workingLabel="Opening chat…"
+                    doneLabel="Chat open"
+                    onComplete={alreadyHolds ? handleChat : handleDirectChat}
+                  />
+                ) : (
+                  <AuroraSlider
+                    className="min-w-0 flex-1"
+                    label="Slide to grab spot"
+                    detail={`${slotPrice.credits.toLocaleString("en-IN")} credits`}
+                    icon={<Wallet className="h-5 w-5" strokeWidth={2.4} />}
+                    workingLabel="Opening checkout…"
                     disabled={isFilled}
-                    className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#30D158] text-[16px] font-semibold text-white transition active:scale-[0.98] disabled:bg-white/15 disabled:text-white/40"
-                  >
-                    {isFilled ? "Spots Filled" : `Grab Spot · ₹${slotPrice.rupees}`}
-                  </button>
-                ) : null}
+                    disabledLabel="Spots filled"
+                    onComplete={() => {
+                      handleGrabSpot();
+                      return null;
+                    }}
+                  />
+                )}
 
                 <button
                   type="button"
                   onClick={handleMakeOffer}
+                  aria-label="Make offer"
                   className={cn(
-                    "flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] text-[16px] font-semibold transition active:scale-[0.98]",
+                    "flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.94]",
                     alreadyHolds
-                      ? "bg-[#0A84FF] text-white"
-                      : "border border-white/20 bg-white/[0.08] text-white/80",
+                      ? "bg-[#0A84FF] text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]"
+                      : "border border-white/15 bg-white/[0.08] text-white/85",
                   )}
                 >
-                  <Sparkles className="h-4 w-4" />
-                  Make Offer
+                  <Sparkles className="h-5 w-5" />
                 </button>
               </div>
             </div>

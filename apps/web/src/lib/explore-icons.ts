@@ -1,24 +1,54 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { MetalStyle } from "@/components/category-icons/kit";
 
 /**
  * Which 3D icon set the Explore page cards use. Saved per device in
  * localStorage; the page re-renders when it changes, including in other tabs.
  *
- * - "color":     colourful 3D icons            (public/explore)
- * - "metal":     chrome / gold metallic icons  (public/explore/metal)
- * - "pinterest": Pinterest picks, bg removed   (public/explore/pinterest) — default
+ * - "color":           colourful 3D icons            (public/explore)
+ * - "metal":           chrome / gold metallic icons  (public/explore/metal)
+ * - "pinterest":       Pinterest picks, bg removed   (public/explore/pinterest) — default
+ * - "blue-gold":       3D metal — Navy with gold trim
+ * - "chrome-gold":     3D metal — Polished silver & gold
+ * - "white-blue-gold": 3D metal — Porcelain with cobalt & gold
+ * - "black-gold":      3D metal — Matte black & gold
  */
-export type ExploreIconSet = "color" | "metal" | "pinterest";
+export type ExploreIconSet =
+  | "color"
+  | "metal"
+  | "pinterest"
+  | MetalStyle;
 
-export const EXPLORE_ICON_SETS: ExploreIconSet[] = ["color", "metal", "pinterest"];
+export const EXPLORE_ICON_SETS: ExploreIconSet[] = [
+  "color",
+  "metal",
+  "pinterest",
+  "blue-gold",
+  "chrome-gold",
+  "white-blue-gold",
+  "black-gold",
+];
 
-export const EXPLORE_ICON_BASE: Record<ExploreIconSet, string> = {
+export type ExplorePngSet = "color" | "metal" | "pinterest";
+
+export const EXPLORE_ICON_BASE: Record<ExplorePngSet, string> = {
   color: "/explore",
   metal: "/explore/metal",
   pinterest: "/explore/pinterest",
 };
+
+const METAL_STYLES: ReadonlySet<string> = new Set<MetalStyle>([
+  "blue-gold",
+  "chrome-gold",
+  "white-blue-gold",
+  "black-gold",
+]);
+
+export function isExploreMetalStyle(set: ExploreIconSet): set is MetalStyle {
+  return METAL_STYLES.has(set);
+}
 
 /** Flip to true once public/explore/pinterest/*.png is filled in (same file names as the other sets). */
 export const PINTEREST_ICONS_READY = true;
@@ -29,9 +59,10 @@ const DEFAULT_SET: ExploreIconSet = "pinterest";
 
 function read(): ExploreIconSet {
   try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-    if (value === "color" || value === "metal") return value;
-    if (value === "pinterest" && PINTEREST_ICONS_READY) return value;
+    const value = window.localStorage.getItem(STORAGE_KEY) as ExploreIconSet | null;
+    if (!value) return DEFAULT_SET;
+    if (value === "pinterest" && !PINTEREST_ICONS_READY) return DEFAULT_SET;
+    if (EXPLORE_ICON_SETS.includes(value)) return value;
     return DEFAULT_SET;
   } catch {
     return DEFAULT_SET;

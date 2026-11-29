@@ -8,6 +8,8 @@ import { motion } from "motion/react";
 import { ConfettiBurst } from "@/components/confetti-burst";
 import { playSound } from "@/lib/sounds";
 import { AddCreditsModal } from "@/components/add-credits-modal";
+import { AuroraSlider } from "@/components/ui/aurora-slider";
+import { GlassMorph } from "@/components/ui/glass-morph";
 import { AnimatedTicket } from "@/components/ui/animated-ticket";
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { haptic } from "@/lib/haptics";
@@ -359,300 +361,313 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
               : "rounded-t-3xl bg-[#0a0a0a]",
           )}
         >
-          {stage === "loading" && (
-            <>
-              <DrawerTitle className="sr-only">Preparing payment</DrawerTitle>
-              <DrawerDescription className="sr-only">Loading your wallet</DrawerDescription>
-              <div className="flex justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
-              </div>
-            </>
-          )}
+          {/* Each step change dissolves into iridescent glass and resolves into the next */}
+          <GlassMorph
+            trigger={stage}
+            tint={stage === "success" ? "green" : "neutral"}
+            halo={stage === "success"}
+            animateHeight={false}
+            className="flex min-h-0 flex-1 flex-col rounded-[inherit]"
+            contentClassName="flex min-h-0 flex-1 flex-col"
+          >
+            {stage === "loading" && (
+              <>
+                <DrawerTitle className="sr-only">Preparing payment</DrawerTitle>
+                <DrawerDescription className="sr-only">Loading your wallet</DrawerDescription>
+                <div className="flex justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
+                </div>
+              </>
+            )}
 
-          {stage === "confirm" && (
-            <>
-              <DrawerHeader className="text-left">
-                <DrawerTitle className="text-lg font-bold text-white">Confirm payment</DrawerTitle>
-                <DrawerDescription className="line-clamp-2 text-neutral-400">{title}</DrawerDescription>
-              </DrawerHeader>
+            {stage === "confirm" && (
+              <>
+                <DrawerHeader className="text-left">
+                  <DrawerTitle className="text-lg font-bold text-white">Confirm payment</DrawerTitle>
+                  <DrawerDescription className="line-clamp-2 text-neutral-400">{title}</DrawerDescription>
+                </DrawerHeader>
 
-              <div className="space-y-3 px-4">
-                <div className="py-2 text-center">
-                  <p className="text-4xl font-bold tracking-tight">{total.toLocaleString("en-IN")}</p>
-                  <p className="mt-1 text-sm text-neutral-400">credits (₹{total.toLocaleString("en-IN")})</p>
+                <div className="space-y-3 px-4">
+                  <div className="py-2 text-center">
+                    <p className="text-4xl font-bold tracking-tight">{total.toLocaleString("en-IN")}</p>
+                    <p className="mt-1 text-sm text-neutral-400">credits</p>
+                  </div>
+
+                  <dl className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-3.5 text-sm">
+                    {items.map((item) => (
+                      <div key={item.label} className="flex justify-between gap-3">
+                        <dt className="text-neutral-400">{item.label}</dt>
+                        <dd className="shrink-0 font-medium">{item.credits.toLocaleString("en-IN")} credits</dd>
+                      </div>
+                    ))}
+                    <div className="flex justify-between gap-3 border-t border-neutral-800 pt-2">
+                      <dt className="text-neutral-400">Wallet balance</dt>
+                      <dd className="flex shrink-0 items-center gap-1 font-medium">
+                        <Coins className="h-3.5 w-3.5 text-amber-400" /> {balance.toLocaleString("en-IN")} credits
+                      </dd>
+                    </div>
+                    {shortBy <= 0 && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-neutral-400">Balance after payment</dt>
+                        <dd className="shrink-0 font-medium">{(balance - total).toLocaleString("en-IN")} credits</dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  {shortBy > 0 && (
+                    <p className="text-center text-sm font-medium text-rose-400">
+                      You&apos;re short by {shortBy.toLocaleString("en-IN")} credits.
+                    </p>
+                  )}
                 </div>
 
-                <dl className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-3.5 text-sm">
-                  {items.map((item) => (
-                    <div key={item.label} className="flex justify-between gap-3">
-                      <dt className="text-neutral-400">{item.label}</dt>
-                      <dd className="shrink-0 font-medium">{item.credits.toLocaleString("en-IN")} credits</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-3 border-t border-neutral-800 pt-2">
-                    <dt className="text-neutral-400">Wallet balance</dt>
-                    <dd className="flex shrink-0 items-center gap-1 font-medium">
-                      <Coins className="h-3.5 w-3.5 text-amber-400" /> {balance.toLocaleString("en-IN")} credits
-                    </dd>
-                  </div>
-                  {shortBy <= 0 && (
-                    <div className="flex justify-between gap-3">
-                      <dt className="text-neutral-400">Balance after payment</dt>
-                      <dd className="shrink-0 font-medium">{(balance - total).toLocaleString("en-IN")} credits</dd>
-                    </div>
-                  )}
-                </dl>
-
-                {shortBy > 0 && (
-                  <p className="text-center text-sm font-medium text-rose-400">
-                    You&apos;re short by {shortBy.toLocaleString("en-IN")} credits.
-                  </p>
-                )}
-              </div>
-
-              <DrawerFooter>
-                {shortBy > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setTopUpOpen(true)}
-                    className="w-full rounded-2xl bg-amber-400 py-3.5 text-sm font-bold text-black active:scale-[0.98]"
-                  >
-                    Add credits
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={continueFromConfirm}
-                    className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98]"
-                  >
-                    Continue to pay {total.toLocaleString("en-IN")} credits
-                  </button>
-                )}
-                <button type="button" onClick={onClose} className="py-2 text-sm font-medium text-neutral-400">
-                  Cancel
-                </button>
-              </DrawerFooter>
-            </>
-          )}
-
-          {stage === "enter-pin" && (
-            <PinStep
-              icon={<Lock className="h-5 w-5" />}
-              heading="Enter your T-PIN"
-              sub={`To pay ${total.toLocaleString("en-IN")} credits`}
-              onBack={() => setStage("confirm")}
-              error={error}
-              footer={
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null);
-                    setStage("forgot");
-                  }}
-                  className="py-2 text-sm font-medium text-amber-400"
-                >
-                  Forgot T-PIN?
-                </button>
-              }
-            >
-              <PinInput value={pin} onChange={handlePinEntry} disabled={Boolean(lockedUntil)} shake={shake} />
-              {lockedUntil && !error && (
-                <p className="mt-3 text-center text-sm text-rose-400">
-                  Locked until {lockedUntil.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. You can reset your T-PIN to pay now.
-                </p>
-              )}
-            </PinStep>
-          )}
-
-          {stage === "new-pin" && (
-            <PinStep
-              icon={<ShieldCheck className="h-5 w-5" />}
-              heading={proof ? "Choose a new T-PIN" : "Create your T-PIN"}
-              sub={`${TPIN_LENGTH} digits. You'll enter it every time you pay with credits.`}
-              onBack={() => {
-                setProof(null);
-                setStage(status?.isSet ? "enter-pin" : "confirm");
-              }}
-              error={error}
-            >
-              <PinInput value={pin} onChange={handleNewPin} shake={shake} />
-            </PinStep>
-          )}
-
-          {stage === "repeat-pin" && (
-            <PinStep
-              icon={<ShieldCheck className="h-5 w-5" />}
-              heading="Enter it once more"
-              sub="Just to be sure."
-              onBack={() => {
-                setPin("");
-                setStage("new-pin");
-              }}
-              error={error}
-            >
-              <PinInput value={pin} onChange={(v) => void handleRepeatPin(v)} disabled={busy} shake={shake} />
-              {busy && <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-neutral-400" />}
-            </PinStep>
-          )}
-
-          {stage === "forgot" && (
-            <PinStep
-              icon={<Lock className="h-5 w-5" />}
-              heading="Reset your T-PIN"
-              sub={
-                status?.canResetWithOtp
-                  ? otpSentTo
-                    ? `Enter the code we sent on WhatsApp to ${otpSentTo}.`
-                    : "We'll send a code to your verified WhatsApp number."
-                  : "Confirm your account password. If you signed up with Facebook, contact support from the Help Center."
-              }
-              onBack={() => {
-                setError(null);
-                setStage("enter-pin");
-              }}
-              error={error}
-            >
-              <div className="space-y-3">
-                {status?.canResetWithOtp ? (
-                  otpSentTo ? (
-                    <input
-                      autoFocus
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      aria-label="WhatsApp code"
-                      placeholder="6-digit code"
-                      value={resetCode}
-                      onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-center text-lg tracking-[0.3em] outline-none focus:border-amber-400"
-                    />
-                  ) : (
+                <DrawerFooter>
+                  {shortBy > 0 ? (
                     <button
                       type="button"
-                      disabled={busy}
-                      onClick={() => void sendResetCode()}
-                      className="flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                      onClick={() => setTopUpOpen(true)}
+                      className="w-full rounded-2xl bg-amber-400 py-3.5 text-sm font-bold text-black active:scale-[0.98]"
                     >
-                      {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}
+                      Add credits
                     </button>
-                  )
-                ) : (
-                  <input
-                    autoFocus
-                    type="password"
-                    autoComplete="current-password"
-                    aria-label="Account password"
-                    placeholder="Account password"
-                    value={resetPassword}
-                    onChange={(e) => setResetPassword(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 outline-none focus:border-amber-400"
-                  />
-                )}
-                {(otpSentTo || !status?.canResetWithOtp) && (
+                  ) : (
+                    <AuroraSlider
+                      label="Slide to pay"
+                      detail={`${total.toLocaleString("en-IN")} credits`}
+                      icon={<Coins className="h-5 w-5" strokeWidth={2.4} />}
+                      workingLabel="Securing payment…"
+                      onComplete={() => {
+                        continueFromConfirm();
+                        return null;
+                      }}
+                    />
+                  )}
+                  <button type="button" onClick={onClose} className="py-2 text-sm font-medium text-neutral-400">
+                    Cancel
+                  </button>
+                </DrawerFooter>
+              </>
+            )}
+
+            {stage === "enter-pin" && (
+              <PinStep
+                icon={<Lock className="h-5 w-5" />}
+                heading="Enter your T-PIN"
+                sub={`To pay ${total.toLocaleString("en-IN")} credits`}
+                onBack={() => setStage("confirm")}
+                error={error}
+                footer={
                   <button
                     type="button"
-                    disabled={status?.canResetWithOtp ? resetCode.length !== 6 : !resetPassword}
-                    onClick={submitProof}
-                    className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                    onClick={() => {
+                      setError(null);
+                      setStage("forgot");
+                    }}
+                    className="py-2 text-sm font-medium text-amber-400"
                   >
-                    Continue
+                    Forgot T-PIN?
                   </button>
+                }
+              >
+                <PinInput value={pin} onChange={handlePinEntry} disabled={Boolean(lockedUntil)} shake={shake} />
+                {lockedUntil && !error && (
+                  <p className="mt-3 text-center text-sm text-rose-400">
+                    Locked until {lockedUntil.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. You can reset your T-PIN to pay now.
+                  </p>
                 )}
-              </div>
-            </PinStep>
-          )}
+              </PinStep>
+            )}
 
-          {stage === "processing" && (
-            <>
-              <DrawerTitle className="sr-only">Processing payment</DrawerTitle>
-              <DrawerDescription className="sr-only">Please wait while your payment goes through</DrawerDescription>
-              <div className="flex flex-col items-center gap-4 py-14" role="status">
-                {/* PIN accepted: the lock opens, then credits flow out on a progress ring. */}
-                <span className="relative flex h-24 w-24 items-center justify-center">
-                  <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-                    <circle cx="50" cy="50" r="44" stroke="rgba(251,191,36,0.15)" strokeWidth="6" fill="none" />
-                    <motion.circle
-                      cx="50"
-                      cy="50"
-                      r="44"
-                      stroke="#fbbf24"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      fill="none"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: [0, 0.7, 0.92] }}
-                      transition={{ duration: 2.4, times: [0, 0.4, 1], ease: "easeOut" }}
+            {stage === "new-pin" && (
+              <PinStep
+                icon={<ShieldCheck className="h-5 w-5" />}
+                heading={proof ? "Choose a new T-PIN" : "Create your T-PIN"}
+                sub={`${TPIN_LENGTH} digits. You'll enter it every time you pay with credits.`}
+                onBack={() => {
+                  setProof(null);
+                  setStage(status?.isSet ? "enter-pin" : "confirm");
+                }}
+                error={error}
+              >
+                <PinInput value={pin} onChange={handleNewPin} shake={shake} />
+              </PinStep>
+            )}
+
+            {stage === "repeat-pin" && (
+              <PinStep
+                icon={<ShieldCheck className="h-5 w-5" />}
+                heading="Enter it once more"
+                sub="Just to be sure."
+                onBack={() => {
+                  setPin("");
+                  setStage("new-pin");
+                }}
+                error={error}
+              >
+                <PinInput value={pin} onChange={(v) => void handleRepeatPin(v)} disabled={busy} shake={shake} />
+                {busy && <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-neutral-400" />}
+              </PinStep>
+            )}
+
+            {stage === "forgot" && (
+              <PinStep
+                icon={<Lock className="h-5 w-5" />}
+                heading="Reset your T-PIN"
+                sub={
+                  status?.canResetWithOtp
+                    ? otpSentTo
+                      ? `Enter the code we sent on WhatsApp to ${otpSentTo}.`
+                      : "We'll send a code to your verified WhatsApp number."
+                    : "Confirm your account password. If you signed up with Facebook, contact support from the Help Center."
+                }
+                onBack={() => {
+                  setError(null);
+                  setStage("enter-pin");
+                }}
+                error={error}
+              >
+                <div className="space-y-3">
+                  {status?.canResetWithOtp ? (
+                    otpSentTo ? (
+                      <input
+                        autoFocus
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        aria-label="WhatsApp code"
+                        placeholder="6-digit code"
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-center text-lg tracking-[0.3em] outline-none focus:border-amber-400"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void sendResetCode()}
+                        className="flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                      >
+                        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}
+                      </button>
+                    )
+                  ) : (
+                    <input
+                      autoFocus
+                      type="password"
+                      autoComplete="current-password"
+                      aria-label="Account password"
+                      placeholder="Account password"
+                      value={resetPassword}
+                      onChange={(e) => setResetPassword(e.target.value)}
+                      className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 outline-none focus:border-amber-400"
                     />
-                  </svg>
-                  <motion.span
-                    className="absolute flex items-center justify-center text-emerald-400"
-                    initial={{ scale: 1, opacity: 1 }}
-                    animate={{ scale: [1, 1.15, 0], opacity: [1, 1, 0] }}
-                    transition={{ duration: 0.7, times: [0, 0.5, 1] }}
-                  >
-                    <LockOpen className="h-9 w-9" />
-                  </motion.span>
-                  <motion.span
-                    className="absolute"
-                    initial={{ scale: 0, rotate: -90 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 16, delay: 0.6 }}
-                  >
-                    <Coins className="h-9 w-9 text-amber-400" />
-                  </motion.span>
-                  {[0, 1, 2, 3, 4].map((i) => (
+                  )}
+                  {(otpSentTo || !status?.canResetWithOtp) && (
+                    <button
+                      type="button"
+                      disabled={status?.canResetWithOtp ? resetCode.length !== 6 : !resetPassword}
+                      onClick={submitProof}
+                      className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                    >
+                      Continue
+                    </button>
+                  )}
+                </div>
+              </PinStep>
+            )}
+
+            {stage === "processing" && (
+              <>
+                <DrawerTitle className="sr-only">Processing payment</DrawerTitle>
+                <DrawerDescription className="sr-only">Please wait while your payment goes through</DrawerDescription>
+                <div className="flex flex-col items-center gap-4 py-14" role="status">
+                  {/* PIN accepted: the lock opens, then credits flow out on a progress ring. */}
+                  <span className="relative flex h-24 w-24 items-center justify-center">
+                    <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
+                      <circle cx="50" cy="50" r="44" stroke="rgba(251,191,36,0.15)" strokeWidth="6" fill="none" />
+                      <motion.circle
+                        cx="50"
+                        cy="50"
+                        r="44"
+                        stroke="#fbbf24"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        fill="none"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: [0, 0.7, 0.92] }}
+                        transition={{ duration: 2.4, times: [0, 0.4, 1], ease: "easeOut" }}
+                      />
+                    </svg>
                     <motion.span
-                      key={i}
-                      className="absolute h-2.5 w-2.5 rounded-full bg-amber-300"
-                      initial={{ opacity: 0, x: 0, y: 0 }}
-                      animate={{ opacity: [0, 1, 0], x: [0, (i - 2) * 22], y: [0, -60 - (i % 2) * 14] }}
-                      transition={{ duration: 0.9, delay: 0.8 + i * 0.12, repeat: Infinity, repeatDelay: 0.5 }}
-                    />
-                  ))}
-                </span>
-                <motion.p
-                  className="text-sm font-semibold"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                >
-                  PIN verified · paying {total.toLocaleString("en-IN")} credits…
-                </motion.p>
-                <p className="text-xs text-neutral-500">Please don&apos;t close the app.</p>
-              </div>
-            </>
-          )}
+                      className="absolute flex items-center justify-center text-emerald-400"
+                      initial={{ scale: 1, opacity: 1 }}
+                      animate={{ scale: [1, 1.15, 0], opacity: [1, 1, 0] }}
+                      transition={{ duration: 0.7, times: [0, 0.5, 1] }}
+                    >
+                      <LockOpen className="h-9 w-9" />
+                    </motion.span>
+                    <motion.span
+                      className="absolute"
+                      initial={{ scale: 0, rotate: -90 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 16, delay: 0.6 }}
+                    >
+                      <Coins className="h-9 w-9 text-amber-400" />
+                    </motion.span>
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="absolute h-2.5 w-2.5 rounded-full bg-amber-300"
+                        initial={{ opacity: 0, x: 0, y: 0 }}
+                        animate={{ opacity: [0, 1, 0], x: [0, (i - 2) * 22], y: [0, -60 - (i % 2) * 14] }}
+                        transition={{ duration: 0.9, delay: 0.8 + i * 0.12, repeat: Infinity, repeatDelay: 0.5 }}
+                      />
+                    ))}
+                  </span>
+                  <motion.p
+                    className="text-sm font-semibold"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    PIN verified · paying {total.toLocaleString("en-IN")} credits…
+                  </motion.p>
+                  <p className="text-xs text-neutral-500">Please don&apos;t close the app.</p>
+                </div>
+              </>
+            )}
 
-          {stage === "success" && paid?.invoice && (
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-              <ConfettiBurst className="z-20" originY="12%" />
-              <DrawerTitle className="sr-only">Payment successful</DrawerTitle>
-              <DrawerDescription className="sr-only">Invoice {paid.invoice.number}</DrawerDescription>
-              {/* vaul turns touch scrolling off on the drawer, so the ticket has to be its own scroller. */}
-              <div data-vaul-no-drag className="flex min-h-0 flex-1 touch-pan-y justify-center overflow-y-auto overscroll-contain px-6 pb-3 pt-4">
-                <AnimatedTicket
-                  className="h-fit"
-                  invoiceNumber={paid.invoice.number}
-                  credits={paid.invoice.totalCredits}
-                  date={new Date(paid.invoice.createdAt)}
-                  billedTo={paid.invoice.billedToName}
-                  balanceAfter={paid.invoice.balanceAfter}
-                />
+            {stage === "success" && paid?.invoice && (
+              <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+                <ConfettiBurst className="z-20" originY="12%" />
+                <DrawerTitle className="sr-only">Payment successful</DrawerTitle>
+                <DrawerDescription className="sr-only">Invoice {paid.invoice.number}</DrawerDescription>
+                {/* vaul turns touch scrolling off on the drawer, so the ticket has to be its own scroller. */}
+                <div data-vaul-no-drag className="flex min-h-0 flex-1 touch-pan-y justify-center overflow-y-auto overscroll-contain px-6 pb-3 pt-4">
+                  <AnimatedTicket
+                    className="h-fit"
+                    invoiceNumber={paid.invoice.number}
+                    credits={paid.invoice.totalCredits}
+                    date={new Date(paid.invoice.createdAt)}
+                    billedTo={paid.invoice.billedToName}
+                    balanceAfter={paid.invoice.balanceAfter}
+                  />
+                </div>
+                {/* Outside the scroller, so a way out is on screen at any height. */}
+                <div className="z-10 mx-auto flex w-full max-w-sm shrink-0 flex-col gap-1 px-6 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => finish(true)}
+                    className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98]"
+                  >
+                    View invoice
+                  </button>
+                  <button type="button" onClick={() => finish(false)} className="py-2.5 text-sm font-medium text-neutral-300">
+                    Done
+                  </button>
+                </div>
               </div>
-              {/* Outside the scroller, so a way out is on screen at any height. */}
-              <div className="z-10 mx-auto flex w-full max-w-sm shrink-0 flex-col gap-1 px-6 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => finish(true)}
-                  className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98]"
-                >
-                  View invoice
-                </button>
-                <button type="button" onClick={() => finish(false)} className="py-2.5 text-sm font-medium text-neutral-300">
-                  Done
-                </button>
-              </div>
-            </div>
-          )}
+            )}
+          </GlassMorph>
         </DrawerContent>
       </Drawer>
 

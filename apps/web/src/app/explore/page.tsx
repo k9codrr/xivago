@@ -1152,7 +1152,8 @@ import {
   Gift, Flame, ShoppingBag, Layers, Plus, Wallet, ArrowUpRight, Trophy, Archive, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useExploreIcons, EXPLORE_ICON_BASE } from "@/lib/explore-icons";
+import { useExploreIcons, EXPLORE_ICON_BASE, isExploreMetalStyle } from "@/lib/explore-icons";
+import { ExploreMetalSvg } from "@/components/explore/explore-icon-art";
 import { AppHeader } from "@/components/app-header";
 import { ExploreHero } from "@/components/explore/explore-hero";
 import { ExploreQuickActions } from "@/components/explore/explore-quick-actions";
@@ -1216,6 +1217,8 @@ export default function Explore() {
           header={
             /* Shared top bar: avatar (side menu) · logo · search + notifications */
             <AppHeader
+              /* This page pins its own search bar */
+              dockSearchOnScroll={false}
               user={{
                 name: displayName,
                 handle: (displayName || "user").toLowerCase().replace(/\s+/g, ""),
@@ -1482,6 +1485,15 @@ function SectionHeader({ eyebrow, title, href }: { eyebrow: string; title: strin
  *  Pinterest) is the user's choice in Settings → Explore icons. */
 function Icon3D({ src, className }: { src: string; className?: string }) {
   const set = useExploreIcons();
+  if (isExploreMetalStyle(set)) {
+    return (
+      <ExploreMetalSvg
+        name={src}
+        style={set}
+        className={cn("pointer-events-none absolute select-none drop-shadow-[0_10px_16px_rgba(0,0,0,0.7)]", className)}
+      />
+    );
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -1503,10 +1515,11 @@ function Icon3D({ src, className }: { src: string; className?: string }) {
  *  `color` is the tint used for the colour / Pinterest icon sets. */
 function Glow({ className, color }: { className?: string; color?: string }) {
   const set = useExploreIcons();
+  const isMetallic = set === "metal" || isExploreMetalStyle(set);
   return (
     <span
       aria-hidden
-      className={cn("pointer-events-none absolute h-24 w-24 rounded-full blur-2xl", className, set !== "metal" && color)}
+      className={cn("pointer-events-none absolute h-24 w-24 rounded-full blur-2xl", className, !isMetallic && color)}
     />
   );
 }
@@ -1528,8 +1541,12 @@ function RowLink({ href, src, title, sub, badge }: { href: string; src: string; 
   const set = useExploreIcons();
   return (
     <Link href={href} className="flex items-center gap-3.5 border-b border-white/[0.06] px-4 py-3.5 last:border-b-0 active:bg-white/[0.03]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${EXPLORE_ICON_BASE[set]}/${src}.png`} alt="" aria-hidden loading="lazy" className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" />
+      {isExploreMetalStyle(set) ? (
+        <ExploreMetalSvg name={src} style={set} className="h-9 w-9 shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" />
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={`${EXPLORE_ICON_BASE[set]}/${src}.png`} alt="" aria-hidden loading="lazy" className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" />
+      )}
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[14px] font-semibold text-[#f1f1f3]">
           {title}

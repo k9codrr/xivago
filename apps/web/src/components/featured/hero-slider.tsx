@@ -85,6 +85,7 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
 
   return (
     <div
+      data-swipe-zone
       className="relative overflow-hidden rounded-[30px] bg-[#1C1C1E] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.06)] animate-in fade-in zoom-in-95 duration-700"
       onPointerDown={() => (pausedRef.current = true)}
       onPointerUp={() => (pausedRef.current = false)}

@@ -191,6 +191,7 @@ export function StackHero({ slides }: { slides: HeroSlideData[] }) {
     // Bleeds to the screen edges so the cards flying out aren't clipped mid-page.
     <div className="-mx-4 -my-4 overflow-hidden px-4 py-4 animate-in fade-in zoom-in-95 duration-700">
       <div
+        data-swipe-zone
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured requests"

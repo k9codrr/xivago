@@ -89,7 +89,9 @@ export function LocationHeader({ greeting }: { greeting: string }) {
     setPickerOpen(false);
   }, []);
 
-  const displayName = savedLocation?.name ?? (geo.lat ? "Current location" : "Set your location");
+  // One place only: "Sector 18, Noida" -> "Sector 18".
+  const displayName =
+    savedLocation?.name?.split(",")[0]?.trim() || (geo.lat ? "Current location" : "Set your location");
 
   return (
     <div className="mt-3 px-1 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -97,13 +99,14 @@ export function LocationHeader({ greeting }: { greeting: string }) {
       <button
         type="button"
         onClick={() => setPickerOpen(true)}
-        className=" flex items-center gap-2 text-left active:opacity-70"
+        title={savedLocation?.name}
+        className="flex max-w-full min-w-0 items-center gap-2 text-left active:opacity-70"
       >
         <MapPin className="h-5 w-5 shrink-0 text-[#0A84FF]" />
-        <span className="truncate text-[28px] font-bold leading-[1.1] tracking-[-0.025em] text-white">
+        <span className="min-w-0 truncate whitespace-nowrap text-[20px] font-semibold leading-[1.2] tracking-[-0.015em] text-white">
           {displayName}
         </span>
-        <ChevronDown className="h-5 w-5 shrink-0 text-white/50" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-white/50" />
       </button>
       {savedLocation?.secondary && (
         <p className=" pl-7 text-[13px] text-[#EBEBF5]/45">{savedLocation.secondary}</p>

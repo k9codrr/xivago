@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BottomNav } from "@/components/bottom-nav";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
-import { Geist } from "next/font/google";
+import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { PostModalProvider } from "@/components/post-modal-provider";
 import { ConsentGate } from "@/components/consent-gate";
@@ -12,6 +12,7 @@ import { SwipeNavigator } from "@/components/swipe-navigator";
 import { GlobalHaptics } from "@/components/global-haptics";
 import { NativeKeyboard } from "@/components/native-keyboard";
 import { LogoPullToRefresh } from "@/components/logo-pull-to-refresh";
+import { PlatformClasses } from "@/components/platform-classes";
 import { TabShell } from "@/components/tab-shell";
 import FeedTabs from "@/components/feed-tabs";
 import ChatsListPage from "@/app/chats/page";
@@ -19,6 +20,8 @@ import ForumPage from "@/app/forum/page";
 import ExplorePage from "@/app/explore/page";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+/** "ivago" wordmark in the header logo: bold, italic, rounded geometric sans. */
+const wordmark = Plus_Jakarta_Sans({ subsets: ["latin"], weight: "800", style: "italic", variable: "--font-wordmark" });
 
 export const metadata: Metadata = {
   title: {
@@ -59,12 +62,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, wordmark.variable)}>
       <body className="min-h-dvh dark">
         <ThemeProvider>
           <Providers>
             <PostModalProvider>
               <ServiceWorkerRegistration />
+              <PlatformClasses />
               <ConsentGate />
               <GlobalHaptics />
               <NativeKeyboard />

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Eye, EyeOff, History, QrCode } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
-import { useExploreIcons, EXPLORE_ICON_BASE } from "@/lib/explore-icons";
+import { useExploreIcons, EXPLORE_ICON_BASE, isExploreMetalStyle } from "@/lib/explore-icons";
+import { ExploreMetalSvg } from "@/components/explore/explore-icon-art";
 import { ProfileQrModal } from "@/components/profile-qr-modal";
 
 interface ExploreQuickActionsProps {
@@ -132,6 +133,15 @@ function Tile({
 
 function ExploreIcon({ src, className }: { src: string; className?: string }) {
   const set = useExploreIcons();
+  if (isExploreMetalStyle(set)) {
+    return (
+      <ExploreMetalSvg
+        name={src}
+        style={set}
+        className={cn("pointer-events-none select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]", className)}
+      />
+    );
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

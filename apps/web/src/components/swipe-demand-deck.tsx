@@ -139,7 +139,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
   const budget = formatBudgetRange(top.budgetMin, top.budgetMax);
 
   return (
-    <div className="flex flex-col items-center pt-1">
+    <div data-swipe-zone className="flex flex-col items-center pb-[calc(7rem+env(safe-area-inset-bottom))] pt-1">
       {/* ── Card stack ── */}
       <div className="relative h-[460px] w-full max-w-sm">
         <AnimatePresence>

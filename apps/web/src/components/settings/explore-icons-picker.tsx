@@ -7,13 +7,19 @@ import {
   EXPLORE_ICON_BASE,
   EXPLORE_ICON_SETS,
   PINTEREST_ICONS_READY,
+  isExploreMetalStyle,
   type ExploreIconSet,
 } from "@/lib/explore-icons";
+import { ExploreMetalSvg } from "@/components/explore/explore-icon-art";
 
 export const EXPLORE_ICON_LABELS: Record<ExploreIconSet, { title: string; hint: string }> = {
   color: { title: "Colour 3D", hint: "Bright, playful icons" },
   metal: { title: "Metallic", hint: "Chrome & gold finish" },
   pinterest: { title: "Pinterest", hint: "Curated 3D picks" },
+  "blue-gold": { title: "Blue & Gold", hint: "Navy with gold trim" },
+  "chrome-gold": { title: "Chrome & Gold", hint: "Polished silver, gold" },
+  "white-blue-gold": { title: "White, Blue & Gold", hint: "Porcelain with cobalt" },
+  "black-gold": { title: "Black & Gold", hint: "Matte black, gold" },
 };
 
 const PREVIEW_ICONS = ["fire", "groups", "gift", "rocket"];
@@ -28,6 +34,10 @@ function Preview({ set, disabled }: { set: ExploreIconSet; disabled: boolean }) 
           <br />
           soon
         </span>
+      ) : isExploreMetalStyle(set) ? (
+        PREVIEW_ICONS.map((icon) => (
+          <ExploreMetalSvg key={icon} name={icon} style={set} className="h-full w-full" />
+        ))
       ) : (
         PREVIEW_ICONS.map((icon) => (
           // eslint-disable-next-line @next/next/no-img-element

@@ -100,7 +100,7 @@ export function NearbyForYou({
   if (people.length === 0 && posts.length === 0) return null;
 
   return (
-    <section className={cn("py-3", className)} aria-label="Near you">
+    <section className={cn("py-3 pl-5", className)} aria-label="Near you">
       {people.length > 0 && (
         <>
           <h2 className="flex items-center gap-1.5 px-4 text-[15px] font-semibold text-white">
@@ -110,7 +110,7 @@ export function NearbyForYou({
             {people.map((p, i) => (
               <motion.div
                 key={p.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y:  10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i, 8) * 0.04 }}
               >

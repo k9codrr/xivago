@@ -33,7 +33,18 @@ export function Providers({ children }: { children: ReactNode }) {
         {children}
         <PresenceConnector />
         <CelebrationHost />
-        <Toaster position="top-center" richColors closeButton />
+        {/* Dynamic Island toasts: one black pill 20px from the top that springs open (styles in globals.css) */}
+        <Toaster
+          position="top-center"
+          theme="dark"
+          visibleToasts={1}
+          gap={0}
+          offset={{ top: 20, left: 11, right: 11 }}
+          mobileOffset={{ top: 20, left: 11, right: 11 }}
+          toastOptions={{
+            className: "dynamic-island-toast",
+          }}
+        />
       </QueryClientProvider>
     </SessionProvider>
   );
