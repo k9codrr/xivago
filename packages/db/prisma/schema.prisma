@@ -146,74 +146,76 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  demands                Demand[]
-  featuredBids           FeaturedBid[]
-  featuredPlacements     FeaturedPlacement[]
-  bids                   Bid[]
-  conversationsInit      Conversation[]          @relation("buyerSide")
-  conversationsAsBid     Conversation[]          @relation("bidderSide")
-  messages               Message[]
-  forumMessages          ForumMessage[]
-  creditTxns             CreditTransaction[]
-  subscription           Subscription?
-  payments               Payment[]
-  refundRequests         RefundRequest[]
-  metaLink               MetaAccountLink?
+  demands               Demand[]
+  featuredBids          FeaturedBid[]
+  featuredPlacements    FeaturedPlacement[]
+  bids                  Bid[]
+  conversationsInit     Conversation[]         @relation("buyerSide")
+  conversationsAsBid    Conversation[]         @relation("bidderSide")
+  messages              Message[]
+  forumMessages         ForumMessage[]
+  creditTxns            CreditTransaction[]
+  subscription          Subscription?
+  payments              Payment[]
+  refundRequests        RefundRequest[]
+  metaLink              MetaAccountLink?
   // --- M7 forum extension (threads/likes/comments/attachments/reports) ---
   // Additive only -- see DECISIONS.md #43. Nothing above this line changed.
-  forumComments          ForumComment[]
-  forumReactions         ForumReaction[]
-  forumReports           ForumReport[]
-  reportsFiled           Report[]                @relation("reportsFiled")
-  reportsAgainst         Report[]                @relation("reportsAgainst")
+  forumComments         ForumComment[]
+  forumReactions        ForumReaction[]
+  forumReports          ForumReport[]
+  reportsFiled          Report[]               @relation("reportsFiled")
+  reportsAgainst        Report[]               @relation("reportsAgainst")
   // --- Chat extension -- see DECISIONS.md #49.
-  messageReactions       MessageReaction[]
+  messageReactions      MessageReaction[]
   // --- Follow system -- see DECISIONS.md #51.
-  following              Follow[]                @relation("Following")
-  followers              Follow[]                @relation("Followers")
+  following             Follow[]               @relation("Following")
+  followers             Follow[]               @relation("Followers")
   // --- Community extension -- see DECISIONS.md #53.
-  communitiesCreated     Community[]
-  communityMemberships   CommunityMember[]
-  bookmarks              Bookmark[]
+  communitiesCreated    Community[]
+  communityMemberships  CommunityMember[]
+  bookmarks             Bookmark[]
   // --- Ratings extension ---
-  ratingsGiven           Rating[]                @relation("RatingsGiven")
-  ratingsReceived        Rating[]                @relation("RatingsReceived")
+  ratingsGiven          Rating[]               @relation("RatingsGiven")
+  ratingsReceived       Rating[]               @relation("RatingsReceived")
   // --- Poll extension ---
-  forumPollVotes         ForumPollVote[]
+  forumPollVotes        ForumPollVote[]
   // --- Refer & earn + Spin & Win ---
-  referralCode           String?                 @unique
-  referredById           String?
-  referredBy             User?                   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
-  referrals              User[]                  @relation("Referrals")
-  spinWins               SpinWin[]
+  referralCode          String?                @unique
+  referredById          String?
+  referredBy            User?                  @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals             User[]                 @relation("Referrals")
+  spinWins              SpinWin[]
   // --- Trust & badges ---
-  trust                  UserTrust[]
-  roleStats              RoleStats[]
-  badges                 UserBadge[]
-  badgeEvents            BadgeEvent[]
-  dealCheckIns           DealCheckIn[]
-  dealCheckInStates      DealCheckInState[]
+  trust                 UserTrust[]
+  roleStats             RoleStats[]
+  badges                UserBadge[]
+  badgeEvents           BadgeEvent[]
+  dealCheckIns          DealCheckIn[]
+  dealCheckInStates     DealCheckInState[]
   // --- Push notifications ---
-  deviceTokens           DeviceToken[]
+  deviceTokens          DeviceToken[]
   // --- Activity / in-app notifications ---
-  notifications          Notification[]          @relation("NotificationRecipient")
-  notificationsActed     Notification[]          @relation("NotificationActor")
+  notifications         Notification[]         @relation("NotificationRecipient")
+  notificationsActed    Notification[]         @relation("NotificationActor")
   // --- Credit payments: T-PIN + invoices ---
-  transactionPin         TransactionPin?
-  invoices               Invoice[]
+  transactionPin        TransactionPin?
+  invoices              Invoice[]
   // --- Forum bookmarks / reposts / shares ---
-  forumBookmarks         ForumBookmark[]
-  forumReposts           ForumRepost[]
-  forumShares            ForumShare[]
+  forumBookmarks        ForumBookmark[]
+  forumReposts          ForumRepost[]
+  forumCommentReposts   ForumCommentRepost[]
+  forumCommentBookmarks ForumCommentBookmark[]
+  forumShares           ForumShare[]
   // --- Email one-time codes (Resend) ---
-  emailCodes             EmailCode[]
+  emailCodes            EmailCode[]
   // --- Profile QR scans (Explore recommendations) ---
-  qrScansMade            QrScan[]                @relation("QrScansMade")
-  qrScansReceived        QrScan[]                @relation("QrScansReceived")
+  qrScansMade           QrScan[]               @relation("QrScansMade")
+  qrScansReceived       QrScan[]               @relation("QrScansReceived")
   // --- Chat presence: last time any socket of theirs was connected (null = never / unknown).
-  lastSeenAt             DateTime?
+  lastSeenAt            DateTime?
   // --- Bookmark folders (Instagram-style collections) ---
-  bookmarkCollections    BookmarkCollection[]
+  bookmarkCollections   BookmarkCollection[]
 
   @@map("users")
 }
@@ -436,8 +438,8 @@ model Demand {
   selectedTechInputs Json?
   mediaUrls          String[] @default([])
 
-  lat Float?
-  lng Float?
+  lat          Float?
+  lng          Float?
   // Human-readable place picked in the post drawer (e.g. "Koramangala, Bengaluru").
   locationName String? @db.VarChar(200)
 
@@ -648,7 +650,7 @@ model ForumMessage {
   bookmarks       ForumBookmark[]
   collectionItems BookmarkCollectionItem[]
   reposts         ForumRepost[]
-  shares    ForumShare[]
+  shares          ForumShare[]
 
   @@index([createdAt])
   @@index([communityId, createdAt])
@@ -782,17 +784,49 @@ model CommunityMember {
 // ═══════════════════════════════════════════════════════════════════════
 
 model ForumComment {
-  id        String       @id @default(cuid())
-  messageId String
-  message   ForumMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  senderId  String
-  sender    User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  text      String       @db.VarChar(1000)
-  createdAt DateTime     @default(now())
-  deletedAt DateTime?
+  id          String                 @id @default(cuid())
+  messageId   String
+  message     ForumMessage           @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User                   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  text        String                 @db.VarChar(1000)
+  attachments Json?
+  createdAt   DateTime               @default(now())
+  deletedAt   DateTime?
+  reposts     ForumCommentRepost[]
+  bookmarks   ForumCommentBookmark[]
 
   @@index([messageId, createdAt])
   @@map("forum_comments")
+}
+
+/// A user reposting a comment (one per user per comment).
+model ForumCommentRepost {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   ForumComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, commentId])
+  @@index([commentId])
+  @@map("forum_comment_reposts")
+}
+
+/// A user saving a comment to their bookmarks (one per user per comment).
+model ForumCommentBookmark {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   ForumComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([userId, commentId])
+  @@index([commentId])
+  @@index([userId, createdAt])
+  @@map("forum_comment_bookmarks")
 }
 
 enum ForumReactionTarget {

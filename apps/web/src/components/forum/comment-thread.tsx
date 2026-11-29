@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { ReactionBar } from "./reaction-bar";
+import { CommentActions } from "./comment-actions";
 import { ReportMenu } from "./report-menu";
 import { ReplyBar } from "./reply-bar";
 import { timeAgo } from "@/lib/time";
-import { bumpReaction, clearMyReaction } from "@/lib/forum-client";
 import { cn } from "@/lib/utils";
 import type { ForumComment } from "./types";
 
@@ -49,25 +48,15 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
     return () => clearTimeout(t);
   }, [comments, focusCommentId]);
 
-  async function handleReact(commentId: string, emoji: string) {
-    const res = await fetch(`/api/forum/comments/${commentId}/react`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ emoji }),
-    });
-    if (!res.ok) return;
-    setComments((prev) =>
-      (prev ?? []).map((c) =>
-        c.id === commentId ? { ...c, reactions: bumpReaction(c.reactions, emoji) } : c,
-      ),
-    );
+  const [replyTo, setReplyTo] = useState<{ text: string; key: number } | null>(null);
+
+  function updateComment(commentId: string, updater: (c: ForumComment) => ForumComment) {
+    setComments((prev) => (prev ?? []).map((c) => (c.id === commentId ? updater(c) : c)));
   }
 
-  async function handleRemoveReaction(commentId: string) {
-    await fetch(`/api/forum/comments/${commentId}/react`, { method: "DELETE" });
-    setComments((prev) =>
-      (prev ?? []).map((c) => (c.id === commentId ? { ...c, reactions: clearMyReaction(c.reactions) } : c)),
-    );
+  function startReply(comment: ForumComment) {
+    const name = (comment.sender.companyName ?? comment.sender.name).trim();
+    setReplyTo({ text: comment.isMine ? "" : `@${name} `, key: Date.now() });
   }
 
   async function handleDelete(commentId: string) {
@@ -131,18 +120,26 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
                   onReport={(reason) => handleReport(c.id, reason)}
                 />
               </div>
-              <p className={cn("mt-0.5 whitespace-pre-wrap break-words text-neutral-800 dark:text-neutral-200", isPage ? "text-[15px] leading-6" : "text-sm leading-5")}>
-                {c.text}
-              </p>
-              <div className="mt-1 flex items-center">
-                <ReactionBar
-                  counts={c.reactions.counts}
-                  total={c.reactions.total}
-                  myReaction={c.reactions.myReaction}
-                  onReact={(emoji) => handleReact(c.id, emoji)}
-                  onRemove={() => handleRemoveReaction(c.id)}
-                />
-              </div>
+              {c.text && (
+                <p className={cn("mt-0.5 whitespace-pre-wrap break-words text-neutral-800 dark:text-neutral-200", isPage ? "text-[15px] leading-6" : "text-sm leading-5")}>
+                  {c.text}
+                </p>
+              )}
+              {c.attachments && c.attachments.length > 0 && (
+                <div className={cn("mt-2 grid gap-1.5", c.attachments.length > 1 ? "grid-cols-2" : "grid-cols-1 max-w-[260px]")}>
+                  {c.attachments.map((att, idx) => (
+                    <div key={idx} className="overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
+                      {att.contentType.startsWith("video/") ? (
+                        <video src={att.url} controls playsInline className="max-h-64 w-full object-cover" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={att.url} alt="" loading="lazy" className="max-h-64 w-full object-cover" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <CommentActions comment={c} onUpdate={updateComment} onReply={startReply} className="mt-1.5" />
             </div>
           </div>
         ))}
@@ -150,6 +147,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
 
       <ReplyBar
         postId={postId}
+        prefill={replyTo}
         placeholder={isPage ? "Post your reply" : "Reply…"}
         onPosted={(comment) => {
           setComments((prev) => [...(prev ?? []), comment]);

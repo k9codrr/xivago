@@ -1,66 +1,62 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
-import { FORUM_REACTIONS } from "@/lib/validation/forum";
 import { cn } from "@/lib/utils";
 import { formatCount } from "@/lib/format-count";
 
+/** The reaction a heart tap records. Older emoji reactions still count as a like. */
+export const LIKE_EMOJI = "❤️";
+
 interface ReactionBarProps {
-  counts: Record<string, number>;
+  /** Kept for callers that pass per-emoji counts; only the total is shown. */
+  counts?: Record<string, number>;
   total: number;
   myReaction: string | null;
   onReact: (emoji: string) => void;
   onRemove: () => void;
+  /** Icon size in px. */
+  size?: number;
+  className?: string;
+  countClassName?: string;
 }
 
-export function ReactionBar({ counts: _counts, total, myReaction, onReact, onRemove }: ReactionBarProps) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setPickerOpen(false);
-    }
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
+/** Heart like toggle: tap fills it red (with its count), tap again to unlike. */
+export function ReactionBar({ total, myReaction, onReact, onRemove, size = 18, className, countClassName }: ReactionBarProps) {
+  const liked = Boolean(myReaction);
+  // Bumped on every like so the heart replays its pop.
+  const [popKey, setPopKey] = useState(0);
 
   return (
-    <div className="relative flex items-center" ref={ref}>
-      <button
-        type="button"
-        onClick={() => (myReaction ? onRemove() : setPickerOpen((v) => !v))}
-        className={cn(
-          "flex items-center gap-1.5 transition-colors",
-          myReaction ? "text-red-500" : "text-neutral-400 hover:text-red-500",
-        )}
-      >
-        {myReaction ? (
-          <span className="text-base leading-none">{myReaction}</span>
-        ) : (
-          <Heart className="h-[18px] w-[18px]" />
-        )}
-        {total > 0 && <span className="text-xs tabular-nums">{formatCount(total)}</span>}
-      </button>
-
-      {pickerOpen && (
-        <div className="absolute bottom-full left-0 z-20 mb-1 flex gap-1 rounded-full border border-neutral-200 bg-white px-2 py-1.5 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
-          {FORUM_REACTIONS.map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => {
-                onReact(emoji);
-                setPickerOpen(false);
-              }}
-              className="rounded-full p-1 text-lg transition-transform hover:scale-125"
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
+    <button
+      type="button"
+      aria-label={liked ? "Unlike" : "Like"}
+      aria-pressed={liked}
+      onClick={() => {
+        if (liked) {
+          onRemove();
+        } else {
+          setPopKey((k) => k + 1);
+          onReact(LIKE_EMOJI);
+        }
+      }}
+      className={cn(
+        "flex items-center gap-1.5 transition-colors",
+        liked ? "text-[#FF3040]" : "text-neutral-400 hover:text-[#FF3040]",
+        className,
       )}
-    </div>
+    >
+      <motion.span
+        key={popKey}
+        initial={popKey > 0 ? { scale: 0.55 } : false}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 700, damping: 14 }}
+        className="flex"
+      >
+        <Heart style={{ width: size, height: size }} className={cn(liked && "fill-current")} strokeWidth={liked ? 1.5 : 2} />
+      </motion.span>
+      {total > 0 && <span className={cn("text-xs tabular-nums", countClassName)}>{formatCount(total)}</span>}
+    </button>
   );
 }

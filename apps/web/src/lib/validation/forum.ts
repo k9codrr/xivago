@@ -37,9 +37,14 @@ export const forumPostCreateSchema = z.object({
 });
 export type ForumPostCreateInput = z.infer<typeof forumPostCreateSchema>;
 
-export const forumCommentCreateSchema = z.object({
-  text: forumTextSchema,
-});
+export const forumCommentCreateSchema = z
+  .object({
+    text: z.string().trim().max(MAX_FORUM_TEXT, `Keep it under ${MAX_FORUM_TEXT} characters`).default(""),
+    attachments: z.array(forumAttachmentSchema).max(MAX_FORUM_MEDIA).optional(),
+  })
+  .refine((d) => d.text.length > 0 || (d.attachments?.length ?? 0) > 0, {
+    message: "Say something or attach a photo, video, or GIF",
+  });
 export type ForumCommentCreateInput = z.infer<typeof forumCommentCreateSchema>;
 
 export const forumReactSchema = z.object({

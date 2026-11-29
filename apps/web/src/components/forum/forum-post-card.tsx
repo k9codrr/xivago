@@ -121,9 +121,10 @@ import { CommentThread } from "./comment-thread";
 import { PostMedia, PostPoll, PostText } from "./post-content";
 import { usePostActions } from "./use-post-actions";
 import { PostEngagementButtons } from "./post-engagement-buttons";
+import { CommentActions } from "./comment-actions";
 import { formatCount } from "@/lib/format-count";
 import { timeAgo } from "@/lib/time";
-import type { ForumPost } from "./types";
+import type { ForumComment, ForumPost } from "./types";
 
 interface ForumPostCardProps {
   post: ForumPost;
@@ -137,6 +138,7 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
   const router = useRouter();
   const [commentsOpen, setCommentsOpen] = useState(false);
   const actions = usePostActions(post, onUpdate, onRemove);
+  const topComment = post.topComment ?? null;
 
   /** Tapping the text or empty space opens the post; controls keep their own behaviour. */
   function openPost(e: MouseEvent<HTMLElement>) {
@@ -151,14 +153,18 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
   return (
     <article onClick={openPost} className="cursor-pointer px-4 pt-3">
       <div className="flex gap-3">
-        <Link href={`/u/${post.sender.id}`} className="shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={post.sender.avatarUrl ?? "/icons/avatar-placeholder.svg"}
-            alt={post.sender.name}
-            className="h-9 w-9 rounded-full bg-neutral-100 object-cover dark:bg-neutral-800"
-          />
-        </Link>
+        {/* Avatar column; with a previewed comment, a thread line runs down to its avatar */}
+        <div className="flex w-9 shrink-0 flex-col items-center">
+          <Link href={`/u/${post.sender.id}`} className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={post.sender.avatarUrl ?? "/icons/avatar-placeholder.svg"}
+              alt={post.sender.name}
+              className="h-9 w-9 rounded-full bg-neutral-100 object-cover dark:bg-neutral-800"
+            />
+          </Link>
+          {topComment && <span aria-hidden className="mt-1.5 w-[2px] flex-1 rounded-full bg-neutral-200 dark:bg-neutral-800" />}
+        </div>
 
         <div className="min-w-0 flex-1">
          
@@ -218,7 +224,8 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
             />
             <button
               type="button"
-              onClick={() => { void haptic("light"); setCommentsOpen((v) => !v); }}
+              onClick={() => { void haptic("light"); router.push(`/forum/${post.id}`); }}
+              aria-label="Comments"
               className="flex items-center gap-1.5 text-neutral-400 transition-colors hover:text-brand-600"
             >
               <MessageCircle className="h-[18px] w-[18px]" />
@@ -229,11 +236,104 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
         </div>
       </div>
 
+      {topComment && (
+        <TopCommentPreview
+          comment={topComment}
+          totalComments={post.commentCount}
+          onUpdate={(_id, updater) =>
+            onUpdate(post.id, (p) => (p.topComment ? { ...p, topComment: updater(p.topComment) } : p))
+          }
+        />
+      )}
+
       {commentsOpen && (
         <div data-post-no-open className="cursor-auto">
           <CommentThread postId={post.id} onCountChange={actions.changeCommentCount} />
         </div>
       )}
     </article>
+  );
+}
+
+/** One comment shown under a post in the feed, joined to the post by the avatar thread line. */
+function TopCommentPreview({
+  comment,
+  totalComments,
+  onUpdate,
+}: {
+  comment: ForumComment;
+  totalComments: number;
+  onUpdate: (commentId: string, updater: (c: ForumComment) => ForumComment) => void;
+}) {
+  const router = useRouter();
+  const href = `/forum/${comment.postId}?comment=${comment.id}`;
+  const media = comment.attachments?.[0];
+  const more = totalComments - 1;
+
+  function open() {
+    if (window.getSelection()?.toString()) return;
+    void haptic("light");
+    router.push(href);
+  }
+
+  return (
+    <div data-post-no-open className="flex cursor-auto gap-3 pb-1">
+      <div className="flex w-9 shrink-0 flex-col items-center">
+        <span aria-hidden className="h-1.5 w-[2px] rounded-full bg-neutral-200 dark:bg-neutral-800" />
+        <Link href={`/u/${comment.sender.id}`} className="shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={comment.sender.avatarUrl ?? "/icons/avatar-placeholder.svg"}
+            alt={comment.sender.name}
+            className="h-7 w-7 rounded-full bg-neutral-100 object-cover dark:bg-neutral-800"
+          />
+        </Link>
+      </div>
+
+      <div className="min-w-0 flex-1 pt-1.5">
+        <div className="flex min-w-0 items-baseline gap-1.5">
+          <Link
+            href={`/u/${comment.sender.id}`}
+            className="truncate text-[14px] font-semibold text-neutral-900 hover:underline dark:text-neutral-100"
+          >
+            {comment.sender.companyName ?? comment.sender.name}
+          </Link>
+          <span className="shrink-0 text-xs text-neutral-400">{timeAgo(comment.createdAt)}</span>
+        </div>
+
+        <button type="button" onClick={open} className="block w-full text-left">
+          {comment.text && (
+            <p className="line-clamp-3 whitespace-pre-wrap break-words text-[14px] leading-5 text-neutral-800 dark:text-neutral-200">
+              {comment.text}
+            </p>
+          )}
+          {media && (
+            <span className="mt-1.5 block w-fit max-w-[180px] overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
+              {media.contentType.startsWith("video/") ? (
+                <video src={media.url} muted playsInline className="max-h-40 w-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={media.url} alt="" loading="lazy" className="max-h-40 w-full object-cover" />
+              )}
+            </span>
+          )}
+        </button>
+
+        <CommentActions comment={comment} onUpdate={onUpdate} onReply={open} size={15} className="mt-1" />
+
+        {more > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              void haptic("light");
+              router.push(`/forum/${comment.postId}`);
+            }}
+            className="mt-1 text-[13px] font-medium text-neutral-400 hover:text-neutral-200"
+          >
+            View all {formatCount(totalComments)} replies
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

@@ -4,16 +4,9 @@ import { getOptionalUser, requireUser, UnauthorizedError, ForbiddenError } from 
 import { apiError, apiValidationError } from "@/lib/api-response";
 import { forumCommentCreateSchema } from "@/lib/validation/forum";
 import { isTextClean } from "@/lib/moderation";
-import { getReactionSummaries } from "@/lib/forum";
+import { COMMENT_SELECT, shapeComments } from "@/lib/forum-comments";
 import { notifyPostComment } from "@/lib/notifications";
 
-const COMMENT_SELECT = {
-  id: true,
-  text: true,
-  createdAt: true,
-  senderId: true,
-  sender: { select: { id: true, name: true, avatarUrl: true, companyName: true, role: true } },
-} as const;
 
 /** Comments are open to any logged-in user -- not PRO-gated, see DECISIONS.md #44. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -47,17 +40,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     take,
   });
 
-  const reactions = await getReactionSummaries(
-    "COMMENT",
-    comments.map((c) => c.id),
-    viewer?.id ?? null,
-  );
-
-  const shaped = comments.map((c) => ({
-    ...c,
-    reactions: reactions.get(c.id) ?? { counts: {}, total: 0, myReaction: null },
-    isMine: viewer?.id === c.senderId,
-  }));
+  const shaped = await shapeComments(comments, viewer?.id ?? null);
 
   return NextResponse.json({ comments: shaped });
 }
@@ -79,20 +62,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const parsed = forumCommentCreateSchema.safeParse(body);
     if (!parsed.success) return apiValidationError(parsed.error);
 
-    if (!isTextClean(parsed.data.text)) {
+    if (parsed.data.text.length > 0 && !isTextClean(parsed.data.text)) {
       return apiError(422, "TEXT_MODERATION_FAILED", "This comment may violate our content guidelines.");
     }
 
+    const attachments = parsed.data.attachments ?? [];
     const comment = await prisma.forumComment.create({
-      data: { messageId, senderId: user.id, text: parsed.data.text },
+      data: {
+        messageId,
+        senderId: user.id,
+        text: parsed.data.text,
+        ...(attachments.length > 0 ? { attachments } : {}),
+      },
       select: COMMENT_SELECT,
     });
-    void notifyPostComment(messageId, user.id, parsed.data.text, comment.id);
+    void notifyPostComment(messageId, user.id, parsed.data.text || "Sent an attachment", comment.id);
 
-    return NextResponse.json(
-      { comment: { ...comment, reactions: { counts: {}, total: 0, myReaction: null }, isMine: true } },
-      { status: 201 },
-    );
+    const [shapedComment] = await shapeComments([comment], user.id);
+    return NextResponse.json({ comment: shapedComment }, { status: 201 });
   } catch (err) {
     if (err instanceof UnauthorizedError) return apiError(401, "UNAUTHORIZED", "You must be signed in.");
     if (err instanceof ForbiddenError) return apiError(403, "FORBIDDEN", err.message);

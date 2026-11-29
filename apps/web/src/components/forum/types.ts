@@ -53,15 +53,29 @@ export interface ForumPost {
   poll: ForumPoll | null;
   /** The community this was posted in; null for the global forum. */
   community: { id: string; name: string; slug: string } | null;
+  /** One comment previewed under the post in the feed (most liked, then earliest). */
+  topComment?: ForumComment | null;
+}
+
+export interface CommentAttachment {
+  url: string;
+  contentType: string;
 }
 
 export interface ForumComment {
   id: string;
+  /** The post this comment belongs to. */
+  postId: string;
   text: string;
+  attachments?: CommentAttachment[];
   createdAt: string;
   senderId: string;
   sender: ForumAuthor;
   reactions: ForumReactions;
+  repostCount: number;
+  bookmarkCount: number;
+  isReposted: boolean;
+  isBookmarked: boolean;
   isMine: boolean;
 }
 

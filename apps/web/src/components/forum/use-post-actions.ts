@@ -51,21 +51,25 @@ export function usePostActions(post: ForumPost, onUpdate: UpdatePost, onRemove: 
     }
   }
 
+  // Likes update instantly and roll back if the server refuses.
   async function react(emoji: string) {
     void haptic("light");
+    const before = post.reactions;
+    onUpdate(post.id, (p) => ({ ...p, reactions: bumpReaction(p.reactions, emoji) }));
     const res = await fetch(`/api/forum/${post.id}/react`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ emoji }),
-    });
-    if (!res.ok) return;
-    onUpdate(post.id, (p) => ({ ...p, reactions: bumpReaction(p.reactions, emoji) }));
+    }).catch(() => null);
+    if (!res?.ok) onUpdate(post.id, (p) => ({ ...p, reactions: before }));
   }
 
   async function unreact() {
     void haptic("light");
-    await fetch(`/api/forum/${post.id}/react`, { method: "DELETE" });
+    const before = post.reactions;
     onUpdate(post.id, (p) => ({ ...p, reactions: clearMyReaction(p.reactions) }));
+    const res = await fetch(`/api/forum/${post.id}/react`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) onUpdate(post.id, (p) => ({ ...p, reactions: before }));
   }
 
   async function remove() {

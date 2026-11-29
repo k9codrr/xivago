@@ -6,6 +6,7 @@ import { forumPostCreateSchema, forumFeedQuerySchema } from "@/lib/validation/fo
 import { isTextClean, moderateMedia, startAsyncVideoModeration } from "@/lib/moderation";
 import { getReactionSummaries, getCommentCounts, getViewerPollVotes, getPostEngagement } from "@/lib/forum";
 import { FORUM_POST_SELECT, shapeForumPost } from "@/lib/forum-post";
+import { getTopComments } from "@/lib/forum-comments";
 import { haversineKm, getBoundingBox } from "@/lib/geo";
 import { notifyFollowersOfPost, notifyMentionedInPost } from "@/lib/notifications";
 
@@ -76,8 +77,12 @@ export async function GET(req: NextRequest) {
     });
     scored.sort((a, b) => b.score - a.score);
     const page = scored.slice(0, limit).map((s) => shapeForumPost(s.post, viewer?.id ?? null, reactions, commentCounts, pollVotes, engagement));
+    const topComments = await getTopComments(page.map((p) => p.id), viewer?.id ?? null);
 
-    return NextResponse.json({ posts: page, nextCursor: null });
+    return NextResponse.json({
+      posts: page.map((p) => ({ ...p, topComment: topComments.get(p.id) ?? null })),
+      nextCursor: null,
+    });
   }
 
   const posts = await prisma.forumMessage.findMany({
@@ -104,9 +109,11 @@ export async function GET(req: NextRequest) {
     getPostEngagement(ids, viewer?.id ?? null),
   ]);
 
-  const shaped = page.map((post) =>
-    shapeForumPost(post, viewer?.id ?? null, reactions, commentCounts, pollVotes, engagement),
-  );
+  const topComments = await getTopComments(page.map((p) => p.id), viewer?.id ?? null);
+  const shaped = page.map((post) => ({
+    ...shapeForumPost(post, viewer?.id ?? null, reactions, commentCounts, pollVotes, engagement),
+    topComment: topComments.get(post.id) ?? null,
+  }));
 
   return NextResponse.json({ posts: shaped, nextCursor: hasMore ? page[page.length - 1]?.id ?? null : null });
 }
