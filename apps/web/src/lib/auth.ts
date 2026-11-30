@@ -190,26 +190,41 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // access) — so it's always safe to call Prisma. See DECISIONS.md #25.
       if (token.id) {
         const userId = token.id as string;
-        const fresh = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { role: true, isBanned: true, phone: true, createdAt: true, onboardedAt: true },
-        });
-        if (fresh) {
-          token.role = fresh.role;
-          token.isBanned = fresh.isBanned;
-          token.phoneVerified = Boolean(fresh.phone);
-          token.createdAt = fresh.createdAt.toISOString();
-          token.onboarded = fresh.onboardedAt != null;
-        } else {
+        // One round trip (user + subscription), not two: this runs on every
+        // session check, so it's the hottest query in the app.
+        let fresh;
+        try {
+          fresh = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+              role: true,
+              isBanned: true,
+              phone: true,
+              createdAt: true,
+              onboardedAt: true,
+              subscription: { select: { status: true } },
+            },
+          });
+        } catch (err) {
+          // A slow/unreachable DB (pool timeout, Neon cold start) must NOT
+          // log the user out. If this callback throws, Auth.js treats the
+          // session as invalid and DELETES the session cookie, so a transient
+          // DB hiccup used to sign people out. Keep the last-known token
+          // instead; route handlers still re-check what they need.
+          console.error("[auth] session refresh failed, keeping existing token", err);
+          return token;
+        }
+        if (!fresh) {
           // The account was deleted (Settings → Delete my account): end the
           // session everywhere instead of leaving a token for a missing user.
           return null;
         }
-        const sub = await prisma.subscription.findUnique({
-          where: { userId },
-          select: { status: true },
-        });
-        token.isPro = sub?.status === "ACTIVE";
+        token.role = fresh.role;
+        token.isBanned = fresh.isBanned;
+        token.phoneVerified = Boolean(fresh.phone);
+        token.createdAt = fresh.createdAt.toISOString();
+        token.onboarded = fresh.onboardedAt != null;
+        token.isPro = fresh.subscription?.status === "ACTIVE";
       }
 
       return token;

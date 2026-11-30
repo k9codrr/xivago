@@ -16,7 +16,7 @@ export function ServiceWorkerRegistration() {
     // can still be tested in dev: enabling it from settings registers the SW.)
     const registered =
       process.env.NODE_ENV === "production"
-        ? navigator.serviceWorker.register("/sw.js").catch((err) => {
+        ? navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch((err) => {
             console.error("Service worker registration failed", err);
           })
         : Promise.resolve();

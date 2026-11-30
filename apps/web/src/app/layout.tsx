@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BottomNav } from "@/components/bottom-nav";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { AppFreshness, AuthWatcher } from "@/components/app-freshness";
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { PostModalProvider } from "@/components/post-modal-provider";
@@ -68,6 +69,8 @@ export default function RootLayout({
           <Providers>
             <PostModalProvider>
               <ServiceWorkerRegistration />
+              <AppFreshness />
+              <AuthWatcher />
               <PlatformClasses />
               <ConsentGate />
               <GlobalHaptics />

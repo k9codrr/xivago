@@ -1,46 +1,81 @@
-// Minimal service worker: caches the app shell so the last-visited pages
-// stay reachable offline. Deliberately simple (no Workbox) -- this is PWA
-// polish (§9 M7), not a full offline-first data-sync architecture.
-const CACHE_NAME = "slotbook-shell-v4";
-const SHELL_ASSETS = ["/", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
+// Service worker: push notifications + a small, SAFE cache.
+//
+// What is cached:   content-hashed build files (/_next/static/*) and icons.
+//                   Their URLs change on every deploy, so they can never be stale.
+// What is NOT:      pages, RSC payloads, API responses. Those are per-user and
+//                   auth-dependent; caching them is what used to show old data
+//                   after a deploy and let a signed-out user see signed-in pages.
+//                   They always go to the network. If the network is down a
+//                   generic offline page is shown (no user data in it).
+//
+// Bump CACHE_VERSION to drop every old cache on all devices.
+const CACHE_VERSION = "v5";
+const STATIC_CACHE = `xivago-static-${CACHE_VERSION}`;
+const OFFLINE_URL = "/offline.html";
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {
-      // Best-effort -- a failed precache shouldn't block install (e.g. offline first load).
-    }),
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .catch(() => {})
+      .then(() => self.skipWaiting()),
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
-    ),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== STATIC_CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
+
+// The page asks for this on sign-out so nothing from the old session lingers.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "clear-caches") {
+    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))));
+  }
+});
+
+function isImmutableAsset(url) {
+  return url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/");
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
-  // Never cache API calls or auth routes -- this app is data-fresh by
-  // design (feeds, prices, chat), and stale cached JSON would be actively
-  // wrong, not just outdated.
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached ?? caches.match("/"))),
-  );
+  // Page loads: always fresh from the server (which also enforces login).
+  // Only when the device is offline, show the offline page.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(() => caches.match(OFFLINE_URL).then((r) => r || Response.error())),
+    );
+    return;
+  }
+
+  // Hashed build files: cache-first, they never change under the same URL.
+  if (isImmutableAsset(url)) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          }),
+      ),
+    );
+  }
+  // Everything else (API, RSC data, images): straight to the network, untouched.
 });
 
 // ── Web Push ────────────────────────────────────────────────────────────────

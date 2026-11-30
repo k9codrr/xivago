@@ -1,6 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { auth } from "@/lib/auth";
 import type { Session } from "next-auth";
+
+/**
+ * One session lookup per request. A single page render calls this from the
+ * root layout, the page and several nested server components; without
+ * `cache()` each call re-ran the DB-backed jwt callback.
+ */
+const getSession = cache(() => auth());
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -22,7 +30,7 @@ export class ForbiddenError extends Error {
  * and map it to `ApiErrors.unauthorized()`.
  */
 export async function requireUser(): Promise<NonNullable<Session["user"]>> {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user) throw new UnauthorizedError();
   if (session.user.isBanned) throw new ForbiddenError("ACCOUNT_BANNED");
   return session.user;
@@ -42,6 +50,6 @@ export async function requireAdmin(): Promise<NonNullable<Session["user"]>> {
 /** Best-effort session fetch for pages that render differently when
  * logged in vs. out, without hard-requiring auth (e.g. the public feed). */
 export async function getOptionalUser(): Promise<Session["user"] | null> {
-  const session = await auth();
+  const session = await getSession();
   return session?.user ?? null;
 }

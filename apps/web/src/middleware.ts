@@ -23,6 +23,8 @@ const PUBLIC_PREFIXES = [
   // Push service worker: browsers refuse a worker script served behind a
   // redirect, so it must skip the login / trial / onboarding redirects below.
   "/sw.js",
+  "/offline.html", // shown by the service worker when the device is offline
+  "/api/version", // build-id check so open apps can reload after a deploy
 ];
 
 const ADMIN_PREFIX = "/admin";
