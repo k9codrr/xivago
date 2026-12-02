@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOptionalUser } from "@/lib/guards";
 import { apiError } from "@/lib/api-response";
+import { getProfileVisibility } from "@/lib/profile-privacy-server";
 
 /** Communities a user has joined, most recently joined first. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const viewer = await getOptionalUser();
 
-  const target = await prisma.user.findUnique({ where: { id }, select: { id: true } });
-  if (!target) return apiError(404, "NOT_FOUND", "This user doesn't exist.");
+  const visibility = await getProfileVisibility(id, viewer);
+  if (!visibility) return apiError(404, "NOT_FOUND", "This user doesn't exist.");
+  if (!visibility.showCommunities) return NextResponse.json({ communities: [], hidden: true });
 
   const memberships = await prisma.communityMember.findMany({
     where: { userId: id },

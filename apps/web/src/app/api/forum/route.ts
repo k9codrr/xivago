@@ -9,6 +9,7 @@ import { FORUM_POST_SELECT, shapeForumPost } from "@/lib/forum-post";
 import { getTopComments } from "@/lib/forum-comments";
 import { haversineKm, getBoundingBox } from "@/lib/geo";
 import { notifyFollowersOfPost, notifyMentionedInPost } from "@/lib/notifications";
+import { getProfileVisibility } from "@/lib/profile-privacy-server";
 
 export async function GET(req: NextRequest) {
   const viewer = await getOptionalUser();
@@ -16,7 +17,22 @@ export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const parsed = forumFeedQuerySchema.safeParse(Object.fromEntries(url.searchParams));
   if (!parsed.success) return apiValidationError(parsed.error);
-  const { cursor, limit, authorId, communityId, scope: feedScope, sort, lat, lng, radiusKm } = parsed.data;
+  const { cursor, limit, authorId, authorView, communityId, scope: feedScope, sort, lat, lng, radiusKm } = parsed.data;
+
+  // Profile tabs: honour what the author lets visitors see.
+  let authorScope: object | null = null;
+  if (authorId && !communityId) {
+    const visibility = await getProfileVisibility(authorId, viewer);
+    const showOwn = Boolean(visibility?.showPosts) && authorView !== "reposts";
+    const showReposts = Boolean(visibility?.showReposts) && authorView !== "posts";
+    if (!showOwn && !showReposts) return NextResponse.json({ posts: [], nextCursor: null, hidden: true });
+    authorScope =
+      showOwn && showReposts
+        ? { OR: [{ senderId: authorId }, { reposts: { some: { userId: authorId } } }] }
+        : showOwn
+          ? { senderId: authorId }
+          : { reposts: { some: { userId: authorId } } };
+  }
 
   // Feed scoping: an explicit communityId shows just that community; an
   // authorId (profile "Threads" tab) shows that author's posts everywhere;
@@ -30,8 +46,8 @@ export async function GET(req: NextRequest) {
       : [];
   const scope = communityId
     ? { communityId }
-    : authorId
-      ? { OR: [{ senderId: authorId }, { reposts: { some: { userId: authorId } } }] }
+    : authorScope
+      ? authorScope
       : feedScope === "joined"
         ? { communityId: { in: joinedCommunityIds } }
         : joinedCommunityIds.length > 0

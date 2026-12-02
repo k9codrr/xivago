@@ -603,7 +603,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion, type PanInfo } from "framer-motion";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
@@ -614,6 +614,7 @@ import { useSwitchTab, type TabRoute } from "@/components/tab-navigation";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { useNavStyle } from "@/lib/nav-style";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
+import { ChatFilled, ExploreFilled, FeedFilled, HomeFilled, PostFilled } from "@/components/nav-filled-icons";
 
 const IOS26_NAV_OPTICS: Partial<GlassOptics> = {
   strength: 0.08,
@@ -660,6 +661,8 @@ interface NavItem {
   href: TabRoute | typeof POST_HREF;
   label: string;
   icon: React.ElementType;
+  /** Solid variant shown while the tab is selected (glass bar). */
+  filledIcon?: React.ComponentType<{ size?: number; className?: string }>;
 }
 
 const POST_HREF = "/post";
@@ -674,11 +677,11 @@ const NAV_ITEMS: NavItem[] = [
 
 // Glass bar order: Home · Feed · Post · Explore · Chat
 const GLASS_NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home", icon: HouseIcon },
-  { href: "/forum", label: "Feed", icon: GalleryHorizontalIcon },
-  { href: POST_HREF, label: "Post", icon: AddSquareIcon },
-  { href: "/explore", label: "Explore", icon: CompassIcon },
-  { href: "/chats", label: "Chat", icon: SendIcon },
+  { href: "/", label: "Home", icon: HouseIcon, filledIcon: HomeFilled },
+  { href: "/forum", label: "Feed", icon: GalleryHorizontalIcon, filledIcon: FeedFilled },
+  { href: POST_HREF, label: "Post", icon: AddSquareIcon, filledIcon: PostFilled },
+  { href: "/explore", label: "Explore", icon: CompassIcon, filledIcon: ExploreFilled },
+  { href: "/chats", label: "Chat", icon: SendIcon, filledIcon: ChatFilled },
 ];
 
 const ITEM_WIDTH = 64;
@@ -890,6 +893,7 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
   return (
     <nav
       aria-label="Primary"
+      data-side-menu-shift // slides with the app when the side menu opens
       data-no-haptic // nav fires its own haptic; skip the global tap handler (no double buzz)
       className="fixed inset-x-0 bottom-0 z-50 bg-white/95 backdrop-blur-xl dark:bg-neutral-950/95"
       style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.25rem)" }}
@@ -1010,7 +1014,8 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
 const BAR_PADDING = 5; // px between the bar edge and the selection pill
 const SELECT_SPRING = { type: "spring", stiffness: 420, damping: 34, mass: 0.9 } as const;
 const MORPH_SPRING = { type: "spring", stiffness: 600, damping: 30 } as const;
-const MORPH_MS = 340; // how long the selection stays a magnifying lens while it travels
+const MORPH_MS = 460; // how long the selection stays a magnifying lens while it travels
+const ICON_SWAP = { type: "spring", stiffness: 520, damping: 26, mass: 0.7 } as const;
 
 function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
   const { go, handleTabClick } = useNavActions();
@@ -1019,13 +1024,15 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
   // true while the selection travels: it swells into a clear refracting
   // lens (the way iOS does it), then settles back into the frosted pill.
   const [morphing, setMorphing] = useState(false);
+  // How many slots the last switch crossed: longer jumps stretch the lens more.
+  const [travel, setTravel] = useState(1);
   // Shrink state: when the user scrolls down, the navbar shrinks
   const [shrunk, setShrunk] = useState(false);
 
   useEffect(() => {
     if (previousIndex.current === activeIndex) return;
+    setTravel(Math.abs(activeIndex - previousIndex.current));
     previousIndex.current = activeIndex;
-    iconRefs.current[activeIndex]?.startAnimation();
     setMorphing(true);
     const t = window.setTimeout(() => setMorphing(false), MORPH_MS);
     return () => window.clearTimeout(t);
@@ -1065,11 +1072,15 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
     width: `calc((100% - ${BAR_PADDING * 2}px) / ${GLASS_NAV_ITEMS.length})`,
   };
   const slotX = `${activeIndex * 100}%`;
-  const morphScale = morphing ? { scaleX: 1.32, scaleY: 1.2 } : { scaleX: 1, scaleY: 1 };
+  // Liquid stretch while travelling: wider for longer jumps, a touch taller, then it
+  // springs back (MORPH_SPRING overshoots a little, like a drop settling).
+  const stretch = Math.min(1.25 + travel * 0.12, 1.7);
+  const morphScale = morphing ? { scaleX: stretch, scaleY: 1.22 } : { scaleX: 1, scaleY: 1 };
 
   return (
     <nav
       aria-label="Primary"
+      data-side-menu-shift // slides with the app when the side menu opens
       data-no-haptic // nav fires its own haptic; skip the global tap handler (no double buzz)
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50"
       style={{
@@ -1110,21 +1121,47 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
             {GLASS_NAV_ITEMS.map((item, index) => {
               const active = index === activeIndex;
               const isPost = item.href === POST_HREF;
+              const Filled = item.filledIcon;
               const icon = (
                 <motion.span
                   className={cn(
-                    "relative flex items-center justify-center transition-colors duration-200",
+                    "relative grid h-6 w-6 place-items-center transition-colors duration-200",
                     active ? "text-white" : "text-white/75",
                   )}
                   whileTap={{ scale: 0.86 }}
                   transition={{ type: "spring", stiffness: 600, damping: 30 }}
                 >
-                  <item.icon
-                    ref={(handle: IconHandle | null) => {
-                      iconRefs.current[index] = handle;
-                    }}
-                    size={24}
-                  />
+                  {/* Outline when idle, solid when selected: the two cross-fade with a pop */}
+                  <AnimatePresence initial={false}>
+                    {active && Filled ? (
+                      <motion.span
+                        key="filled"
+                        className="col-start-1 row-start-1"
+                        initial={{ scale: 0.55, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.7, opacity: 0 }}
+                        transition={ICON_SWAP}
+                      >
+                        <Filled size={24} />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="outline"
+                        className="col-start-1 row-start-1"
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.8, opacity: 0 }}
+                        transition={ICON_SWAP}
+                      >
+                        <item.icon
+                          ref={(handle: IconHandle | null) => {
+                            iconRefs.current[index] = handle;
+                          }}
+                          size={24}
+                        />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </motion.span>
               );
               const cls =
@@ -1168,7 +1205,7 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
               transition={SELECT_SPRING}
             >
               <motion.div
-                className="h-full w-full"
+                className="relative h-full w-full"
                 initial={false}
                 animate={{ ...morphScale, opacity: morphing ? 1 : 0 }}
                 transition={MORPH_SPRING}
@@ -1178,6 +1215,21 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
                   optics={IOS26_LENS_OPTICS}
                   className="h-full w-full rounded-full shadow-[0_4px_18px_rgba(0,0,0,0.35)]"
                   style={{ background: "rgba(255, 255, 255, 0.14)" }}
+                />
+                {/* Specular rim + inner glow on top of the lens. Safari can't bend the
+                    live page through an SVG filter, so this is what makes the
+                    travelling drop read as glass there (iPhone PWA). */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-full"
+                  style={{
+                    background:
+                      "radial-gradient(80% 70% at 50% 0%, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 70%), radial-gradient(70% 60% at 50% 110%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 70%)",
+                    boxShadow:
+                      "inset 0 1.5px 1px rgb(255 255 255 / 0.7), inset 0 -1px 1px rgb(255 255 255 / 0.25), inset 0 0 12px rgb(255 255 255 / 0.18), 0 0 0 0.5px rgb(255 255 255 / 0.35)",
+                    WebkitBackdropFilter: "blur(2px) saturate(220%) brightness(1.15)",
+                    backdropFilter: "blur(2px) saturate(220%) brightness(1.15)",
+                  }}
                 />
               </motion.div>
             </motion.div>

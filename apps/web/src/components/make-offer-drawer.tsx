@@ -55,30 +55,22 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-[70] bg-black/50"
+            className="fixed inset-0 z-[70] bg-black/35"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="fixed inset-x-4 bottom-[max(env(safe-area-inset-bottom),1rem)] z-[71] mx-auto max-w-md overflow-hidden rounded-[24px]"
+            className="liquid-glass-sheet fixed inset-x-4 bottom-[max(env(safe-area-inset-bottom),1rem)] z-[71] mx-auto max-w-md overflow-hidden rounded-[28px]"
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 38 }}
-            style={{
-              background:
-                "linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.04) 100%), rgb(28 28 30 / 0.9)",
-              backdropFilter: "blur(40px) saturate(180%)",
-              WebkitBackdropFilter: "blur(40px) saturate(180%)",
-              boxShadow:
-                "inset 0 1px 0 rgb(255 255 255 / 0.3), 0 20px 60px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(255 255 255 / 0.12)",
-            }}
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
               <h3 className="text-[18px] font-semibold text-white">Make an offer</h3>
-              <button type="button" onClick={onClose} className="rounded-full p-1.5 text-white/60 active:bg-white/10">
+              <button type="button" onClick={onClose} aria-label="Close" className="liquid-glass-btn rounded-full p-1.5 text-white/80 active:scale-90">
                 <X className="h-5 w-5" />
               </button>
             </div>

@@ -73,6 +73,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
       <Link
         href={mediaHref(post.id, items[0]!, 0)}
         aria-label="View media"
+        data-post-media // the feed card turns a double tap here into a like
         className={cn("relative block overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800", className)}
       >
         <MediaThumb item={items[0]!} className="max-h-[420px] w-full object-cover" />
@@ -90,6 +91,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
           key={item.id}
           href={mediaHref(post.id, item, i)}
           aria-label={`View media ${i + 1} of ${items.length}`}
+          data-post-media
           className="relative h-72 w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800"
         >
           <MediaThumb item={item} className="h-full w-full object-cover" />

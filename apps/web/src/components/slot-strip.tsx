@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -48,6 +48,7 @@ export function SlotStrip({
   const [openingChatFor, setOpeningChatFor] = useState<string | null>(null);
   const { data: session } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const [purchasing, setPurchasing] = useState(false);
   // Shows the slot just bought straight away, until the refetched list includes it.
@@ -81,14 +82,17 @@ export function SlotStrip({
   }
 
   // Refetching can unmount this strip, so it waits until the receipt is dismissed.
-  function handleSlotPaid(data: { slot: number }) {
+  // "Done" on the receipt opens the post's full details page (unless already there).
+  function handleSlotPaid(data: { slot: number }, toInvoice: boolean) {
     setBoughtSlot(data.slot);
     setPurchasing(false);
     // Every list holding this demand refetches, now with the poster's identity.
     for (const key of ["demands-feed", "demands-deck", "niche-demands", "bookmarks"]) {
       void queryClient.invalidateQueries({ queryKey: [key] });
     }
-    router.refresh();
+    const detailsHref = `/demands/${demandId}`;
+    if (toInvoice || pathname === detailsHref) router.refresh();
+    else router.push(detailsHref);
   }
 
   const paymentDrawer = (

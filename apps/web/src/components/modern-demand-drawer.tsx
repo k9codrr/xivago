@@ -191,13 +191,20 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
     });
   }
 
-  function handleSlotPaid(data: { slot: number }) {
+  // After "Done" on the receipt, take them to the post's full details page
+  // (the "View invoice" button goes to the invoice instead).
+  function handleSlotPaid(data: { slot: number }, toInvoice: boolean) {
     setBoughtSlot(data.slot);
     setPurchasing(false);
     for (const key of ["demands-feed", "demands-deck", "niche-demands", "bookmarks"]) {
       void queryClient.invalidateQueries({ queryKey: [key] });
     }
-    router.refresh();
+    if (toInvoice) {
+      router.refresh();
+      return;
+    }
+    onClose();
+    router.push(`/demands/${demand.id}`);
   }
 
   /** Opens the chat that came with this post's response spot. Resolves whether it worked. */
@@ -272,7 +279,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
       {/* Backdrop with blurred cover image behind */}
       <motion.div
         aria-hidden
-        className="fixed inset-0 z-[55] overflow-hidden bg-black/70"
+        className="fixed inset-0 z-[55] overflow-hidden bg-black/45"
         initial={{ opacity: 0 }}
         animate={{ opacity: open ? 1 : 0 }}
         transition={{ duration: 0.25 }}
@@ -283,10 +290,10 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           <img
             src={coverUrl}
             alt=""
-            className="h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+            className="h-full w-full scale-110 object-cover opacity-70 blur-xl"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/15 to-black/55" />
       </motion.div>
 
       {/* Top corner liquid-glass action buttons (matching Pinterest reference) */}
@@ -298,13 +305,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
-          style={{
-            background: "linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06))",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35)",
-          }}
+          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
         >
           <X className="h-5 w-5" />
         </button>
@@ -312,14 +313,8 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
         <Link
           href={`/demands/${demand.id}`}
           onClick={onClose}
-          aria-label="Full demand page"
-          className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
-          style={{
-            background: "linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06))",
-            backdropFilter: "blur(24px) saturate(180%)",
-            WebkitBackdropFilter: "blur(24px) saturate(180%)",
-            boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35)",
-          }}
+          aria-label="Full post details"
+          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
         >
           <MoreHorizontal className="h-5 w-5" />
         </Link>
@@ -339,15 +334,10 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           y,
           height: isFull ? "94dvh" : "52dvh",
           transition: "height 0.38s cubic-bezier(0.32, 0.72, 0, 1), left 0.35s, right 0.35s, border-radius 0.35s",
-          background:
-            "linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.03) 100%), rgb(22 22 26 / 0.48)",
-          backdropFilter: "blur(42px) saturate(195%) brightness(1.06)",
-          WebkitBackdropFilter: "blur(42px) saturate(195%) brightness(1.06)",
-          boxShadow:
-            "inset 0 1px 0.5px rgb(255 255 255 / 0.48), inset 0 -1px 0.5px rgb(255 255 255 / 0.1), 0 -20px 60px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(255 255 255 / 0.2)",
         }}
         className={cn(
-          "fixed bottom-0 z-[60] mx-auto flex flex-col text-white outline-none",
+          // Liquid glass: see .liquid-glass-sheet in globals.css
+          "liquid-glass-sheet fixed bottom-0 z-[60] mx-auto flex flex-col text-white outline-none",
           isFull ? "inset-x-0 max-w-md rounded-t-[28px]" : "inset-x-2 max-w-md rounded-t-[32px]",
         )}
       >
@@ -543,7 +533,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
               </div>
             )}
 
-            {/* ── View Full Demand link ── */}
+            {/* ── View full post details link ── */}
             <Link
               href={`/demands/${demand.id}`}
               onClick={onClose}
@@ -552,7 +542,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                 !isOpen && "pointer-events-none opacity-40",
               )}
             >
-              View Full Demand <ChevronRight className="h-4 w-4" />
+              View Full Post Details <ChevronRight className="h-4 w-4" />
             </Link>
 
             <DemandStatsPanel demandId={demand.id} openedFromCard tone="glass" />

@@ -174,8 +174,9 @@ import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
 import { WhatsAppOtpLogin } from "@/components/whatsapp-otp-login";
 import { ForgotPasswordForm } from "@/components/forgot-password-form";
-import { ConsentCheckbox } from "@/components/consent-checkbox";
-import { savePendingConsent, useConsentCheckbox } from "@/lib/consent-client";
+import { ContinueConsentNotice } from "@/components/consent-checkbox";
+import { saveContinueConsent } from "@/lib/consent-client";
+import { AuthBackdrop } from "@/components/auth-backdrop";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   CredentialsSignin: "Incorrect email or password.",
@@ -208,14 +209,6 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-function HeroScene() {
-  return (
-    <div className="">
-      <img src="https://i.pinimg.com/736x/da/d5/87/dad587ff4944ce4475649d37f7589dc2.jpg" alt="" />
-    </div>
-  );
-}
-
 // useSearchParams needs a Suspense boundary so the page can prerender.
 export default function LoginPage() {
   return (
@@ -232,16 +225,12 @@ function LoginPageInner() {
   const urlError = searchParams.get("error");
   const [view, setView] = useState<View>("main");
   const [submitting, setSubmitting] = useState(false);
-  const consent = useConsentCheckbox();
-
-  // Not signed in yet, so the ticks wait in sessionStorage; <ConsentGate>
-  // logs them against the account straight after sign-in.
+  // Continuing with any sign-in method means agreeing to the Terms, Terms of
+  // Use and Privacy Policy and confirming 18+ (see the notice under the buttons).
+  // Not signed in yet, so the consent waits in sessionStorage; <ConsentGate>
+  // logs it against the account straight after sign-in, same as before.
   function continueWith(next: () => void) {
-    if (!consent.checked) {
-      toast.error("Please confirm you are 18 or older and accept the Terms of Service and Privacy Policy to continue.");
-      return;
-    }
-    savePendingConsent(consent.events);
+    saveContinueConsent();
     next();
   }
 
@@ -254,6 +243,7 @@ function LoginPageInner() {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   async function onSubmit(values: LoginInput) {
+    saveContinueConsent();
     setSubmitting(true);
     try {
       const result = await signIn("credentials", {
@@ -278,7 +268,8 @@ function LoginPageInner() {
   ) : null;
 
   return (
-    <main className=" h-screen w-full  text-white">
+    <main className="relative min-h-dvh w-full overflow-hidden bg-[#050506] text-white">
+      <AuthBackdrop />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
         {view === "main" && (
           <button
@@ -290,10 +281,8 @@ function LoginPageInner() {
           </button>
         )}
 
-        {/* Hero artwork */}
-        <div className="relative h-[44dvh] min-h-[320px] shrink-0">
-          <HeroScene />
-        </div>
+        {/* Space for the backdrop's floating post cards */}
+        <div className="relative h-[44dvh] min-h-[320px] shrink-0" />
 
         {/* Brand */}
         <div className="relative z-10 -mt-8 flex flex-col items-center">
@@ -308,26 +297,24 @@ function LoginPageInner() {
           />
         </div>
 
-        <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-9 bg-black">
+        <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-9">
           {view === "main" && (
             <div className="space-y-3">
               {errorBanner}
 
               {/* NOTE: swap "apple"/"google" for the provider ids you have
                   configured in NextAuth (e.g. "facebook"). */}
-              <button
+              {/* <button
                 type="button"
-                disabled={!consent.checked}
                 onClick={() => continueWith(() => signIn("apple", { callbackUrl }))}
                 className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy transition active:scale-[0.98] disabled:opacity-40"
               >
                 <AppleIcon className="h-[18px] w-[18px]" />
                 Continue with Apple
-              </button>
+              </button> */}
 
               <button
                 type="button"
-                disabled={!consent.checked}
                 onClick={() => continueWith(() => signIn("google", { callbackUrl }))}
                 className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy transition active:scale-[0.98] disabled:opacity-40"
               >
@@ -337,18 +324,13 @@ function LoginPageInner() {
 
               <button
                 type="button"
-                disabled={!consent.checked}
                 onClick={() => continueWith(() => setView("email"))}
                 className="flex h-12 w-full items-center justify-center rounded-full bg-white/10 text-[15px] font-semibold text-white ring-1 ring-white/10 transition active:scale-[0.98] disabled:opacity-40"
               >
                 Continue with email
               </button>
 
-              <ConsentCheckbox
-                consent={consent}
-                className="pt-2 text-white/60"
-                linkClassName="text-white"
-              />
+              <ContinueConsentNotice className="pt-3 text-white/50" linkClassName="text-white/85" />
             </div>
           )}
 
@@ -417,7 +399,7 @@ function LoginPageInner() {
 
               <button
                 type="button"
-                onClick={() => setView("whatsapp")}
+                onClick={() => continueWith(() => setView("whatsapp"))}
                 className="mt-4 w-full text-center text-sm font-medium text-[#25D366]"
               >
                 Continue with WhatsApp instead

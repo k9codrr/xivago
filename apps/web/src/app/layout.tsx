@@ -79,7 +79,7 @@ export default function RootLayout({
                 from being hidden under it on every page that renders it. */}
               <SwipeNavigator>
                 <LogoPullToRefresh>
-                  <div className="mx-auto min-h-dvh max-w-md">
+                  <div data-side-menu-push className="mx-auto min-h-dvh max-w-md">
                     {/* Keep-alive tabs: switching tabs never reloads the page.
                        Feed is a server component, so it's rendered here and
                        passed in; the rest are the tab pages themselves. */}

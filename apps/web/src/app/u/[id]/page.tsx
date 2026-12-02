@@ -286,12 +286,14 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Calendar, Globe, Heart, MapPin, Star } from "lucide-react";
+import { Calendar, Globe, Heart, Lock, MapPin, Star } from "lucide-react";
 import { getPublicProfileWithSocial } from "@/lib/profile";
 import { getOptionalUser } from "@/lib/guards";
 import { FollowButton } from "@/components/follow-button";
 import { MessageButton } from "@/components/message-button";
-import { ProfileTabs } from "@/components/profile-tabs";
+import { MaskedBio } from "@/components/profile-bio";
+import { CommunityHighlights, ProfileContentTabs, profileTabsFor } from "@/components/profile/profile-content";
+import { getProfileVisibility } from "@/lib/profile-privacy-server";
 import { SuggestedUsers } from "@/components/suggested-users";
 import { ProfileBackButton, ProfileShareButton, ProfileQrButton } from "@/components/profile-top-actions";
 import { prisma, getUserRatingSummary } from "@/lib/db";
@@ -331,7 +333,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
   const profile = await getPublicProfileWithSocial(id, viewer?.id ?? null);
   if (!profile) notFound();
 
-  const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings] = await Promise.all([
+  const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings, visibility] = await Promise.all([
     getUserRatingSummary(prisma, profile.id),
     getUserRatingSummary(prisma, profile.id, "SEEKER_TO_VENDOR"),
     getUserRatingSummary(prisma, profile.id, "VENDOR_TO_SEEKER"),
@@ -342,7 +344,13 @@ export default async function PublicProfilePage({ params }: PageProps) {
       take: 3,
       select: { comment: true, createdAt: true, rater: { select: { name: true, avatarUrl: true } } },
     }),
+    getProfileVisibility(profile.id, viewer),
   ]);
+  // Owner's privacy choices (lib/profile-privacy.ts). A private profile shows only
+  // the name, photo and follow/message buttons to everyone else.
+  const vis = visibility!;
+  const isLocked = vis.isPrivate && !profile.isViewerSelf && !viewer?.isAdmin;
+  const tabs = profileTabsFor(vis, profile.isViewerSelf, false);
   // Live per-role ratings next to each role's (monthly) tier.
   const roleRows = (
     [
@@ -381,6 +389,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {(profile.isViewerSelf || (!isLocked && vis.showFollowCounts)) && (
             <Link
               href={`/u/${profile.id}/followers`}
               aria-label="Followers"
@@ -388,6 +397,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             >
               <Heart className="h-5 w-5" />
             </Link>
+            )}
             {profile.isViewerSelf && <ProfileQrButton userId={profile.id} name={profile.name} />}
             <ProfileShareButton />
           </div>
@@ -399,15 +409,21 @@ export default async function PublicProfilePage({ params }: PageProps) {
           {profile.username && <p className="mt-0.5 text-[15px] text-neutral-400">@{profile.username}</p>}
           <p className="mt-1.5 max-w-xs text-[15px] leading-5 text-neutral-300">
             {profile.companyName ?? ROLE_LABEL[profile.role] ?? profile.role}
-            {profile.bio ? ` · ${profile.bio.split("\n")[0]}` : ""}
+            {profile.bio && !isLocked ? ` · ${profile.bio.split("\n")[0]}` : ""}
           </p>
 
-          {/* stats */}
+          {/* stats (the owner can hide follower counts) */}
+          {isLocked ? (
+            <p className="mt-4 flex items-center gap-1.5 text-[14px] text-neutral-300">
+              <Lock className="h-4 w-4" /> Private profile
+            </p>
+          ) : vis.showFollowCounts && (
           <div className="mt-4 w-full flex justify-between items-center px-4 text-[15px]">
             <span className="font-bold text-white">{profile.followingCount} <span className="font-normal text-neutral-400">following</span></span>
             <span className="font-bold text-white">{profile.followerCount} <span className="font-normal text-neutral-400">{profile.followerCount === 1 ? "follower" : "followers"}</span></span>
             <span className="font-bold text-white">{profile.services.length} <span className="font-normal text-neutral-400">{profile.services.length === 1 ? "offer" : "offers"}</span></span>
           </div>
+          )}
 
           {/* CTAs: white pill + plain text, like the image */}
           {!profile.isViewerSelf && (
@@ -424,93 +440,143 @@ export default async function PublicProfilePage({ params }: PageProps) {
         <SuggestedUsers profileId={profile.id} />
       </div>
 
-      {/* ── floating segmented tabs (overlaps hero) ── */}
-      <div className="relative z-20 mt-4 px-5">
-        <ProfileTabs userId={profile.id} bio={profile.bio} services={profile.services} isSelf={profile.isViewerSelf} />
-      </div>
-
-      {/* meta row */}
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 text-sm text-neutral-500">
-        {profile.location && (
-          <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {profile.location}</span>
-        )}
-        {profile.website && (
-          <a href={profile.website} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 text-neutral-400 hover:text-white">
-            <Globe className="h-4 w-4" /> {profile.website.replace(/^https?:\/\//, "")}
-          </a>
-        )}
-        <span className="flex items-center gap-1.5">
-          <Calendar className="h-4 w-4" />
-          Joined {new Date(profile.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
-        </span>
-      </div>
-
-      {/* ── Rating / trust ── */}
-      <div className="mt-5 px-5">
-        <div className="rounded-2xl border border-neutral-800 bg-neutral-900/50 p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
-              <span className="text-lg font-bold text-white">
-                {ratingSummary.overall != null ? ratingSummary.overall.toFixed(1) : "—"}
-              </span>
-              <span className="text-sm text-neutral-500">({ratingSummary.ratingCount} ratings)</span>
+      {isLocked ? (
+        <div className="mx-5 mt-6 flex flex-col items-center rounded-3xl border border-white/[0.06] bg-neutral-950/60 px-6 py-10 text-center">
+          <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/80">
+            <Lock className="h-7 w-7 text-white" strokeWidth={1.6} />
+          </span>
+          <p className="mt-4 text-[17px] font-semibold text-white">This profile is private</p>
+          <p className="mt-1 text-[14px] text-neutral-400">
+            {profile.name} has chosen not to show their posts, offers or activity.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* About + services */}
+          {(profile.bio || profile.services.length > 0) && (
+            <div className="relative z-20 mt-4 space-y-5 px-5">
+              {profile.bio && (
+                <section>
+                  <h2 className="text-lg font-bold text-white">About</h2>
+                  <MaskedBio bio={profile.bio} />
+                </section>
+              )}
+              {profile.services.length > 0 && (
+                <section>
+                  <h2 className="mb-2.5 text-lg font-bold text-white">Services</h2>
+                  <div className="no-scrollbar flex gap-2 overflow-x-auto">
+                    {profile.services.map((s) => (
+                      <span
+                        key={s}
+                        className="shrink-0 rounded-2xl border border-white/10 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
-            {roleRows.length === 0 && (
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TIER_STYLE.NEW}`}>{TIER_LABEL.NEW}</span>
+          )}
+
+          {/* Joined communities as highlights (hidden when the owner turns them off) */}
+          {(vis.showCommunities || profile.isViewerSelf) && (
+            <div className="mt-5">
+              <CommunityHighlights userId={profile.id} isSelf={profile.isViewerSelf} />
+            </div>
+          )}
+
+          {/* Posts · offers · requests · reposts, whichever the owner shows */}
+          {tabs.length > 0 && (
+            <div className="mt-4">
+              <ProfileContentTabs userId={profile.id} tabs={tabs} isSelf={profile.isViewerSelf} />
+            </div>
+          )}
+
+          {/* meta row */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 text-sm text-neutral-500">
+            {profile.location && (
+              <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {profile.location}</span>
             )}
+            {profile.website && (
+              <a href={profile.website} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 text-neutral-400 hover:text-white">
+                <Globe className="h-4 w-4" /> {profile.website.replace(/^https?:\/\//, "")}
+              </a>
+            )}
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" />
+              Joined {new Date(profile.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+            </span>
           </div>
 
-          {roleRows.length > 0 && (
-            <div className="mt-3 space-y-2">
-              {roleRows.map(([role, r]) => {
-                const tier = tierFor(trust.tiers, role);
-                return (
-                  <div key={role} className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-400">
-                      As {TRUST_ROLE_LABEL[role].toLowerCase()} ·{" "}
-                      <span className="text-neutral-200">{r.overall != null ? r.overall.toFixed(1) : "—"}</span> ({r.ratingCount})
-                    </span>
-                    <span className={`rounded-full px-2.5 py-1 font-semibold ${TIER_STYLE[tier]}`}>
-                      {TRUST_ROLE_LABEL[role]} · {TIER_LABEL[tier]}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {trust.badges.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {trust.badges.map((code) => (
-                <span key={code} className="rounded-full border border-neutral-700 px-2.5 py-1 text-[11px] font-medium text-neutral-200">
-                  {BADGE_LABEL[code] ?? code}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {ratingSummary.ratingCount > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400">
-              <span>Responsiveness · {ratingSummary.responsiveness?.toFixed(1)}</span>
-              <span>Quality · {ratingSummary.quality?.toFixed(1)}</span>
-              <span>Timeliness · {ratingSummary.timeliness?.toFixed(1)}</span>
-              <span>Value · {ratingSummary.value?.toFixed(1)}</span>
-            </div>
-          )}
-
-          {recentRatings.length > 0 && (
-            <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3">
-              {recentRatings.map((r, i) => (
-                <div key={i} className="text-sm text-neutral-300">
-                  <span className="font-semibold text-neutral-100">{r.rater.name}</span>{" "}
-                  <span className="text-neutral-400">{r.comment}</span>
+          {/* ── Rating / trust ── */}
+          <div className="mt-5 px-5">
+            <div className="rounded-2xl border border-neutral-800 bg-neutral-900/50 p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                  <span className="text-lg font-bold text-white">
+                    {ratingSummary.overall != null ? ratingSummary.overall.toFixed(1) : "—"}
+                  </span>
+                  <span className="text-sm text-neutral-500">({ratingSummary.ratingCount} ratings)</span>
                 </div>
-              ))}
+                {roleRows.length === 0 && (
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TIER_STYLE.NEW}`}>{TIER_LABEL.NEW}</span>
+                )}
+              </div>
+
+              {roleRows.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {roleRows.map(([role, r]) => {
+                    const tier = tierFor(trust.tiers, role);
+                    return (
+                      <div key={role} className="flex items-center justify-between text-xs">
+                        <span className="text-neutral-400">
+                          As {TRUST_ROLE_LABEL[role].toLowerCase()} ·{" "}
+                          <span className="text-neutral-200">{r.overall != null ? r.overall.toFixed(1) : "—"}</span> ({r.ratingCount})
+                        </span>
+                        <span className={`rounded-full px-2.5 py-1 font-semibold ${TIER_STYLE[tier]}`}>
+                          {TRUST_ROLE_LABEL[role]} · {TIER_LABEL[tier]}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {trust.badges.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {trust.badges.map((code) => (
+                    <span key={code} className="rounded-full border border-neutral-700 px-2.5 py-1 text-[11px] font-medium text-neutral-200">
+                      {BADGE_LABEL[code] ?? code}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {ratingSummary.ratingCount > 0 && (
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400">
+                  <span>Responsiveness · {ratingSummary.responsiveness?.toFixed(1)}</span>
+                  <span>Quality · {ratingSummary.quality?.toFixed(1)}</span>
+                  <span>Timeliness · {ratingSummary.timeliness?.toFixed(1)}</span>
+                  <span>Value · {ratingSummary.value?.toFixed(1)}</span>
+                </div>
+              )}
+
+              {recentRatings.length > 0 && (
+                <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3">
+                  {recentRatings.map((r, i) => (
+                    <div key={i} className="text-sm text-neutral-300">
+                      <span className="font-semibold text-neutral-100">{r.rater.name}</span>{" "}
+                      <span className="text-neutral-400">{r.comment}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
     </main>
   );
 }

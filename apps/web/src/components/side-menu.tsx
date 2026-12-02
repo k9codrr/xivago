@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { forgetPushTokenOnSignOut } from "@/lib/push-client";
-import { Haptic, useHaptic } from "@/components/ui/haptic";
+import { useHaptic } from "@/components/ui/haptic";
 import { ThemeToggle } from "./theme-toggle";
 import { AddCreditsModal } from "@/components/add-credits-modal";
 import {
@@ -71,13 +71,13 @@ export function MenuButton({
   className?: string;
 }) {
   return (
-    <Haptic type="medium">
     <motion.button
       type="button"
       aria-label={
         open ? "Close menu" : unreadCount > 0 ? `Open menu, ${unreadCount} unread notifications` : "Open menu"
       }
       aria-expanded={open}
+      data-no-haptic // the menu fires its own open/close haptics
       onClick={onClick}
       whileTap={{ scale: 0.92 }}
       className={cn(
@@ -93,7 +93,6 @@ export function MenuButton({
       />
       {unreadCount > 0 && !open && <UnreadBadge count={unreadCount} className="absolute -right-1.5 -top-1.5" />}
     </motion.button>
-    </Haptic>
   );
 }
 
@@ -165,23 +164,34 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
     return () => controller.abort();
   }, [open]);
 
-  // Lock body scroll while the drawer is open
+  // Lock body scroll while the drawer is open, and slide the app over to make
+  // room for the panel (push-style: the page moves right instead of being covered;
+  // see [data-side-menu-push] in globals.css).
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) document.documentElement.setAttribute("data-side-menu-open", "");
+    else document.documentElement.removeAttribute("data-side-menu-open");
     return () => {
       document.body.style.overflow = "";
+      document.documentElement.removeAttribute("data-side-menu-open");
     };
   }, [open]);
+
+  const tap = useHaptic("light");
+  const openTap = useHaptic("medium");
+
+  const close = React.useCallback(() => {
+    tap();
+    setOpen(false);
+  }, [tap]);
 
   // Close on Escape
   React.useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  const tap = useHaptic("light");
+  }, [open, close]);
 
   const [signingOut, setSigningOut] = React.useState(false);
 
@@ -208,27 +218,45 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop */}
+          {/* Scrim over the slice of the app that stays visible on the right.
+              Light dim only: the page is still there, just pushed aside. */}
           <motion.div
             key="backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 !z-[9999] bg-black backdrop-blur-sm"
+            transition={{ duration: 0.3 }}
+            onClick={close}
+            data-app-sheet=""
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -30 || info.velocity.x < -300) close();
+            }}
+            className="fixed inset-y-0 right-0 !z-[9999] bg-black/30"
+            style={{ left: "var(--side-menu-w)" }}
           />
 
-          {/* Panel */}
+          {/* Panel: 80% of the screen width; swipe left to close */}
           <motion.aside
             key="panel"
             role="dialog"
             aria-label="Menu"
+            data-app-sheet="" // keeps the tab-swipe gesture off the panel
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
             transition={PANEL_SPRING}
-            className="fixed inset-y-0 left-0 !z-[9999] flex w-[82%] max-w-[320px] flex-col bg-white dark:bg-black"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0.6, right: 0 }}
+            dragMomentum={false}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -70 || info.velocity.x < -400) close();
+            }}
+            className="fixed inset-y-0 left-0 !z-[9999] flex flex-col border-r border-black/5 bg-white shadow-[8px_0_40px_rgba(0,0,0,0.35)] dark:border-white/[0.08] dark:bg-black"
+            style={{ width: "var(--side-menu-w)", touchAction: "pan-y" }}
           >
             <SidebarProvider open={open} onOpenChange={setOpen} className="!min-h-0 h-full">
               {/* `none` renders the sidebar in place; this panel supplies the slide-in and backdrop on every screen size */}
@@ -280,7 +308,7 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
                   <button
                     type="button"
                     aria-label="Close menu"
-                    onClick={() => setOpen(false)}
+                    onClick={close}
                     className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <X className="h-5 w-5" />
@@ -380,7 +408,13 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
       {/* Trigger — user avatar */}
       <MenuButton
         open={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (open) close();
+          else {
+            openTap();
+            setOpen(true);
+          }
+        }}
         avatarUrl={user.avatarUrl}
         name={user.name}
         unreadCount={unreadCount}

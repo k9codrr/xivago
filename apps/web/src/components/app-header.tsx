@@ -7,29 +7,12 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SideMenu, type SideMenuUser } from "@/components/side-menu";
 import { useSearchDrawer } from "@/components/fast-scroll-search";
-import { XivagoLogo } from "@/components/xivago-logo";
-import { Glass, type GlassOptics } from "@samasante/liquid-glass";
+import { XivagoMark } from "@/components/xivago-logo";
 
-const IOS26_BTN_OPTICS: Partial<GlassOptics> = {
-  strength: 0.14,
-  depth: 0.3,
-  curvature: 0.55,
-  bend: 0.25,
-  bendWidth: 0.08,
-  dispersion: 0.2,
-  specular: 1,
-  sheenAngle: 50,
-  sheen: 0.95,
-  sheenWidth: 2,
-  glow: 0.15,
-  frost: 2,
-  saturate: 1.85,
-  brightness: 0.04,
-};
-
-/* Liquid-glass surface shared by the floating nav controls */
-const GLASS =
-  "border border-white/[0.14] bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_30px_rgba(0,0,0,0.4)] backdrop-blur-2xl backdrop-saturate-[1.8]";
+/* Liquid-glass surface shared by the floating header controls. Pure CSS (see
+   .liquid-glass-btn in globals.css): the SVG-filter glass painted a black box
+   for a moment on load while its displacement map was still being built. */
+const GLASS = "liquid-glass-btn";
 
 
 /* Springy glide for the search button moving between the header and its docked spot */
@@ -87,11 +70,10 @@ export function AppHeader({
 
   const searchButton = (
     <motion.div layoutId={layoutId} transition={DOCK_SPRING} className="rounded-full">
-      <Glass
-        radius={22}
-        optics={IOS26_BTN_OPTICS}
-        className={cn("rounded-full", docked && "shadow-[0_10px_30px_rgba(0,0,0,0.5)]")}
-        style={{ background: docked ? "rgba(28, 28, 30, 0.72)" : "rgba(255, 255, 255, 0.12)" }}
+      <div
+        className={cn("rounded-full", GLASS)}
+        // Docked it floats over content, so it gets a darker tint to stay readable
+        style={docked ? { backgroundColor: "rgba(28, 28, 30, 0.55)" } : undefined}
       >
         <button
           type="button"
@@ -107,7 +89,7 @@ export function AppHeader({
           <Search className="h-[19px] w-[19px] shrink-0 text-white" strokeWidth={2.2} />
           {docked && <span className="text-[15px] font-medium tracking-[-0.01em] text-white/90">Search</span>}
         </button>
-      </Glass>
+      </div>
     </motion.div>
   );
 
@@ -120,7 +102,7 @@ export function AppHeader({
       {/* Absolutely centred so the wider right-hand group doesn't push it off-centre.
           Pull-to-refresh grows out of this spot (data-ptr-anchor). */}
       <span data-ptr-anchor className="pointer-events-none absolute left-1/2 top-3 flex h-11 -translate-x-1/2 items-center">
-        <XivagoLogo height={30} />
+        <XivagoMark size={30} />
       </span>
 
       {/* Keeps the header's shape while the button is docked */}
@@ -130,7 +112,7 @@ export function AppHeader({
       {mounted && docked && (
         <>
           {createPortal(
-            <div className="dock-search-top pointer-events-none fixed inset-x-0 z-40 flex justify-center">
+            <div data-side-menu-shift className="dock-search-top pointer-events-none fixed inset-x-0 z-40 flex justify-center">
               <div className="pointer-events-auto">{searchButton}</div>
             </div>,
             document.body,

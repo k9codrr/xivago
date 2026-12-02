@@ -143,6 +143,10 @@ model User {
   // email/phone preferences); see lib/onboarding.ts for the shape.
   onboarding          Json?
 
+  // What other people see on this user's public profile (/u/[id]). Null = all
+  // defaults (public, everything shown). Shape: lib/profile-privacy.ts.
+  profilePrivacy      Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

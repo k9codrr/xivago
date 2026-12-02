@@ -614,13 +614,20 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
     });
   }
 
-  function handleSlotPaid(data: { slot: number }) {
+  // After "Done" on the receipt, take them to the post's full details page
+  // (the "View invoice" button goes to the invoice instead).
+  function handleSlotPaid(data: { slot: number }, toInvoice: boolean) {
     setBoughtSlot(data.slot);
     setPurchasing(false);
     for (const key of ["demands-feed", "demands-deck", "niche-demands", "bookmarks"]) {
       void queryClient.invalidateQueries({ queryKey: [key] });
     }
-    router.refresh();
+    if (toInvoice) {
+      router.refresh();
+      return;
+    }
+    onClose();
+    router.push(`/demands/${demand.id}`);
   }
 
   async function handleChat() {
@@ -813,7 +820,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
               !isOpen && "pointer-events-none bg-[#3A3A3C] text-[#EBEBF5]/45",
             )}
           >
-            View Full Demand <ChevronRight className="h-5 w-5" />
+            View Full Post Details <ChevronRight className="h-5 w-5" />
           </Link>
 
           <DemandStatsPanel demandId={demand.id} openedFromCard tone="glass" />

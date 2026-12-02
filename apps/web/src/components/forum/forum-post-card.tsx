@@ -111,11 +111,12 @@
 "use client";
 
 import { haptic } from "@/lib/haptics";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageCircle, MapPin, Users } from "lucide-react";
-import { ReactionBar } from "./reaction-bar";
+import { Heart, MessageCircle, MapPin, Users } from "lucide-react";
+import { LIKE_EMOJI, ReactionBar } from "./reaction-bar";
 import { ReportMenu } from "./report-menu";
 import { CommentThread } from "./comment-thread";
 import { PostMedia, PostPoll, PostText } from "./post-content";
@@ -140,18 +141,79 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
   const actions = usePostActions(post, onUpdate, onRemove);
   const topComment = post.topComment ?? null;
 
-  /** Tapping the text or empty space opens the post; controls keep their own behaviour. */
-  function openPost(e: MouseEvent<HTMLElement>) {
+  // Double tap anywhere on the post (text, empty space or media) likes it, Instagram
+  // style. A single tap still opens the post / media, just after a short wait to
+  // rule out a second tap.
+  const tapRef = useRef<{ at: number; timer: number | null }>({ at: 0, timer: null });
+  const [hearts, setHearts] = useState<{ id: number; x: number; y: number; tilt: number }[]>([]);
+  useEffect(() => () => {
+    if (tapRef.current.timer) window.clearTimeout(tapRef.current.timer);
+  }, []);
+
+  function likeFromDoubleTap(e: MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const heart = { id: Date.now(), x: e.clientX - rect.left, y: e.clientY - rect.top, tilt: Math.random() * 30 - 15 };
+    setHearts((h) => [...h, heart]);
+    window.setTimeout(() => setHearts((h) => h.filter((x) => x.id !== heart.id)), 900);
+    // Only ever adds a like (a double tap never un-likes), like Instagram.
+    if (post.reactions.myReaction) void haptic("medium");
+    else void actions.react(LIKE_EMOJI);
+  }
+
+  /** Tapping the text, empty space or media opens it; controls keep their own behaviour. */
+  function handleTap(e: MouseEvent<HTMLElement>) {
     // Clicks inside portals (the share drawer) bubble here through React but aren't in the card.
     if (!e.currentTarget.contains(e.target as Node)) return;
-    if ((e.target as Element).closest("a, button, input, textarea, video, [data-post-no-open]")) return;
+    const target = e.target as Element;
+    const media = target.closest<HTMLAnchorElement>("a[data-post-media]");
+    if (!media && target.closest("a, button, input, textarea, video, [data-post-no-open]")) return;
+
+    // Second tap in quick succession: like instead of navigating.
+    const now = Date.now();
+    if (tapRef.current.timer && now - tapRef.current.at < 300) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.clearTimeout(tapRef.current.timer);
+      tapRef.current = { at: 0, timer: null };
+      window.getSelection()?.removeAllRanges(); // a desktop double-click selects a word
+      likeFromDoubleTap(e);
+      return;
+    }
     if (window.getSelection()?.toString()) return; // they were selecting text
-    void haptic("light");
-    router.push(`/forum/${post.id}`);
+
+    e.preventDefault();
+    e.stopPropagation();
+    const href = media?.getAttribute("href") ?? `/forum/${post.id}`;
+    tapRef.current = {
+      at: now,
+      timer: window.setTimeout(() => {
+        tapRef.current = { at: 0, timer: null };
+        void haptic("light");
+        router.push(href);
+      }, 260),
+    };
   }
 
   return (
-    <article onClick={openPost} className="cursor-pointer px-4 pt-3">
+    <article onClickCapture={handleTap} className="relative cursor-pointer px-4 pt-3">
+      {/* Double-tap hearts */}
+      <AnimatePresence>
+        {hearts.map((h) => (
+          <motion.span
+            key={h.id}
+            aria-hidden
+            className="pointer-events-none absolute z-30 text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+            style={{ left: h.x - 44, top: h.y - 44 }}
+            initial={{ scale: 0, opacity: 0, rotate: h.tilt }}
+            animate={{ scale: [0, 1.25, 0.95, 1.05], opacity: [0, 1, 1, 1], y: [0, 0, 0, -10] }}
+            exit={{ scale: 0.6, opacity: 0, y: -60 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+          >
+            <Heart className="h-[88px] w-[88px] fill-[#FF3040] text-[#FF3040]" strokeWidth={1.5} />
+          </motion.span>
+        ))}
+      </AnimatePresence>
+
       <div className="flex gap-3">
         {/* Avatar column; with a previewed comment, a thread line runs down to its avatar */}
         <div className="flex w-9 shrink-0 flex-col items-center">

@@ -12,13 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
-import { ConsentCheckbox } from "@/components/consent-checkbox";
-import { savePendingConsent, useConsentCheckbox } from "@/lib/consent-client";
+import { ContinueConsentNotice } from "@/components/consent-checkbox";
+import { consentByContinuing, saveContinueConsent } from "@/lib/consent-client";
 
 export default function SignupPage() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
-  const consent = useConsentCheckbox();
 
   const {
     register,
@@ -28,7 +27,8 @@ export default function SignupPage() {
     formState: { errors },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { role: "VENDOR" },
+    // Continuing = agreeing (see the notice above the button), so both are set up front.
+    defaultValues: { role: "VENDOR", acceptedTerms: true, ageConfirmed: true },
   });
 
   // Invite links look like /signup?ref=CODE
@@ -43,7 +43,8 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, consentEvents: consent.events }),
+        // Logged in ConsentLog exactly as before, stamped at the moment they continued.
+        body: JSON.stringify({ ...values, acceptedTerms: true, ageConfirmed: true, consentEvents: consentByContinuing() }),
       });
       const data = await res.json();
 
@@ -142,19 +143,11 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <ConsentCheckbox
-              consent={consent}
-              onChange={({ terms, age }) => {
-                setValue("acceptedTerms", (terms || undefined) as true, { shouldValidate: true });
-                setValue("ageConfirmed", (age || undefined) as true, { shouldValidate: true });
-              }}
-              className="text-neutral-600"
-              linkClassName="text-brand-600"
-            />
+            <ContinueConsentNotice className="text-left text-neutral-500" linkClassName="text-brand-600" />
             <FieldError message={errors.ageConfirmed?.message ?? errors.acceptedTerms?.message} />
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting || !consent.checked}>
+          <Button type="submit" className="w-full" disabled={submitting}>
             {submitting ? "Creating account…" : "Create account"}
           </Button>
         </form>
@@ -169,9 +162,8 @@ export default function SignupPage() {
           type="button"
           variant="outline"
           className="w-full"
-          disabled={!consent.checked}
           onClick={() => {
-            savePendingConsent(consent.events);
+            saveContinueConsent();
             signIn("facebook", { callbackUrl: "/onboarding" });
           }}
         >

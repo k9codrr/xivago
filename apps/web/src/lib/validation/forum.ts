@@ -67,6 +67,8 @@ export const forumFeedQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   /** Filters the feed to one author's posts -- used by the profile "Threads" tab. */
   authorId: z.string().cuid().optional(),
+  /** With authorId: "posts" = only their own posts, "reposts" = only what they reposted; omitted = both. */
+  authorView: z.enum(["posts", "reposts"]).optional(),
   /** Filters the feed to one community's posts; omitted means the global forum. */
   communityId: z.string().cuid().optional(),
   /** "joined": only posts from communities the viewer has joined -- the forum's Communities tab. */

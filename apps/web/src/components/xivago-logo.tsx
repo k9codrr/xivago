@@ -498,3 +498,22 @@ export const XivagoLogo = forwardRef<XivagoLogoHandle, XivagoLogoProps>(function
     </svg>
   );
 });
+
+/**
+ * The bare X mark, no wordmark and no backing: used in the app header.
+ * Flat and transparent, so nothing dark ever paints behind it while the page loads.
+ */
+export function XivagoMark({ size = 28, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      width={size}
+      height={size}
+      role="img"
+      aria-label="xivago"
+      className={cn("block text-white", className)}
+    >
+      <path d={X_PATH + RING_PATH} fillRule="evenodd" fill="currentColor" />
+    </svg>
+  );
+}

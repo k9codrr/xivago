@@ -72,3 +72,22 @@ export function takePendingConsent(): CheckboxEvent[] | null {
     return null;
   }
 }
+
+/**
+ * Consent given by continuing (login / signup show a "By continuing, you agree…"
+ * notice instead of checkboxes). Produces the same events a full tick of both
+ * boxes would, stamped with the moment they continued, so the ConsentLog audit
+ * trail (/api/consent, recordConsent) is written exactly as before.
+ */
+export function consentByContinuing(): CheckboxEvent[] {
+  const at = new Date().toISOString();
+  return [
+    { action: "age_checked", at },
+    { action: "checked", at },
+  ];
+}
+
+/** Stores consent-by-continuing for <ConsentGate> to log right after sign-in. */
+export function saveContinueConsent() {
+  savePendingConsent(consentByContinuing());
+}

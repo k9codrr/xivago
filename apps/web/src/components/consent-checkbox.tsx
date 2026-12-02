@@ -70,3 +70,28 @@ export function ConsentCheckbox({
     </div>
   );
 }
+
+/**
+ * Shown under the sign-in options instead of the checkboxes: continuing with any
+ * method counts as agreeing (logged via consentByContinuing()).
+ */
+export function ContinueConsentNotice({ className, linkClassName }: { className?: string; linkClassName?: string }) {
+  const link = cn("font-semibold underline underline-offset-2", linkClassName);
+  return (
+    <p className={cn("text-center text-[12px] leading-relaxed", className)}>
+      By continuing, you confirm you are <b>18 years of age or older</b> and agree to xivago&apos;s{" "}
+      <Link href="/terms" target="_blank" className={link}>
+        Terms &amp; Conditions
+      </Link>
+      ,{" "}
+      <Link href="/terms" target="_blank" className={link}>
+        Terms of Use
+      </Link>{" "}
+      and{" "}
+      <Link href="/privacy" target="_blank" className={link}>
+        Privacy Policy
+      </Link>
+      , and consent to us processing your personal data as described in them.
+    </p>
+  );
+}

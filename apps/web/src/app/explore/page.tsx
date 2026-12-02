@@ -1257,10 +1257,10 @@ export default function Explore() {
           <Link
             href="/search"
             data-search-origin="pill"
-            className="flex h-[50px] w-[220px] items-center gap-3.5 rounded-full border border-white/10 bg-[#1c1a2e]/75 px-5 text-white/80 shadow-[0_10px_30px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl active:scale-[0.98]"
+            className="flex h-[50px] w-[220px] items-center gap-3.5 rounded-full border border-[#222] bg-[#111] px-5 text-white/80 shadow-[0_10px_30px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl active:scale-[0.98]"
           >
-            <Search className="h-[16px] w-[16px] text-indigo-300" strokeWidth={2.2} />
-            <span className="text-[13px] font-medium tracking-[0.02em]">Search services, people or requests</span>
+            <Search className="h-[16px] w-[16px] text-[#f6f6f6]" strokeWidth={2.2} />
+            <span className="text-[13px] font-medium tracking-[0.02em]">Search Posts or people</span>
           </Link>
         </div>
 
@@ -1320,15 +1320,18 @@ export default function Explore() {
         </section>
 
         {/* ============ BUY & SELL ============ */}
-        <section className="mt-10 px-5">
+        <section className="mt-10 px-5 space-y-3">
           <SectionHeader eyebrow="Requests & offers" title="Post, respond, find" href="/categories" />
+          <div className="grid grid-cols-2 gap-3"> <MiniTile href="/post" src="megaphone" title="Post" sub="New request" glow="bg-white/10" color="bg-indigo-500/25" />
+          <MiniTile href="/featured" src="star" title="Featured" sub="Get seen" glow="bg-amber-400/20" color="bg-yellow-500/20" />
+          </div>
           <div className="grid grid-cols-3 gap-3">
-            <MiniTile href="/post" src="megaphone" title="Post" sub="New request" glow="bg-white/10" color="bg-indigo-500/25" />
             <MiniTile href="/explore/sell" src="package" title="My posts" sub="Requests & offers" glow="bg-white/10" color="bg-orange-500/20" />
-            <MiniTile href="/featured" src="star" title="Featured" sub="Get seen" glow="bg-amber-400/20" color="bg-yellow-500/20" />
             <MiniTile href="/?local=true" src="pin" title="Near me" sub="Close by" glow="bg-white/10" color="bg-rose-500/20" />
             <MiniTile href="/" src="globe" title="Anywhere" sub="Everywhere" glow="bg-white/10" color="bg-sky-500/20" />
-            <MiniTile href="/categories" src="categories" title="Categories" sub="Browse all" glow="bg-white/10" color="bg-violet-500/20" />
+          </div>
+          <div className="">
+          <MiniTile href="/categories" src="categories" title="Categories" sub="Browse all" glow="bg-white/10" color="bg-violet-500/20" />
           </div>
         </section>
 

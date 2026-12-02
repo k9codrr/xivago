@@ -78,7 +78,7 @@ export interface CategoryCardItem {
 }
 
 const TABS = [
-  { id: "all", label: "All requests", icon: LayoutGrid },
+  { id: "all", label: "All Posts", icon: LayoutGrid },
   { id: "swipe", label: "For you", icon: Layers },
   // { id: "saved", label: "Favourites", icon: Bookmark },
 ] as const;
@@ -438,7 +438,6 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
           </HaloTabsContent>
         </HaloTabs>
       </div>
-
     </div>
   );
 }
