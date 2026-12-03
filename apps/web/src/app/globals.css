@@ -152,8 +152,10 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Every touch target should clear the 44px accessibility minimum (§10). */
-button,
+/* Every touch target should clear the 44px accessibility minimum (§10).
+   Switches are left out: their track must keep its own height, and the
+   shadcn switch already has a larger invisible hit area (::after). */
+button:not([role="switch"]),
 a[role="button"],
 input,
 select,
