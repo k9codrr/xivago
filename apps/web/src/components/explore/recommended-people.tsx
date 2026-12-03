@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BadgeCheck, QrCode, ScanLine, ShoppingBag, Sparkles, Ticket } from "lucide-react";
+import { BadgeCheck, QrCode, ScanLine, ShoppingBag, Compass, Ticket } from "lucide-react";
 import type { RecommendationReason } from "@/app/api/recommendations/people/route";
 
 interface Person {
@@ -20,16 +20,16 @@ const REASON: Record<RecommendationReason, { label: string; icon: React.ElementT
   bought_your_spot: { label: "Took your spot", icon: Ticket, tint: "#fb923c" },
   you_bought: { label: "You took a spot", icon: ShoppingBag, tint: "#a78bfa" },
   scanned_you: { label: "Scanned you", icon: QrCode, tint: "#34d399" },
-  niche: { label: "In your niche", icon: Sparkles, tint: "#facc15" },
+  niche: { label: "In your niche", icon: Compass, tint: "#facc15" },
 };
 
-/** Gradient fallbacks for people without a photo, picked stably from their id. */
+/** Tonal fallbacks for people without a photo, picked stably from their id:
+ *  greys with a hint of brand, so initials read as designed, not random. */
 const HUES = [
-  "linear-gradient(135deg,#7c3aed,#db2777)",
-  "linear-gradient(135deg,#0ea5e9,#14b8a6)",
-  "linear-gradient(135deg,#f97316,#eab308)",
-  "linear-gradient(135deg,#6366f1,#22d3ee)",
-  "linear-gradient(135deg,#e11d48,#f97316)",
+  "linear-gradient(160deg,#3a3a3c,#1c1c1e)",
+  "linear-gradient(160deg,#4f46e5,#1e1b4b)",
+  "linear-gradient(160deg,#48484a,#2c2c2e)",
+  "linear-gradient(160deg,#312e81,#1c1c1e)",
 ];
 const hue = (id: string) => HUES[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length]!;
 
@@ -53,18 +53,18 @@ export function RecommendedPeople({ signedIn }: { signedIn: boolean }) {
 
   return (
     <section className="mt-8">
-      <h3 className="px-5 text-[17px] font-semibold tracking-[-0.01em] text-white/55">Recommended</h3>
+      <h3 className="px-5 text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">Recommended</h3>
       <div className="no-scrollbar mt-3 flex gap-3.5 overflow-x-auto px-4 pb-1">
         {/* Promo tile first, like a gift card */}
         <Link
           href="/invite"
-          className="relative flex h-[92px] w-[132px] shrink-0 flex-col justify-between overflow-hidden rounded-[30px] bg-[linear-gradient(140deg,#14532d,#166534_45%,#052e16)] p-3.5 ring-1 ring-inset ring-white/10 active:scale-[0.98]"
+          className="press relative flex h-[92px] w-[132px] shrink-0 flex-col justify-between overflow-hidden rounded-[28px] bg-brand-600 p-3.5"
         >
-          <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.05)_0_6px,transparent_6px_14px)]" />
-          <span className="relative text-[22px] font-black italic leading-none tracking-tight text-white [text-shadow:0_2px_0_rgba(0,0,0,0.5)]">
-            GET 300
+          <span aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_90%_80%_at_100%_0%,rgb(255_255_255/0.22),transparent_60%)]" />
+          <span className="relative text-[26px] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums">
+            +300
           </span>
-          <span className="relative text-[11px] font-medium text-emerald-100/80">credits per invite</span>
+          <span className="relative text-[12px] font-medium leading-tight text-white/75">credits for every friend you invite</span>
         </Link>
 
         {people === null &&

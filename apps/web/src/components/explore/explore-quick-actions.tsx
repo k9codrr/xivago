@@ -36,7 +36,7 @@ export function ExploreQuickActions({ userId, name, credits }: ExploreQuickActio
             setShowCredits((v) => !v);
           }}
           aria-pressed={showCredits}
-          className="flex h-[60px] min-w-0 flex-1 items-center justify-center gap-3 rounded-3xl border border-white/[0.09] bg-[#0b0b0c] px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition active:scale-[0.98]"
+          className="flex h-[60px] min-w-0 flex-1 items-center justify-center gap-3 rounded-[24px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] px-4 press"
         >
           {showCredits ? (
             <>
@@ -65,7 +65,7 @@ export function ExploreQuickActions({ userId, name, credits }: ExploreQuickActio
         {/* Wide tile with a tab on top, like a featured action */}
         <Link
           href="/spin"
-          className="relative flex h-[60px] w-[190px] shrink-0 items-center gap-3 rounded-[24px] border border-white/[0.09] bg-[#0b0b0c] px-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] active:scale-[0.98]"
+          className="relative flex h-[60px] w-[190px] shrink-0 items-center gap-3 rounded-[24px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] px-5 active:scale-[0.98]"
         >
           <span className="absolute -top-[9px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[8px] bg-[#232325] px-3 py-[3px] text-[10.5px] font-medium text-white/80">
             <span className="text-amber-300">✦</span> Win 500 credits <span className="text-amber-300">✦</span>
@@ -109,7 +109,7 @@ function Tile({
 }) {
   const body = (
     <>
-      <span className="grid h-[60px] w-[88px] place-items-center rounded-[30px] border border-white/[0.09] bg-[#0b0b0c] pb-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+      <span className="grid h-[60px] w-[88px] place-items-center rounded-[30px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] pb-3">
         {children}
       </span>
       <span className="absolute -bottom-[2px] left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#1f1f21] px-3 py-[3px] text-[11.5px] text-white/90 shadow-[0_2px_6px_rgba(0,0,0,0.5)]">
