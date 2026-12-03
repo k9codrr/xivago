@@ -353,10 +353,10 @@ function OnlineToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
         <span className="block text-sm font-semibold text-neutral-100">Also available online</span>
         <span className="block text-[11.5px] text-neutral-500">Calls, chat or remote work too</span>
       </span>
-      <span className={cn("relative h-6 w-10 rounded-full transition-colors", on ? "bg-emerald-400" : "bg-white/15")}>
+      <span className={cn("relative h-6 w-10 rounded-[8px] transition-colors", on ? "bg-emerald-400" : "bg-white/15")}>
         <motion.span
           layout
-          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow"
+          className="absolute top-0.5 h-5 w-5 rounded-[6px] bg-white shadow"
           style={{ left: on ? 18 : 2 }}
         />
       </span>

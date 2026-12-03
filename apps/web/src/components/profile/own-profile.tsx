@@ -168,7 +168,7 @@ export function OwnProfile({ user }: { user: OwnProfileData }) {
         </div>
 
         <div className="min-w-0 flex-1 pt-1">
-          <p className="inline-flex max-w-full items-center gap-1 rounded-xl bg-white px-3 py-1 text-[18px] font-bold tracking-tight text-black">
+          <p className="inline-flex max-w-full items-center gap-1 text-[18px] font-bold tracking-tight text-white">
             <span className="truncate">{user.name}</span>
             {user.isPro && <Crown className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500" />}
           </p>
@@ -315,7 +315,7 @@ function Chip({ icon: Icon, children, href }: { icon: LucideIcon; children: Reac
 
 function ActionButton({ href, onClick, children }: { href?: string; onClick?: () => void; children: React.ReactNode }) {
   const cls =
-    "flex h-9 flex-1 items-center justify-center rounded-xl bg-white/[0.12] text-[14px] font-semibold text-white transition active:scale-[0.97] active:bg-white/20";
+    "flex h-9 min-w-0 flex-1 basis-0 items-center justify-center rounded-xl bg-white/[0.12] text-[14px] font-semibold text-white transition active:scale-[0.97] active:bg-white/20";
   return href ? (
     <Link href={href} className={cls} onClick={() => void haptic("light")}>
       {children}

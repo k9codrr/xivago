@@ -27,7 +27,7 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-[2px] outline-none",
+        "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-[9px] p-[2px] outline-none",
         "transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
         // track sizes
         "data-[size=default]:h-[31px] data-[size=default]:w-[51px]",
@@ -48,7 +48,7 @@ function Switch({
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "pointer-events-none block rounded-full bg-white",
+          "pointer-events-none block rounded-[7px] bg-white",
           "shadow-[0_3px_8px_rgba(0,0,0,0.15),0_3px_1px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.04)]",
           "transition-[transform,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           "group-data-[size=default]/switch:size-[27px] group-data-[size=sm]/switch:size-5",

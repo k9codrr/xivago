@@ -214,7 +214,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
             </div>
 
             <div className="relative z-10 flex items-center justify-between [&>span]:border [&>span]:border-white/15 [&>span]:bg-black/35 [&>span]:text-white [&>span]:backdrop-blur-xl">
-              {top.isPriority ? <PriorityBadge /> : <span className="invisible" />}
+              {top.isPriority ? <PriorityBadge postType={top.postType} /> : <span className="invisible" />}
               <CountdownBadge timelineEnd={top.timelineEnd} />
             </div>
 

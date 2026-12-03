@@ -89,7 +89,7 @@ export function NearbyForYou({
     return (
       <div className={cn("flex gap-3 overflow-hidden px-4 py-3", className)}>
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-[150px] w-[118px] shrink-0 animate-pulse rounded-2xl bg-white/[0.05]" />
+          <div key={i} className="h-[160px] w-[148px] shrink-0 animate-pulse rounded-2xl bg-white/[0.05]" />
         ))}
       </div>
     );
@@ -116,7 +116,7 @@ export function NearbyForYou({
               >
                 <Link
                   href={`/u/${p.id}`}
-                  className="flex w-[118px] shrink-0 flex-col items-center rounded-2xl bg-white/[0.05] px-2 pb-3 pt-4 text-center ring-1 ring-white/[0.06] active:scale-[0.97]"
+                  className="flex w-[148px] shrink-0 flex-col items-center rounded-2xl bg-white/[0.05] px-2 pb-3 pt-4 text-center ring-1 ring-white/[0.06] active:scale-[0.97]"
                 >
                   <PresenceAvatar id={p.id} name={p.name} src={p.avatarUrl} size={60} />
                   <span className="mt-2 flex max-w-full items-center gap-0.5 text-[13px] font-semibold text-white">

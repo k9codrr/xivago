@@ -148,11 +148,11 @@ export default function AdminFeaturedPage() {
             disabled={busy}
             onClick={toggle}
             className={cn(
-              "relative h-6 w-11 shrink-0 rounded-full transition-colors",
+              "relative h-6 w-11 shrink-0 rounded-[8px] transition-colors",
               data.settings.enabled ? "bg-mint" : "bg-neutral-300 dark:bg-neutral-700",
             )}
           >
-            <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all", data.settings.enabled ? "left-[22px]" : "left-0.5")} />
+            <span className={cn("absolute top-0.5 h-5 w-5 rounded-[6px] bg-white transition-all", data.settings.enabled ? "left-[22px]" : "left-0.5")} />
           </button>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">

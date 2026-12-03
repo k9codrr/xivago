@@ -34,6 +34,7 @@ import { demandTypeLabel } from "@/lib/demand-type";
 import { PostCardDropdown } from "@/components/post-card-dropdown";
 import { MakeOfferDrawer } from "@/components/make-offer-drawer";
 import { toast } from "sonner";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
 
 export interface DemandCardData {
   id: string;
@@ -121,6 +122,22 @@ function fallbackLabel(demand: DemandCardData, displayName: string): string {
   return demand.authorHidden ? "Request" : initials(displayName);
 }
 
+/* Rich fallback artwork for demands without media, picked deterministically per id */
+const FALLBACK_GRADIENTS = [
+  "from-[#0A84FF] via-[#5E5CE6] to-[#1C1C1E]",
+  "from-[#BF5AF2] via-[#FF375F] to-[#1C1C1E]",
+  "from-[#30D158] via-[#0A84FF] to-[#1C1C1E]",
+  "from-[#FF9F0A] via-[#FF375F] to-[#1C1C1E]",
+  "from-[#64D2FF] via-[#5E5CE6] to-[#1C1C1E]",
+  "from-[#FFD60A] via-[#FF9F0A] to-[#1C1C1E]",
+];
+
+function fallbackGradient(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return FALLBACK_GRADIENTS[h % FALLBACK_GRADIENTS.length] ?? FALLBACK_GRADIENTS[0]!;
+}
+
 /* ══════════════════════ COMPACT CARD (2-col grid) ══════════════════════ */
 function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () => void }) {
   const budgetLabel = withPriceUnit(formatBudgetRange(demand.budgetMin, demand.budgetMax), demand.priceUnit);
@@ -191,7 +208,7 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
           <span className="truncate text-[11px] font-medium text-white/70">{displayName}</span>
           {demand.isPriority && (
             <span className="ml-auto shrink-0 [&>span]:bg-[#FF9F0A] [&>span]:px-1.5 [&>span]:py-[1px] [&>span]:text-[9px] [&>span]:text-black [&_svg]:h-2.5 [&_svg]:w-2.5 [&_svg]:fill-black [&_svg]:text-black">
-              <PriorityBadge />
+              <PriorityBadge postType={demand.postType} />
             </span>
           )}
         </div>
@@ -273,12 +290,13 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
       tabIndex={0}
       onClick={onOpen}
       className={cn(
-        "press rise group relative flex h-auto w-full flex-col overflow-hidden border-none bg-transparent p-0 text-left",
-        "rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
+        "group border-none relative flex h-auto w-full flex-col overflow-hidden bg-transparent p-0 text-left",
+        "transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97]",
+        "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500",
       )}
     >
       {/* ── Photo ── */}
-      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-[20px] ring-1 ring-inset ring-white/[0.06]", demand.isPriority && "ring-[1.5px] ring-[#FF9F0A]/80")}>
+      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-lg", demand.isPriority && "border-2 border-[#FF9F0A]")}>
         {cover ? (
           isVideoUrl(cover) ? (
             <video src={cover} className="h-full w-full object-cover" muted playsInline preload="metadata" />
@@ -290,7 +308,14 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
           // eslint-disable-next-line @next/next/no-img-element
           <img src={demand.author.avatarUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <FallbackArt demand={demand} label={fallbackLabel(demand, displayName)} align="center" />
+          <div className={cn("relative h-full w-full bg-gradient-to-br", fallbackGradient(demand.id))}>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]" />
+            {!demand.authorHidden && (
+              <span className="absolute inset-0 flex items-center justify-center text-[56px] font-bold tracking-[-0.05em] text-white/25">
+                {initials(displayName)}
+              </span>
+            )}
+          </div>
         )}
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
@@ -301,7 +326,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
           </span> */}
           {demand.isPriority && (
             <span className="shrink-0 [&>span]:bg-[#FF9F0A] [&>span]:px-1.5 [&>span]:py-[1px] [&>span]:text-[9px] [&>span]:text-black [&_svg]:h-2.5 [&_svg]:w-2.5 [&_svg]:fill-black [&_svg]:text-black">
-              <PriorityBadge />
+              <PriorityBadge postType={demand.postType} />
             </span>
           )}
         </div>
@@ -316,7 +341,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
 
       {/* ── Identity ── */}
       <div className="px-1.5 pt-2">
-        <p className="flex min-w-0 items-center gap-1 text-[15px] font-semibold leading-tight tracking-[-0.02em] text-white">
+        <p className="flex min-w-0 items-center gap-1 text-[14px] font-semibold leading-tight tracking-[-0.01em] text-white">
           <span className="truncate">{demand.summary}</span>
         </p>
         <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[11.5px] text-white/55">
@@ -331,11 +356,11 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
               const bid = demand.bids[i];
               return bid?.bidder.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={bid.bidder.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover ring-2 ring-black" />
+                <img key={i} src={bid.bidder.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover ring-2 ring-[#1C1C1E]" />
               ) : (
                 <span
                   key={i}
-                  className={cn("h-4 w-4 rounded-full ring-2 ring-black", bid ? "bg-brand-500" : "bg-white/15")}
+                  className={cn("h-4 w-4 rounded-full ring-2 ring-[#1C1C1E]", bid ? "bg-[#0A84FF]" : "bg-white/15")}
                 />
               );
             })}
@@ -349,22 +374,18 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
 
       {/* ── Actions (visual only: the whole card opens the sheet) ── */}
       <div className="mt-2 flex items-center gap-1.5">
-        <button
-          type="button"
-          className="press flex min-h-0 h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[13px] font-semibold tabular-nums text-white"
+        <ShimmerButton
+          className="flex !h-4 flex-1 items-center justify-center gap-1.5 rounded-[9px]! bg-white/[0.09] text-[13px] font-semibold text-white"
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation();
             onOpen();
           }}
         >
-          {isOpen ? (
-            budgetLabel ? <span className="truncate text-[#30D158]">{budgetLabel}</span> : <span className="text-white/70">View</span>
-          ) : (
-            <>
-              <Clock className="h-3.5 w-3.5" /> Closed
-            </>
-          )}
-        </button>
+          {isOpen ? <>
+            {budgetLabel && <span className="text-[#30D158]">{budgetLabel}</span>}
+          </> : <>
+            <Clock className="h-3.5 w-3.5" /> Closed</>}
+        </ShimmerButton>
         <PostCardDropdown demandId={demand.id} onViewFull={onOpen} />
       </div>
     </div>
@@ -509,7 +530,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
               </div>
             </AuthorLink>
             <div className="flex shrink-0 items-center gap-1.5 [&>span]:bg-[#767680]/25 [&>span]:text-white/85">
-              {demand.isPriority && <PriorityBadge />}
+              {demand.isPriority && <PriorityBadge postType={demand.postType} />}
               <CountdownBadge timelineEnd={demand.timelineEnd} />
             </div>
           </div>

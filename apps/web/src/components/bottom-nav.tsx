@@ -524,10 +524,8 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
                 <motion.span
                   className={cn(
                     "relative grid place-items-center transition-colors duration-200",
-                    isPost
-                      ? "h-10 w-12 rounded-full bg-brand-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
-                      : "h-6 w-6",
-                    !isPost && (active ? "text-white" : "text-white/70"),
+                    "h-6 w-6",
+                    active ? "text-white" : "text-white/70",
                   )}
                   whileTap={{ scale: 0.86 }}
                   transition={{ type: "spring", stiffness: 600, damping: 30 }}

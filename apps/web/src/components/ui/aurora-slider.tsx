@@ -154,7 +154,7 @@ export function AuroraSlider({
         tint={phase === "done" ? "green" : "blue"}
         className="pointer-events-none absolute inset-0 rounded-full"
       >
-        <div className="flex h-[58px] items-center justify-center pl-[60px] pr-5">
+        <div className="flex h-[58px] items-center justify-center px-[64px] text-center">
           {phase === "idle" ? (
             <motion.span
               style={{ opacity: labelOpacity, filter: labelBlur, x: labelShift, textShadow: labelSplit }}

@@ -171,7 +171,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                         {typeLabel}
                       </span>
                     )}
-                    {isBoostActive(demand.isPriority, demand.priorityExpiresAt) && <PriorityBadge />}
+                    {isBoostActive(demand.isPriority, demand.priorityExpiresAt) && <PriorityBadge postType={demand.postType} />}
                   </div>
                   <CountdownBadge timelineEnd={demand.timelineEnd} />
                 </div>

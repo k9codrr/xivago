@@ -23,10 +23,10 @@ export function SoundToggle({ value: on, onChange }: { value: boolean; onChange:
         <span className="block text-[15px] font-medium text-white">Sounds</span>
         <span className="block truncate text-[12.5px] text-neutral-500">Sent, posted, credits added, QR scanned</span>
       </span>
-      <span className={cn("relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors", on ? "bg-[#34C759]" : "bg-neutral-700")}>
+      <span className={cn("relative h-[31px] w-[51px] shrink-0 rounded-[9px] transition-colors", on ? "bg-[#34C759]" : "bg-neutral-700")}>
         <span
           className={cn(
-            "absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform",
+            "absolute top-[2px] h-[27px] w-[27px] rounded-[7px] bg-white shadow transition-transform",
             on ? "translate-x-[22px]" : "translate-x-[2px]",
           )}
         />

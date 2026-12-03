@@ -440,7 +440,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5 [&>span]:bg-white/15 [&>span]:text-white/90">
-                {demand.isPriority && <PriorityBadge />}
+                {demand.isPriority && <PriorityBadge postType={demand.postType} />}
                 <CountdownBadge timelineEnd={demand.timelineEnd} />
               </div>
             </div>
