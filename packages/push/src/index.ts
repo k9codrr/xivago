@@ -233,3 +233,86 @@ export async function sendPushToUsers(userIds: string | string[], payload: PushP
     console.error("push: sendPushToUsers failed (non-fatal)", err);
   }
 }
+
+// ── Email ───────────────────────────────────────────────────────────────────
+
+export interface NotificationEmail {
+  subject: string;
+  /** Large heading inside the email. */
+  heading: string;
+  /** One or two short paragraphs (plain text; newlines become breaks). */
+  body: string;
+  /** In-app path (e.g. "/chats/abc") or absolute URL for the button. */
+  url: string;
+  ctaLabel?: string;
+  /** Skipped when the user muted this category's notifications. */
+  category?: PushCategory;
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+function appUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const base = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "https://app.xivago.com").replace(/\/$/, "");
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function isEmailNotificationConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY);
+}
+
+/**
+ * Email a user about an in-app event (through Resend's HTTP API, so it works
+ * from both apps without the SDK). Skips banned users, phone-signup placeholder
+ * addresses, and users who muted `category`. Never throws.
+ */
+export async function sendEmailToUser(userId: string, mail: NotificationEmail): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, name: true, isBanned: true, metaLink: { select: { notifPrefs: true } } },
+    });
+    if (!user?.email || user.isBanned) return;
+    if (/^wa\+\d+@users\.slotbook\.in$/i.test(user.email)) return;
+    if (isOptedOut(user.metaLink?.notifPrefs, mail.category)) return;
+
+    const link = appUrl(mail.url);
+    const cta = mail.ctaLabel ?? "Open Xivago";
+    const greeting = user.name?.trim() ? `Hi ${user.name.trim().split(/\s+/)[0]},` : "Hi,";
+    const paragraphs = mail.body
+      .split(/\n+/)
+      .map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:22px;color:#3a3a3c">${escapeHtml(p)}</p>`)
+      .join("");
+    const html = `<!doctype html><html><body style="margin:0;background:#f4f1ea;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
+<tr><td style="background:linear-gradient(135deg,#FFB547,#FF9933 55%,#F0700F);padding:20px 28px;font-size:22px;font-weight:800;font-style:italic;color:#ffffff">Xivago</td></tr>
+<tr><td style="padding:28px">
+<p style="margin:0 0 8px;font-size:14px;color:#8e8e93">${escapeHtml(greeting)}</p>
+<h1 style="margin:0 0 14px;font-size:20px;line-height:27px;color:#1c1c1e">${escapeHtml(mail.heading)}</h1>
+${paragraphs}
+<a href="${escapeHtml(link)}" style="display:inline-block;margin-top:8px;background:#1c1c1e;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:12px">${escapeHtml(cta)}</a>
+</td></tr>
+<tr><td style="padding:0 28px 24px;font-size:12px;line-height:18px;color:#aeaeb2">You're getting this because of activity on your Xivago account. You can turn notification types off in Settings.</td></tr>
+</table></td></tr></table></body></html>`;
+    const text = `${greeting}\n\n${mail.heading}\n\n${mail.body}\n\n${cta}: ${link}`;
+
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM || "xivago <onboarding@resend.dev>",
+        to: user.email,
+        subject: mail.subject,
+        html,
+        text,
+      }),
+    });
+    if (!res.ok) console.error("email: Resend rejected the message (non-fatal)", res.status, await res.text().catch(() => ""));
+  } catch (err) {
+    console.error("email: sendEmailToUser failed (non-fatal)", err);
+  }
+}

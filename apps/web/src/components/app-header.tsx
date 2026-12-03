@@ -7,7 +7,8 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SideMenu, type SideMenuUser } from "@/components/side-menu";
 import { useSearchDrawer } from "@/components/fast-scroll-search";
-import { XivagoMark } from "@/components/xivago-logo";
+import { XivagoLogo, type XivagoLogoHandle } from "@/components/xivago-logo";
+import { registerPtrAnchor } from "@/components/logo-pull-to-refresh";
 
 /* Liquid-glass surface shared by the floating header controls. Pure CSS (see
    .liquid-glass-btn in globals.css): the SVG-filter glass painted a black box
@@ -40,10 +41,18 @@ export function AppHeader({
   const search = useSearchDrawer(rootRef);
   const [docked, setDocked] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const logoRef = useRef<XivagoLogoHandle>(null);
   // Unique per header: the keep-alive tab shell keeps several pages (and headers) mounted.
   const layoutId = `header-search-${useId()}`;
 
   useEffect(() => setMounted(true), []);
+
+  // This logo is the pull-to-refresh logo: it rides down with the page and animates in place.
+  useEffect(() => {
+    if (!anchorRef.current || !logoRef.current) return;
+    return registerPtrAnchor(anchorRef.current, logoRef.current);
+  }, []);
 
   useEffect(() => {
     if (!dockSearchOnScroll) return;
@@ -100,9 +109,9 @@ export function AppHeader({
       </div>
 
       {/* Absolutely centred so the wider right-hand group doesn't push it off-centre.
-          Pull-to-refresh grows out of this spot (data-ptr-anchor). */}
-      <span data-ptr-anchor className="pointer-events-none absolute left-1/2 top-3 flex h-11 -translate-x-1/2 items-center">
-        <XivagoMark size={30} />
+          Pull-to-refresh animates this logo in place (data-ptr-anchor). */}
+      <span ref={anchorRef} data-ptr-anchor className="pointer-events-none absolute left-1/2 top-3 flex h-11 -translate-x-1/2 items-center">
+        <XivagoLogo ref={logoRef} height={30} />
       </span>
 
       {/* Keeps the header's shape while the button is docked */}

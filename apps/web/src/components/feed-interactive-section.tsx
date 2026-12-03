@@ -219,7 +219,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                       categoryId={cat.id}
                       style={iconPrefs.style}
                       variant={iconPrefs.picks[cat.id] ?? 0}
-                      className={iconPrefs.style === "lucide" ? "h-10 w-10" : "h-[64px] w-[64px]"}
+                      className={iconPrefs.style === "lucide" ? "h-8 w-8" : "h-[58px] w-[58px]"}
                     />
                   </span>
                   {isSelected && (
@@ -282,8 +282,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
             <Glass
               radius={24}
               optics={IOS26_TABS_OPTICS}
-              className="min-w-0 flex-1 rounded-full shadow-[0_10px_36px_rgba(0,0,0,0.4)]"
-              style={{ background: "rgba(255, 255, 255, 0.10)" }}
+              className="min-w-0 flex-1 rounded-full shadow-[0_10px_36px_rgba(0,0,0,0.4)] bg-[#060606]"
             >
               <HaloTabsList
                 variant="pill"

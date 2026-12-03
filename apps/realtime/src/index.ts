@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import jwt from "jsonwebtoken";
 import { prisma } from "@slotbook/db";
-import { sendPushToUsers } from "@slotbook/push";
+import { sendEmailToUser, sendPushToUsers } from "@slotbook/push";
 import { isImageSafe } from "./moderation.js";
 
 const PORT = Number(process.env.SOCKET_PORT ?? 3001);
@@ -155,6 +155,10 @@ function describeAttachment(contentType: string | undefined): string {
   return "📎 Attachment";
 }
 
+/** Chat emails: at most one per conversation and recipient in this window. */
+const CHAT_EMAIL_GAP_MS = 30 * 60 * 1000;
+const lastChatEmail = new Map<string, number>();
+
 /**
  * Push the recipient about a new message -- unless they already have this
  * conversation open (a socket of theirs is in the room), in which case the
@@ -183,6 +187,27 @@ async function pushChatMessage(
       category: "chatMessages",
       data: { type: "chat_message", conversationId },
     });
+
+    // Not in the app at all: also email, throttled so a busy chat doesn't flood the inbox.
+    if (!isOnline(recipientId)) {
+      const key = `${conversationId}:${recipientId}`;
+      const now = Date.now();
+      if (now - (lastChatEmail.get(key) ?? 0) >= CHAT_EMAIL_GAP_MS) {
+        lastChatEmail.set(key, now);
+        if (lastChatEmail.size > 5000) {
+          for (const [k, t] of lastChatEmail) if (now - t >= CHAT_EMAIL_GAP_MS) lastChatEmail.delete(k);
+        }
+        const name = sender?.name ?? "Someone";
+        void sendEmailToUser(recipientId, {
+          subject: isRequest ? `Message request from ${name} on Xivago` : `New message from ${name} on Xivago`,
+          heading: isRequest ? `${name} sent you a message request` : `${name} sent you a message`,
+          body: preview.length > 300 ? `"${preview.slice(0, 299)}…"` : `"${preview}"`,
+          url: `/chats/${conversationId}`,
+          ctaLabel: "Reply in chat",
+          category: "chatMessages",
+        });
+      }
+    }
   } catch (err) {
     console.error("pushChatMessage: failed (non-fatal)", { conversationId, err });
   }

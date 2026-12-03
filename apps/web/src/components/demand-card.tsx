@@ -481,9 +481,9 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
 
         <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1">
-          <span className="[&>span]:border [&>span]:border-white/15 [&>span]:bg-black/35 [&>span]:px-2 [&>span]:py-[3px] [&>span]:text-[10px] [&>span]:font-semibold [&>span]:text-white [&>span]:backdrop-blur-xl">
+          {/* <span className="[&>span]:border [&>span]:border-white/15 [&>span]:bg-black/35 [&>span]:px-2 [&>span]:py-[3px] [&>span]:text-[10px] [&>span]:font-semibold [&>span]:text-white [&>span]:backdrop-blur-xl">
             <CountdownBadge timelineEnd={demand.timelineEnd} />
-          </span>
+          </span> */}
           {demand.isPriority && (
             <span className="shrink-0 [&>span]:bg-[#FF9F0A] [&>span]:px-1.5 [&>span]:py-[1px] [&>span]:text-[9px] [&>span]:text-black [&_svg]:h-2.5 [&_svg]:w-2.5 [&_svg]:fill-black [&_svg]:text-black">
               <PriorityBadge />
@@ -535,7 +535,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
       {/* ── Actions (visual only: the whole card opens the sheet) ── */}
       <div className="mt-2 flex items-center gap-1.5">
         <ShimmerButton
-          className="flex !h-7 flex-1 items-center justify-center gap-1.5 rounded-[9px]! bg-white/[0.09] text-[13px] font-semibold text-white"
+          className="flex !h-4 flex-1 items-center justify-center gap-1.5 rounded-[9px]! bg-white/[0.09] text-[13px] font-semibold text-white"
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation();
             onOpen();

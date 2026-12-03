@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils"
 
 /** Ambient gradient (pill indicator glow) — same hue family as `HaloCardBorderTrail`. */
 const TAB_GRADIENT_GLOW =
-  "linear-gradient(90deg, transparent 0%, rgba(255,0,128,0.35) 22%, rgba(121,40,202,0.45) 50%, rgba(0,212,255,0.38) 78%, transparent 100%)"
+  // "linear-gradient(90deg, transparent 0%, rgba(255,0,128,0.35) 22%, rgba(121,40,202,0.45) 50%, rgba(0,212,255,0.38) 78%, transparent 100%)"
+  "linear-gradient(90deg, transparent 0%, rgba(0,0,0) 100%, rgba(0,0,0) 100%, rgba(0,0,0) 100%, transparent 100%)"
 
 export type HaloTabsVariant = "underline" | "pill"
 
@@ -66,7 +67,7 @@ export function HaloTabsTrigger({
     <TabsPrimitive.Tab
       {...props}
       className={cn(
-        "relative z-1 inline-flex min-h-6 max-h-7 items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1",
+        "relative z-1 inline-flex min-h-5 max-h-5 items-center justify-center whitespace-nowrap rounded-md px-2.5 py-4",
         "font-medium text-muted-foreground text-sm tracking-tight antialiased",
         "outline-none transition-colors duration-200 ease-out",
         "focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -122,7 +123,7 @@ export function HaloTabsIndicator({
           className="pointer-events-none absolute inset-0 rounded-full opacity-90"
           style={{
             background:
-              "linear-gradient(90deg, rgba(255,0,128,0.2), rgba(121,40,202,0.28), rgba(0,212,255,0.22))",
+              "linear-gradient(90deg, rgba(0,0,0), rgba(0,0,0), rgba(0,0,0))",
             mixBlendMode: "multiply",
           }}
         />

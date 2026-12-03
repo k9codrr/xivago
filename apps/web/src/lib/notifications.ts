@@ -1,5 +1,5 @@
 import "server-only";
-import { sendPushToUsers, type PushCategory } from "@slotbook/push";
+import { sendEmailToUser, sendPushToUsers, type PushCategory } from "@slotbook/push";
 import { prisma, type Prisma } from "@/lib/db";
 
 /**
@@ -38,7 +38,8 @@ export type NotificationType =
   | "following_post"
   | "post_mention"
   | "rating_received"
-  | "refund_requested";
+  | "refund_requested"
+  | "offer_interest";
 
 const CATEGORY: Record<NotificationType, PushCategory> = {
   new_follower: "follows",
@@ -56,6 +57,7 @@ const CATEGORY: Record<NotificationType, PushCategory> = {
   following_post: "following",
   post_mention: "social",
   refund_requested: "credits",
+  offer_interest: "slots",
 };
 
 const CREDITS_URL = "/activity?tab=you";
@@ -455,18 +457,72 @@ export async function notifySlotPurchasedToAuthor(bidId: string): Promise<void> 
       select: { id: true },
     });
 
+    const who = bid.bidder.name ?? "A provider";
+    const url = conversation ? `/chats/${conversation.id}` : `/demands/${bid.demand.id}`;
     await notify({
       userId: bid.demand.authorId,
       actorId: bid.bidder.id,
       type: "slot_purchased",
       title: "New response on your request",
-      body: `${bid.bidder.name ?? "A provider"} took response spot #${bid.slot} on "${clip(bid.demand.summary, 60)}"`,
-      url: conversation ? `/chats/${conversation.id}` : `/demands/${bid.demand.id}`,
+      body: `${who} took response spot #${bid.slot} on "${clip(bid.demand.summary, 60)}"`,
+      url,
       entityId: bidId,
       data: { demandId: bid.demand.id },
     });
+    await sendEmailToUser(bid.demand.authorId, {
+      subject: `${who} took a spot on your post`,
+      heading: `${who} took response spot #${bid.slot}`,
+      body: `On your post "${clip(bid.demand.summary, 120)}".
+A chat with them is open now, so you can reply right away.`,
+      url,
+      ctaLabel: conversation ? "Open the chat" : "View your post",
+      category: "slots",
+    });
   } catch (err) {
     console.error("notifySlotPurchasedToAuthor: failed (non-fatal)", { bidId, err });
+  }
+}
+
+// ── Offer interest ──────────────────────────────────────────────────────────
+
+/** Someone tapped "Show interest" on an offer post -- tell the provider (in-app, push, email). */
+export async function notifyOfferInterest(input: {
+  demandId: string;
+  providerId: string;
+  interestedUserId: string;
+  conversationId: string | null;
+  message: string;
+}): Promise<void> {
+  try {
+    const [name, demand] = await Promise.all([
+      nameOf(prisma, input.interestedUserId),
+      prisma.demand.findUnique({ where: { id: input.demandId }, select: { summary: true } }),
+    ]);
+    if (!demand) return;
+    const url = input.conversationId ? `/chats/${input.conversationId}` : `/interests`;
+    await notify({
+      userId: input.providerId,
+      actorId: input.interestedUserId,
+      type: "offer_interest",
+      title: `${name} is interested in your offer`,
+      body: `"${clip(input.message, 90)}" · ${clip(demand.summary, 50)}`,
+      url,
+      entityId: input.demandId,
+      data: { demandId: input.demandId },
+      collapseWithinMs: 60 * 60 * 1000, // tapping twice in a row → one row, one buzz
+    });
+    await sendEmailToUser(input.providerId, {
+      subject: `${name} is interested in your offer on Xivago`,
+      heading: `${name} is interested in your offer`,
+      body: `On "${clip(demand.summary, 120)}" they said:
+"${clip(input.message, 300)}"
+Reply in the chat to take it forward.`,
+      url,
+      ctaLabel: "Reply in chat",
+      category: "slots",
+    });
+  } catch (err) {
+    console.error("notifyOfferInterest: failed (non-fatal)", err);
   }
 }
 

@@ -9,10 +9,10 @@
 //                   generic offline page is shown (no user data in it).
 //
 // Bump CACHE_VERSION to drop every old cache on all devices.
-const CACHE_VERSION = "v5";
+const CACHE_VERSION = "v6";
 const STATIC_CACHE = `xivago-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/app-icon-192.png", "/icons/app-icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -92,7 +92,7 @@ self.addEventListener("push", (event) => {
   const title = data.title || "Xivago";
   const options = {
     body: data.body || "",
-    icon: "/icons/icon-192.png",
+    icon: "/icons/app-icon-192.png",
     // Android draws badges from alpha only, so this must stay transparent.
     badge: "/icons/badge-96.png",
     data: { url: data.url || "/" },

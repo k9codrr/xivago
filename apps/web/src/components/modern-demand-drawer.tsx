@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { animate, motion, useMotionValue } from "motion/react";
 import {
+  Check,
   ChevronRight,
   Clock,
+  Hand,
   MapPin,
   MessageCircle,
   MoreHorizontal,
@@ -28,6 +30,8 @@ import { DemandStatsPanel } from "@/components/demand-stats-panel";
 import { ScreenshotGuard } from "@/components/screenshot-guard";
 import { CreditPaymentDrawer, type PaymentInvoice } from "@/components/credit-payment-drawer";
 import { MakeOfferDrawer } from "@/components/make-offer-drawer";
+import { ShowInterestSheet } from "@/components/show-interest-sheet";
+import { OfferInterestsPanel } from "@/components/interested-people";
 import { describeDemandCategory } from "@/lib/category-selection";
 import { useOfferSlotsEnabled } from "@/lib/use-platform-settings";
 import { demandTypeLabel } from "@/lib/demand-type";
@@ -69,6 +73,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
   const [boughtSlot, setBoughtSlot] = useState<number | null>(null);
   const [openingChat, setOpeningChat] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
+  const [interestOpen, setInterestOpen] = useState(false);
 
   const router = useRouter();
   const { data: session } = useSession();
@@ -129,6 +134,19 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
   const isOwnPost = Boolean(me && demand.author.id === me.id);
   // Offer posts can be chatted with directly when the provider is visible.
   const canDirectChat = isOffer && !demand.authorHidden && Boolean(demand.author.id);
+
+  // Has the viewer already shown interest in this offer? (Button reads "Interested" then.)
+  const { data: myInterest } = useQuery({
+    queryKey: ["my-offer-interest", demand.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/demands/${demand.id}/interest`);
+      if (!res.ok) return null;
+      const data = (await res.json()) as { mine?: { updatedAt: string } | null };
+      return data.mine ?? null;
+    },
+    enabled: open && isOffer && !isOwnPost && Boolean(me) && canDirectChat,
+    staleTime: 60_000,
+  });
 
   const budgetLabel = withPriceUnit(formatBudgetRange(demand.budgetMin, demand.budgetMax), demand.priceUnit);
   const displayName = demand.author.companyName ?? demand.author.name;
@@ -254,6 +272,22 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
       toast.error("Could not open chat.");
       return false;
     }
+  }
+
+  function handleShowInterest() {
+    if (!me) {
+      toast.info("Log in to show interest in this offer.");
+      router.push(`/login?callbackUrl=/demands/${demand.id}`);
+      return;
+    }
+    setInterestOpen(true);
+  }
+
+  function handleInterestSent(conversationId: string) {
+    setInterestOpen(false);
+    queryClient.setQueryData(["my-offer-interest", demand.id], { updatedAt: new Date().toISOString() });
+    onClose();
+    router.push(`/chats/${conversationId}`);
   }
 
   function handleMakeOffer() {
@@ -533,6 +567,9 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
               </div>
             )}
 
+            {/* ── The provider's own offer: who showed interest ── */}
+            {isOffer && isOwnPost && <OfferInterestsPanel demandId={demand.id} onNavigate={onClose} />}
+
             {/* ── View full post details link ── */}
             <Link
               href={`/demands/${demand.id}`}
@@ -577,6 +614,21 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                   />
                 )}
 
+                {isOffer && canDirectChat ? (
+                  <button
+                    type="button"
+                    onClick={handleShowInterest}
+                    className={cn(
+                      "flex h-[60px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-semibold transition active:scale-[0.96]",
+                      myInterest
+                        ? "border border-[#FF9933]/50 bg-[#FF9933]/15 text-[#FFB547]"
+                        : "bg-gradient-to-br from-[#FFB547] via-[#FF9933] to-[#F0700F] text-black shadow-[0_6px_18px_rgba(255,153,51,0.38)]",
+                    )}
+                  >
+                    {myInterest ? <Check className="h-[18px] w-[18px]" strokeWidth={2.6} /> : <Hand className="h-[18px] w-[18px]" strokeWidth={2.4} />}
+                    {myInterest ? "Interested" : "Show interest"}
+                  </button>
+                ) : (
                 <button
                   type="button"
                   onClick={handleMakeOffer}
@@ -590,6 +642,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                 >
                   <Sparkles className="h-5 w-5" />
                 </button>
+                )}
               </div>
             </div>
           )}
@@ -604,6 +657,18 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
         request={requestSlot}
         onDone={handleSlotPaid}
       />
+
+      {isOffer && (
+        <ShowInterestSheet
+          open={interestOpen}
+          onClose={() => setInterestOpen(false)}
+          demandId={demand.id}
+          summary={demand.summary}
+          coverUrl={coverUrl}
+          providerName={displayName ?? undefined}
+          onSent={handleInterestSent}
+        />
+      )}
 
       <MakeOfferDrawer
         open={offerOpen}

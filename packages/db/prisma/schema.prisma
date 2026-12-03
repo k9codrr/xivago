@@ -145,7 +145,7 @@ model User {
 
   // What other people see on this user's public profile (/u/[id]). Null = all
   // defaults (public, everything shown). Shape: lib/profile-privacy.ts.
-  profilePrivacy      Json?
+  profilePrivacy Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -154,6 +154,7 @@ model User {
   featuredBids          FeaturedBid[]
   featuredPlacements    FeaturedPlacement[]
   bids                  Bid[]
+  offerInterests        OfferInterest[]
   conversationsInit     Conversation[]         @relation("buyerSide")
   conversationsAsBid    Conversation[]         @relation("bidderSide")
   messages              Message[]
@@ -480,6 +481,7 @@ model Demand {
   featuredPlacements FeaturedPlacement[]
   engagements        DemandEngagement[]
   reports            Report[]
+  interests          OfferInterest[]
 
   @@index([status, timelineEnd])
   @@index([authorId, createdAt])
@@ -487,6 +489,26 @@ model Demand {
   @@index([lat, lng])
   @@index([requirementRoleId])
   @@map("demands")
+}
+
+/// "Show interest" on an offer (PROMOTE) post: one row per post and person,
+/// refreshed when they show interest again. The quick message they picked is
+/// also sent to the provider as a chat message with a preview of the post.
+model OfferInterest {
+  id             String   @id @default(cuid())
+  demandId       String
+  demand         Demand   @relation(fields: [demandId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?
+  message        String   @db.VarChar(500)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([demandId, userId])
+  @@index([demandId, updatedAt])
+  @@index([userId])
+  @@map("offer_interests")
 }
 
 /// Admin-managed list of roles a REQUIREMENT post can ask for.

@@ -14,16 +14,17 @@ import {
   Coins,
   Crown,
   FileText,
+  Hand,
   HelpCircle,
   LogOut,
   Wallet,
-  Receipt,
   Rocket,
   Settings,
   User,
   Users,
   X,
   Sparkles,
+  Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { forgetPushTokenOnSignOut } from "@/lib/push-client";
@@ -118,7 +119,10 @@ const MENU_ITEMS = [
   // { href: "/premium", label: "Premium", icon: Crown },
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/communities", label: "Communities", icon: Users },
-  { href: "/explore/buy", label: "Orders", icon: Receipt },
+  // Spots you took on other people's posts (the page is titled "My responses")
+  { href: "/explore/buy", label: "My responses", icon: Ticket },
+  // People who tapped "Show interest" on your offers
+  { href: "/interests", label: "Interested people", icon: Hand },
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/featured", label: "Feature a Post", icon: Sparkles },
   { href: "/credits", label: "Wallet", icon: Wallet },

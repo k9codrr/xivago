@@ -19,8 +19,6 @@ const LOCK_PX = 8;
 /** Keep the refresh visible at least this long so it reads as one beat. */
 const MIN_SPIN_MS = 750;
 const LOGO_H = 30;
-/** With a header logo, how far the logo slides per px of pull. */
-const ANCHOR_FOLLOW = 0.5;
 /** Arming fires once per gesture; it re-arms only after dropping below this share of the threshold. */
 const REARM_BELOW = 0.85;
 
@@ -31,6 +29,17 @@ const SPRING_CANCEL = "380ms cubic-bezier(0.22, 1, 0.36, 1)";
 
 /* A page can swap in its own refresh (e.g. the demo's mock refresh). */
 let customRefresh: (() => Promise<void>) | null = null;
+
+/* Header logos that run the refresh animation in place, keyed by their [data-ptr-anchor] element. */
+const anchorLogos = new WeakMap<Element, XivagoLogoHandle>();
+
+/** Let a header logo be the refresh logo. Returns the unregister function. */
+export function registerPtrAnchor(el: Element, handle: XivagoLogoHandle) {
+  anchorLogos.set(el, handle);
+  return () => {
+    if (anchorLogos.get(el) === handle) anchorLogos.delete(el);
+  };
+}
 
 /** Replace the global pull-to-refresh action while the calling component is mounted. */
 export function useCustomPullToRefresh(fn: () => Promise<void>) {
@@ -86,15 +95,16 @@ interface LogoPullToRefreshProps {
 /**
  * Threads-style pull-to-refresh for the whole app, starring the Xivago lockup.
  *
- * Pull: the logo slides down at half the finger's pace, stretches like a taut
+ * Pull: the page follows the finger on a rubber band while the logo stretches like a taut
  * string and drains its white fill letter by letter (o → i), ticking a haptic per
  * letter. Past the threshold it snaps, glints and plays a soft reload click.
  * Release there: it springs up to a held spot, spins the X and runs a refill wave
  * while every active query refetches; then it fills back to white and slides home.
  * Release early: the drain rewinds.
  *
- * On pages with a header logo (`data-ptr-anchor`) the page stays put and the
- * header logo itself becomes the refresh logo. A fast flick is left to the search
+ * The whole page is pulled down (rubber band). On pages with a header logo
+ * (`data-ptr-anchor`) that logo rides down with the page and animates in place;
+ * elsewhere a logo appears in the gap opened above the page. A fast flick is left to the search
  * drawer. Opt a subtree out with `data-no-pull-refresh`.
  */
 export function LogoPullToRefresh({
@@ -139,12 +149,12 @@ export function LogoPullToRefresh({
     const content = contentRef.current;
     const indicator = indicatorRef.current;
     if (!content || !indicator) return;
-    const logo = () => logoRef.current;
+    const logo = () => (anchor ? anchorLogos.get(anchor) : undefined) ?? logoRef.current;
 
     let start: { x: number; y: number; t: number } | null = null;
     let pulling = false; // vertical pull locked in
     let fast = false; // this gesture is a fast flick, which belongs to search
-    let anchor: HTMLElement | null = null; // header logo the pull grows out of
+    let anchor: HTMLElement | null = null; // header logo that animates in place
     let armed = false; // past the threshold right now
     let armLatched = false; // arm already fired this gesture
     let refreshing = false;
@@ -153,20 +163,14 @@ export function LogoPullToRefresh({
 
     const render = (d: number, transition: string | null) => {
       distance = d;
+      // The page itself is pulled down; the header logo (if any) rides along with it.
+      content.style.transition = transition ? `transform ${transition}` : "none";
+      // Only hold a transform while pulled: a transformed ancestor would
+      // re-anchor position:fixed children (modals, FABs) to the content.
+      content.style.transform = d > 0 ? `translate3d(0, ${d}px, 0)` : "";
       indicator.style.transition = transition ? `transform ${transition}, opacity ${transition}` : "none";
-      indicator.style.opacity = d > 0 || refreshing ? "1" : "0";
-      if (anchor) {
-        // The header logo hands over to the identical refresh logo, which slides out of its spot
-        anchor.style.transition = transition ? `opacity ${transition}` : "none";
-        anchor.style.opacity = d > 0 || refreshing ? "0" : "";
-        indicator.style.transform = `translate3d(-50%, ${d * ANCHOR_FOLLOW}px, 0)`;
-      } else {
-        content.style.transition = transition ? `transform ${transition}` : "none";
-        // Only hold a transform while pulled: a transformed ancestor would
-        // re-anchor position:fixed children (modals, FABs) to the content.
-        content.style.transform = d > 0 ? `translate3d(0, ${d}px, 0)` : "";
-        indicator.style.transform = `translate3d(-50%, ${Math.max(0, (d - LOGO_H) / 2)}px, 0)`;
-      }
+      indicator.style.opacity = !anchor && (d > 0 || refreshing) ? "1" : "0";
+      indicator.style.transform = `translate3d(-50%, ${Math.max(0, (d - LOGO_H) / 2)}px, 0)`;
     };
 
     const settle = (transition: string) => {
@@ -180,27 +184,20 @@ export function LogoPullToRefresh({
       }, 520);
     };
 
-    /** Put the indicator back at the top of the screen and give the header its logo back. */
     const releaseAnchor = () => {
-      if (anchor) {
-        anchor.style.opacity = "";
-        anchor.style.transition = "";
-      }
       anchor = null;
-      indicator.style.left = "";
-      indicator.style.top = "env(safe-area-inset-top, 0px)";
     };
 
-    /** Start the logo from the on-screen header logo, if this page has one. */
+    /** Use the on-screen header logo, if this page has one (the keep-alive shell keeps hidden pages mounted). */
     const attachAnchor = () => {
       releaseAnchor();
-      const el = document.querySelector<HTMLElement>("[data-ptr-anchor]");
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || r.bottom <= 0 || r.top >= window.innerHeight) return;
-      anchor = el;
-      indicator.style.left = `${r.left + r.width / 2}px`;
-      indicator.style.top = `${r.top + r.height / 2 - LOGO_H / 2}px`;
+      for (const el of document.querySelectorAll<HTMLElement>("[data-ptr-anchor]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0 || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+        if (!anchorLogos.has(el)) continue;
+        anchor = el;
+        return;
+      }
     };
 
     const blocked = (e: TouchEvent) => {
@@ -285,7 +282,7 @@ export function LogoPullToRefresh({
       armed = false;
       refreshing = true;
       logo()?.startRefreshing();
-      render(HOLD_PX / (anchor ? ANCHOR_FOLLOW : 1), SPRING_HOLD);
+      render(HOLD_PX, SPRING_HOLD);
 
       try {
         await refreshRef.current();

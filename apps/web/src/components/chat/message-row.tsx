@@ -6,7 +6,9 @@ import { Ban, FileText, Forward, Play, Reply } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import type { ChatMessage } from "@/lib/use-conversation-socket";
+import { findDemandLink } from "@/lib/offer-interest";
 import { LinkifiedText, MessageTicks, formatClock } from "./chat-primitives";
+import { DemandPreviewCard } from "./demand-preview-card";
 
 /** Distance (px) a bubble has to be pulled right to count as "reply". */
 const REPLY_AT = 64;
@@ -56,8 +58,11 @@ export function Bubble({
   const deleted = Boolean(m.deletedAt);
   const visuals = deleted ? [] : m.attachments.filter((a) => isVisual(a.contentType));
   const docs = deleted ? [] : m.attachments.filter((a) => !isVisual(a.contentType));
-  const hasText = !deleted && m.text.trim().length > 0;
-  const mediaOnly = visuals.length > 0 && !hasText && !m.replyTo && docs.length === 0 && !m.forwarded;
+  // A link to a post renders as a preview card instead of a bare URL.
+  const demandLink = deleted ? null : findDemandLink(m.text);
+  const bodyText = demandLink ? m.text.replace(demandLink.match, "").trim() : m.text;
+  const hasText = !deleted && bodyText.trim().length > 0;
+  const mediaOnly = visuals.length > 0 && !hasText && !m.replyTo && docs.length === 0 && !m.forwarded && !demandLink;
 
   const radius = isMine
     ? cn("rounded-[20px] rounded-br-[6px]", !groupStart && "rounded-tr-[6px]")
@@ -140,7 +145,7 @@ export function Bubble({
         "relative overflow-hidden text-[15.5px] leading-[21px] text-white",
         radius,
         isMine ? "bg-gradient-to-br from-[#3B7BF8] to-[#2456E0]" : "bg-[#232326]",
-        visuals.length > 0 && "w-[min(72vw,300px)]",
+        (visuals.length > 0 || demandLink) && "w-[min(72vw,300px)]",
       )}
     >
       {m.forwarded && !deleted && (
@@ -191,7 +196,9 @@ export function Bubble({
         </a>
       ))}
 
-      <div className={cn("relative px-3 pb-[7px]", m.replyTo || m.forwarded || visuals.length || docs.length ? "pt-1" : "pt-[7px]")}>
+      {demandLink && <DemandPreviewCard demandId={demandLink.demandId} isMine={isMine} />}
+
+      <div className={cn("relative px-3 pb-[7px]", m.replyTo || m.forwarded || visuals.length || docs.length || demandLink ? "pt-1" : "pt-[7px]")}>
         {deleted ? (
           <p className="flex items-center gap-1.5 italic text-white/60">
             <Ban className="h-4 w-4" /> {isMine ? "You deleted this message" : "This message was deleted"}
@@ -199,7 +206,7 @@ export function Bubble({
           </p>
         ) : (
           <p>
-            {hasText && <LinkifiedText text={m.text} />}
+            {hasText && <LinkifiedText text={bodyText} />}
             {/* Room for the time so it sits on the last line when it fits (WhatsApp layout). */}
             <span aria-hidden className={cn("inline-block h-3", isMine ? "w-[66px]" : "w-[46px]")} />
           </p>

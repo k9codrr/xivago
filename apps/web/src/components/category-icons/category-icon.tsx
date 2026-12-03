@@ -88,7 +88,7 @@ export function CategoryIcon({ categoryId, style, variant = 0, className, title 
   const id = `ci${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 60 60"
       className={cn("overflow-visible", className)}
       style={{ filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.5))" }}
       role={title ? "img" : undefined}

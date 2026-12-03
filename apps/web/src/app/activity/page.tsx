@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   Coins,
   Gift,
+  Hand,
   Heart,
   History,
   Loader2,
@@ -84,6 +85,7 @@ const NOTIFICATION_VISUALS: Record<string, Visual> = {
   following_demand: { icon: Megaphone, tint: "text-violet-300", bg: "bg-violet-500" },
   following_post: { icon: Newspaper, tint: "text-indigo-300", bg: "bg-indigo-500" },
   post_mention: { icon: AtSign, tint: "text-sky-300", bg: "bg-sky-500" },
+  offer_interest: { icon: Hand, tint: "text-orange-300", bg: "bg-orange-500" },
 };
 const DEFAULT_VISUAL: Visual = { icon: History, tint: "text-white/70", bg: "bg-neutral-600" };
 
