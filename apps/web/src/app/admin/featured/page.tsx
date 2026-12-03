@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 interface Settings {
   enabled: boolean;
@@ -142,18 +143,7 @@ export default function AdminFeaturedPage() {
               On: the hero shows sponsored winners per category. Off: the hero shows the top request of every category.
             </p>
           </div>
-          <button
-            role="switch"
-            aria-checked={data.settings.enabled}
-            disabled={busy}
-            onClick={toggle}
-            className={cn(
-              "relative h-6 w-11 shrink-0 rounded-[8px] transition-colors",
-              data.settings.enabled ? "bg-mint" : "bg-neutral-300 dark:bg-neutral-700",
-            )}
-          >
-            <span className={cn("absolute top-0.5 h-5 w-5 rounded-[6px] bg-white transition-all", data.settings.enabled ? "left-[22px]" : "left-0.5")} />
-          </button>
+          <Switch checked={data.settings.enabled} disabled={busy} onCheckedChange={() => toggle()} aria-label="Featured bidding" />
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className={cn("rounded-full px-2 py-0.5", data.envEnabled ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800")}>

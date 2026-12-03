@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ChevronDown, Loader2, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 import { formatBudgetRange } from "@/lib/money";
 import { PRICE_UNITS, PRICE_UNIT_INFO, priceUnitsFor, withPriceUnit, type PriceUnit } from "@/lib/price-units";
 import {
@@ -227,24 +228,12 @@ export default function AdminDemandsPage() {
             Enable or disable buying response spots on Offer posts. Request posts are unaffected.
           </p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={Boolean(offerSlotsEnabled)}
+        <Switch
+          checked={Boolean(offerSlotsEnabled)}
           disabled={offerSlotsEnabled === null || togglingOfferSlots}
-          onClick={() => void toggleOfferSlots()}
-          className={cn(
-            "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[8px] border-2 border-transparent transition-colors disabled:opacity-50",
-            offerSlotsEnabled ? "bg-emerald-500" : "bg-neutral-300 dark:bg-neutral-700",
-          )}
-        >
-          <span
-            className={cn(
-              "pointer-events-none inline-block h-5 w-5 transform rounded-[6px] bg-white shadow transition-transform",
-              offerSlotsEnabled ? "translate-x-5" : "translate-x-0",
-            )}
-          />
-        </button>
+          onCheckedChange={() => void toggleOfferSlots()}
+          aria-label="Offer post slots"
+        />
       </div>
 
       <h2 className="mb-2 text-sm font-semibold text-neutral-500">

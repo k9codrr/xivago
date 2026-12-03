@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Crosshair, Globe2, Loader2, MapPinned, Monitor, Plus, Search, Wifi, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 import { haptic } from "@/lib/haptics";
 import { LocationPicker, type PickedLocation } from "@/components/location-picker";
 import {
@@ -336,16 +337,7 @@ function Chip({
 
 function OnlineToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={() => {
-        void haptic("light");
-        onToggle();
-      }}
-      className="flex w-full items-center gap-3 text-left"
-    >
+    <label className="flex w-full cursor-pointer items-center gap-3 text-left">
       <span className={cn("grid h-8 w-8 place-items-center rounded-full", on ? "bg-white text-black" : "bg-white/[0.08] text-neutral-500")}>
         <Wifi className="h-4 w-4" />
       </span>
@@ -353,13 +345,14 @@ function OnlineToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
         <span className="block text-sm font-semibold text-neutral-100">Also available online</span>
         <span className="block text-[11.5px] text-neutral-500">Calls, chat or remote work too</span>
       </span>
-      <span className={cn("relative h-6 w-10 rounded-[8px] transition-colors", on ? "bg-emerald-400" : "bg-white/15")}>
-        <motion.span
-          layout
-          className="absolute top-0.5 h-5 w-5 rounded-[6px] bg-white shadow"
-          style={{ left: on ? 18 : 2 }}
-        />
-      </span>
-    </button>
+      <Switch
+        checked={on}
+        onCheckedChange={() => {
+          void haptic("light");
+          onToggle();
+        }}
+        aria-label="Also available online"
+      />
+    </label>
   );
 }
