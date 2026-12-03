@@ -392,6 +392,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
   const [boughtSlot, setBoughtSlot] = useState<number | null>(null);
   const [openingChat, setOpeningChat] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
+  const offerSlotsEnabled = useOfferSlotsEnabled();
 
   if (drawerStyle === "modern") {
     return <ModernDemandDrawer demand={demand} open={open} onClose={onClose} />;
@@ -410,7 +411,6 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
   const providerName = provider?.name ?? demand.customProviderName ?? undefined;
   const typeLabel = demandTypeLabel(demand);
   const alreadyHolds = Boolean(me && bids.some((b) => b.bidder.id === me.id));
-  const offerSlotsEnabled = useOfferSlotsEnabled();
   const slotsEnabled = demand.postType !== "PROMOTE" || offerSlotsEnabled;
   const maxSlots = demand.maxSlots ?? 3;
   const isFilled = bids.length >= maxSlots;
