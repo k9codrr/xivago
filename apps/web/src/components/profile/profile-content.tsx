@@ -316,7 +316,7 @@ function DemandGrid({ userId, type, isSelf }: { userId: string; type: "offers" |
                     : "bg-gradient-to-br from-sky-900/70 via-neutral-900 to-black",
                 )}
               >
-                <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-white/50">
+                <span className="truncate text-[10px] font-semibold text-white/50">
                   {d.subCategoryName ?? d.categoryName ?? (isOffers ? "Offer" : "Request")}
                 </span>
                 <span className="line-clamp-4 text-left text-[12px] font-medium leading-snug text-white/90">{d.summary}</span>

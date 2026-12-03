@@ -60,7 +60,7 @@ function StatCard({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+      <h2 className="mb-3 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
         {title}
       </h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{children}</div>

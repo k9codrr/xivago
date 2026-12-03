@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, ChevronLeft, Copy, Gift, Loader2, Share2, Sparkles, UserPlus, Users } from "lucide-react";
+import { Check, ChevronLeft, Copy, Gift, Loader2, Share2, Coins, UserPlus, Users } from "lucide-react";
 import { timeAgo } from "@/lib/time";
 
 interface ReferralData {
@@ -81,7 +81,7 @@ export default function InvitePage() {
   return (
     <main className="min-h-dvh bg-black">
       <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#0a0a0a] pb-16 text-white antialiased">
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-[340px] w-[340px] rounded-full bg-[#f59e0b]/20 blur-[110px]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.18),transparent_70%)]" />
 
         <header className="relative flex items-center gap-3 px-4 pt-[max(env(safe-area-inset-top),1rem)]">
           <button type="button" onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur">
@@ -138,7 +138,7 @@ export default function InvitePage() {
                 <p className="text-[12px] text-white/55">Friends joined</p>
               </div>
               <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-inset ring-white/10">
-                <Sparkles className="h-4 w-4 text-amber-300" />
+                <Coins className="h-4 w-4 text-white/60" />
                 <p className="mt-2 text-[24px] font-bold">{data.earnedCredits}</p>
                 <p className="text-[12px] text-white/55">Credits earned</p>
               </div>

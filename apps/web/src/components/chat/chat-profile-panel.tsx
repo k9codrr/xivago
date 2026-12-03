@@ -281,7 +281,7 @@ export function ChatProfilePanel({
 
                   {p.badges.length > 0 && (
                     <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4">
-                      <p className="text-[12px] font-semibold uppercase tracking-wider text-white/40">Badges</p>
+                      <p className="text-[12px] font-semibold text-white/40">Badges</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {p.badges.map((b) => {
                           const Icon = BADGE_ICON[b];
@@ -297,7 +297,7 @@ export function ChatProfilePanel({
 
                   {p.services.length > 0 && (
                     <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4">
-                      <p className="text-[12px] font-semibold uppercase tracking-wider text-white/40">Services</p>
+                      <p className="text-[12px] font-semibold text-white/40">Services</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {p.services.map((s) => (
                           <span key={s} className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[12px] text-white/80">
@@ -310,7 +310,7 @@ export function ChatProfilePanel({
 
                   {data!.commonCommunities.length > 0 && (
                     <section className="mx-4 mt-3 overflow-hidden rounded-2xl bg-[#1c1c1e]">
-                      <p className="px-4 pt-4 text-[12px] font-semibold uppercase tracking-wider text-white/40">
+                      <p className="px-4 pt-4 text-[12px] font-semibold text-white/40">
                         {data!.commonCommunities.length} communit{data!.commonCommunities.length === 1 ? "y" : "ies"} in common
                       </p>
                       {data!.commonCommunities.map((c) => (

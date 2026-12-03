@@ -73,7 +73,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         </dl>
 
         <section className="border-t border-dashed border-neutral-700 pt-4">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Items</h2>
+          <h2 className="mb-2 text-xs font-semibold text-neutral-500">Items</h2>
           <dl className="space-y-2">
             {items.map((item) => (
               <Row key={item.label} label={item.label}>
@@ -98,7 +98,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
         {/* Quote these to support for refunds or disputes — admins can look them up directly. */}
         <section className="border-t border-dashed border-neutral-700 pt-4">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Reference</h2>
+          <h2 className="mb-2 text-xs font-semibold text-neutral-500">Reference</h2>
           <dl className="space-y-2">
             <Row label="Invoice ID">
               <span className="select-all break-all font-mono text-xs">{invoice.id}</span>

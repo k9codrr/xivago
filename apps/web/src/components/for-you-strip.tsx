@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { Heart, MessageCircle, Navigation, Play, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, Navigation, Play } from "lucide-react";
 import { DemandCard, type DemandCardData } from "@/components/demand-card";
 import { PresenceAvatar } from "@/components/chat/chat-primitives";
 import { getRememberedLocation } from "@/lib/use-geolocation";
@@ -73,8 +73,8 @@ export function ForYouStrip({
     <section className={cn("py-3", className)} aria-label={title}>
       <div className="flex items-end justify-between gap-3 px-4">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-white">
-            <Sparkles className="h-4 w-4 text-[#FFD60A]" /> {title}
+          <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">
+            {title}
           </h2>
           {subtitle && <p className="mt-0.5 text-[12px] text-white/45">{subtitle}</p>}
         </div>

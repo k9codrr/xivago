@@ -15,7 +15,7 @@ import {
   MapPin,
   MessageCircle,
   MoreHorizontal,
-  Sparkles,
+  HandCoins,
   Wallet,
   X,
 } from "lucide-react";
@@ -640,7 +640,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                       : "border border-white/15 bg-white/[0.08] text-white/85",
                   )}
                 >
-                  <Sparkles className="h-5 w-5" />
+                  <HandCoins className="h-5 w-5" />
                 </button>
                 )}
               </div>

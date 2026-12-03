@@ -210,7 +210,7 @@ export default function CreditsWalletPage() {
   return (
     <main className="min-h-dvh bg-white pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-black">
       {/* ── Balance card ── */}
-      <section className="mx-3 rounded-[40px] bg-gradient-to-b from-[#2b2b2b] via-[#141414] to-black px-5 pb-6 pt-5 text-white">
+      <section className="mx-3 rounded-[36px] bg-neutral-900 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)] px-5 pb-6 pt-5 text-white ring-1 ring-inset ring-white/[0.06]">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -240,12 +240,12 @@ export default function CreditsWalletPage() {
             onClick={() => setHideBalance((h) => !h)}
             className="flex items-center gap-1 text-lg font-medium"
           >
-            Credits Wallet <ChevronDown className={cn("h-4 w-4 transition-transform", hideBalance && "rotate-180")} />
+            Credits wallet <ChevronDown className={cn("h-4 w-4 transition-transform", hideBalance && "rotate-180")} />
           </button>
-          <p className="mt-1 bg-gradient-to-r from-white via-white to-neutral-500 bg-clip-text text-[56px] font-semibold leading-tight tracking-tight text-transparent">
+          <p className="mt-1 text-[64px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums">
             {history ? (hideBalance ? "••••" : balance.toLocaleString("en-IN")) : "—"}
           </p>
-          <p className="flex items-center gap-2 text-lg text-neutral-200">
+          <p className="mt-2 flex items-center gap-2 text-[17px] text-white/55 tabular-nums">
             {hideBalance ? "••••" : `₹${balance.toLocaleString("en-IN")} INR`}
             <button type="button" aria-label="Refresh" onClick={() => void loadHistory()} disabled={syncing}>
               <RefreshCw className={cn("h-4 w-4 text-neutral-500", syncing && "animate-spin")} />
@@ -257,9 +257,9 @@ export default function CreditsWalletPage() {
           <button
             type="button"
             onClick={() => setTopUpOpen(true)}
-            className="flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-gradient-to-b from-[#2a2a2a] to-black px-6 text-[14px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+            className="press flex h-12 items-center justify-center gap-2 rounded-full bg-brand-600 px-7 text-[15px] font-semibold tracking-[-0.01em] text-white"
           >
-            <Plus className="h-5 w-5" strokeWidth={1.75} /> Add credits
+            <Plus className="h-5 w-5" strokeWidth={2.25} /> Add credits
           </button>
         </div>
 

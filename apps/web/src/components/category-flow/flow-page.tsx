@@ -19,10 +19,9 @@ export function FlowPage({
   return (
     <main
       className="relative min-h-dvh bg-black pb-24 text-white antialiased"
-      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden">
-        <div className="absolute -left-24 -top-32 h-[320px] w-[320px] rounded-full bg-brand-600/20 blur-[120px]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.18),transparent_70%)]" />
       </div>
 
       <header className="relative px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">

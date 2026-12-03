@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ChevronLeft, Coins, Crown, Loader2, Lock, Sparkles } from "lucide-react";
+import { ChevronLeft, Coins, Crown, Loader2, Lock, ListOrdered } from "lucide-react";
 import { CreditPaymentDrawer, type PaymentInvoice } from "@/components/credit-payment-drawer";
 import { cn } from "@/lib/utils";
 import type { CreditAuth } from "@/lib/validation/tpin";
@@ -103,7 +103,6 @@ export default function FeaturedDashboardPage() {
   return (
     <main
       className="min-h-dvh bg-black px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-white antialiased"
-      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <Link
         href="/"
@@ -307,7 +306,7 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
                 className="flex h-14 flex-col items-center justify-center rounded-2xl bg-[#2C2C2E] disabled:opacity-40"
               >
                 <span className="flex items-center gap-1 text-[14px] font-semibold">
-                  <Sparkles className="h-4 w-4" /> Ranked
+                  <ListOrdered className="h-4 w-4" /> Ranked
                 </span>
                 <span className="text-[12px] text-[#EBEBF5]/70">
                   {niche.rankedLeft === 0 ? "Sold out" : `${niche.rankedPrice} credits · ${niche.rankedLeft} left`}

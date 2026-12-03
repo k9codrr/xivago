@@ -142,7 +142,7 @@ export function CategoryFlowPicker({ value, onChange }: CategoryFlowPickerProps)
 
               {subSelected && (
                 <div className="mt-3 space-y-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Provider type</p>
+                  <p className="text-[11px] font-semibold text-neutral-500">Provider type</p>
                   <div className="flex flex-wrap gap-1.5">
                     {sub.providers.map((provider) => {
                       const selected = value.categoryProviderIds.includes(provider.id);
@@ -170,7 +170,7 @@ export function CategoryFlowPicker({ value, onChange }: CategoryFlowPickerProps)
                     .filter((p) => value.categoryProviderIds.includes(p.id))
                     .map((provider) => (
                       <div key={provider.id} className="space-y-1.5 pt-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+                        <p className="text-[11px] font-semibold text-neutral-500">
                           {provider.name} · problems you solve
                         </p>
                         {provider.problems.map((problem) => {

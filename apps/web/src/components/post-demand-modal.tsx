@@ -2699,7 +2699,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {/* Live preview: how the post will look in the feed */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Preview</p>
+                <p className="mb-2 text-xs font-semibold text-neutral-500">Preview</p>
                 <motion.div
                   layout
                   initial={{ opacity: 0, y: 10 }}
@@ -2710,11 +2710,11 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   )}
                 >
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black">
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-black">
                       {isRequirement ? "Request" : "Offer"}
                     </span>
                     {isPriority && (
-                      <span className="flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black">
+                      <span className="flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-black">
                         <Zap className="h-3 w-3" /> Featured
                       </span>
                     )}
@@ -2745,7 +2745,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {/* Checklist — tap a row to go back and change it */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Check everything · tap to change</p>
+                <p className="mb-2 text-xs font-semibold text-neutral-500">Check everything · tap to change</p>
                 <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-white/[0.04]">
                   {reviewRows.map((row, i) => (
                     <motion.button
@@ -2765,7 +2765,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                         {row.done ? <Check className="h-4 w-4" strokeWidth={3} /> : <row.icon className="h-4 w-4" />}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-semibold uppercase tracking-wide text-neutral-500">{row.label}</span>
+                        <span className="block text-[11px] font-semibold text-neutral-500">{row.label}</span>
                         <span className="block truncate text-sm text-neutral-100">{row.value}</span>
                       </span>
                       {row.step && <Pencil className="h-3.5 w-3.5 shrink-0 text-neutral-500" />}
@@ -2776,7 +2776,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {/* What happens next */}
               <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-4">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">What happens next</p>
+                <p className="mb-3 text-xs font-semibold text-neutral-500">What happens next</p>
                 <ol className="relative space-y-3 border-l border-white/10 pl-5">
                   {nextSteps.map((n, i) => (
                     <motion.li

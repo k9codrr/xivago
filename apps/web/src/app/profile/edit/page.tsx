@@ -25,7 +25,7 @@ function Group({ title, footer, children }: { title?: string; footer?: ReactNode
   return (
     <section>
       {title && (
-        <h2 className="mb-2 px-4 text-[13px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+        <h2 className="mb-2 px-4 text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
           {title}
         </h2>
       )}

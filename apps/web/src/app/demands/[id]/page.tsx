@@ -167,7 +167,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {typeLabel && (
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                         {typeLabel}
                       </span>
                     )}
@@ -266,7 +266,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
           <aside className="mt-4 space-y-4 px-4 lg:sticky lg:top-6 lg:mt-0 lg:px-0">
             {/* Posted by */}
             <section className="card-shell p-5">
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-neutral-500">Posted by</h2>
+              <h2 className="mb-3 text-xs font-bold text-neutral-500">Posted by</h2>
               {demand.authorHidden ? (
                 <div className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -327,7 +327,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
             <section className="card-shell space-y-3 p-5">
               {slotsEnabled ? (
                 <>
-                  <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">
+                  <p className="text-xs font-bold text-neutral-500">
                     Response spots ({demand.bids.length} of {maxSlots} filled)
                   </p>
                   <SlotStrip

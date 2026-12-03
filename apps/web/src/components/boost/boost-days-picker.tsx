@@ -71,7 +71,7 @@ export function BoostDaysPicker({
   return (
     <div className={cn("space-y-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
+        <p className="text-xs font-semibold text-neutral-400">
           {mode === "extend" ? "Extend by" : "Featured for"}
         </p>
         <p className="text-xs text-neutral-400">

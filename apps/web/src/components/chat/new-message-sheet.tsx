@@ -291,7 +291,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
               )}
             </AnimatePresence>
 
-            <p className="px-4 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-wider text-white/40">
+            <p className="px-4 pb-1 pt-3 text-[12px] font-semibold text-white/40">
               {q ? "On xivago" : "Suggested"}
             </p>
             {people === null && (

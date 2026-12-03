@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowUpRight, Check, MapPin, Plus, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, MapPin, Plus, Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatBudgetRange } from "@/lib/money";
@@ -272,8 +272,8 @@ function StackCard({
                 tabIndex={tabIndex}
                 className={cn("flex h-12 flex-1 items-center justify-center gap-2 rounded-[16px] text-[17px] font-semibold", GLASS_BUTTON)}
               >
-                <Sparkles className="h-5 w-5" />
                 Get featured
+                <ArrowUpRight className="h-5 w-5" />
               </Link>
             </div>
           </div>
@@ -377,7 +377,7 @@ function StackCard({
 function Badge({ children }: { children: ReactNode }) {
   return (
     <span className={cn("inline-flex w-fit items-center gap-2 rounded-[14px] px-3.5 py-2 text-[15px] font-semibold text-white", GLASS_PILL)}>
-      <Sparkles className="h-4 w-4 text-[#FF9F0A]" fill="currentColor" />
+      <Star className="h-4 w-4 text-[#FF9F0A]" fill="currentColor" />
       {children}
     </span>
   );

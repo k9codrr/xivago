@@ -90,8 +90,7 @@ export default function SpinPage() {
   return (
     <main className="min-h-dvh bg-black">
       <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#1a0d33] pb-16 text-white antialiased">
-        <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-[360px] w-[360px] rounded-full bg-[#7c3aed]/30 blur-[110px]" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 top-40 h-[300px] w-[300px] rounded-full bg-[#0f766e]/30 blur-[110px]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.18),transparent_70%)]" />
 
         <header className="relative flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),1rem)]">
           <button type="button" onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur">

@@ -74,7 +74,7 @@ export function DemandPreviewCard({ demandId, isMine }: { demandId: string; isMi
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className={cn("text-[11px] font-bold uppercase tracking-wide", isOffer ? "text-[#FFB547]" : "text-[#64D2FF]")}>
+          <p className={cn("text-[11px] font-bold", isOffer ? "text-[#FFB547]" : "text-[#64D2FF]")}>
             {isOffer ? "Offer" : "Request"}
           </p>
           <p className="line-clamp-2 text-[14px] font-medium leading-[18px] text-white">{data.summary}</p>

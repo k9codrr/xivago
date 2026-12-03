@@ -270,7 +270,7 @@ function LocationSearch({ open, onClose, onPick }: { open: boolean; onClose: () 
 
             {results === null && recents.length > 0 && (
               <>
-                <p className="px-4 pb-1 pt-4 text-[12px] font-semibold uppercase tracking-wider text-white/40">Recent</p>
+                <p className="px-4 pb-1 pt-4 text-[12px] font-semibold text-white/40">Recent</p>
                 {recents.map((r, i) => (
                   <Row key={`${r.name}-${i}`} icon={Clock} title={r.name} subtitle={r.secondary} onClick={() => onPick(r)} index={i} />
                 ))}

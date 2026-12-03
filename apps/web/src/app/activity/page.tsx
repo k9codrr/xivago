@@ -378,7 +378,7 @@ function YourActivityTab() {
       <section className="mx-4 mt-4 rounded-[20px] border border-white/10 bg-gradient-to-br from-[#10261d] to-[#0b1220] p-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[12px] uppercase tracking-wide text-white/50">Credit balance</p>
+            <p className="text-[12px] text-white/50">Credit balance</p>
             <p className="mt-0.5 text-[28px] font-bold leading-tight text-white">
               {balance == null ? "—" : balance.toLocaleString("en-IN")}
             </p>

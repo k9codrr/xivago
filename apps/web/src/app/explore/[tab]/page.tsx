@@ -738,7 +738,7 @@
 //                       <span className="text-lg font-bold text-neutral-400 dark:text-neutral-500">
 //                         {s.slot}
 //                       </span>
-//                       <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-600">
+//                       <span className="mt-0.5 text-[9px] font-semibold text-neutral-400 dark:text-neutral-600">
 //                         Slot
 //                       </span>
 //                     </div>

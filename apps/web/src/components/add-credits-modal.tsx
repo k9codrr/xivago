@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { Coins, Loader2, Sparkles, X, Plus } from "lucide-react";
+import { Coins, Loader2, X, Plus } from "lucide-react";
 import { openRazorpayCheckout } from "@/lib/razorpay-checkout";
 import {
   Drawer,
@@ -168,7 +168,7 @@ export function AddCreditsModal({
         </DrawerHeader>
 
         <div className="space-y-3 py-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          <p className="text-xs font-semibold text-neutral-400">
             Select Credit Pack
           </p>
 
@@ -250,7 +250,6 @@ export function AddCreditsModal({
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
                 <span>
                   Pay ₹{activeCredits} via Razorpay (+{activeCredits} Credits)
                 </span>
