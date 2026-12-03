@@ -4,7 +4,7 @@
   "description": "Post what you need. Vendors race to grab the slot.",
   "start_url": "/",
   "display": "fullscreen",
-  "background_color": "#FF9933",
+  "background_color": "#5B21B6",
   "theme_color": "#000000",
   "orientation": "portrait",
   "icons": [
