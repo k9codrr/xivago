@@ -296,7 +296,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
       )}
     >
       {/* ── Photo ── */}
-      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-lg", demand.isPriority && "border-2 border-[#FF9F0A]")}>
+      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-lg", demand.isPriority && "border-[0.5px] border-[#FF9F0A]")}>
         {cover ? (
           isVideoUrl(cover) ? (
             <video src={cover} className="h-full w-full object-cover" muted playsInline preload="metadata" />
@@ -319,17 +319,6 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
         )}
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
-
-        <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1">
-          {/* <span className="[&>span]:border [&>span]:border-white/15 [&>span]:bg-black/35 [&>span]:px-2 [&>span]:py-[3px] [&>span]:text-[10px] [&>span]:font-semibold [&>span]:text-white [&>span]:backdrop-blur-xl">
-            <CountdownBadge timelineEnd={demand.timelineEnd} />
-          </span> */}
-          {demand.isPriority && (
-            <span className="shrink-0 [&>span]:bg-[#FF9F0A] [&>span]:px-1.5 [&>span]:py-[1px] [&>span]:text-[9px] [&>span]:text-black [&_svg]:h-2.5 [&_svg]:w-2.5 [&_svg]:fill-black [&_svg]:text-black">
-              <PriorityBadge postType={demand.postType} />
-            </span>
-          )}
-        </div>
 
         {place && (
           <span className="absolute bottom-2 left-2 right-2 flex min-w-0 items-center gap-1 text-[10.5px] font-semibold text-white">

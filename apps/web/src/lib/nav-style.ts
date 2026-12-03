@@ -6,8 +6,8 @@ import { useSyncExternalStore } from "react";
  * Which bottom navigation design the app uses. Saved per device in
  * localStorage; the nav re-renders when it changes, including in other tabs.
  *
- * - "glass":  floating liquid-glass bar, icons stay put (default)
- * - "modern": sliding centered track
+ * - "glass":  floating liquid-glass bar, icons stay put
+ * - "modern": sliding centered track (default)
  */
 export type NavStyle = "glass" | "modern";
 
@@ -15,7 +15,7 @@ export const NAV_STYLES: NavStyle[] = ["glass", "modern"];
 
 const STORAGE_KEY = "xivago:nav-style";
 const CHANGE_EVENT = "xivago:nav-style-change";
-const DEFAULT_STYLE: NavStyle = "glass";
+const DEFAULT_STYLE: NavStyle = "modern";
 
 function read(): NavStyle {
   try {

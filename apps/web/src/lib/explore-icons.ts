@@ -9,8 +9,8 @@ import type { MetalStyle } from "@/components/category-icons/kit";
  *
  * - "color":           colourful 3D icons            (public/explore)
  * - "metal":           chrome / gold metallic icons  (public/explore/metal)
- * - "pinterest":       Pinterest picks, bg removed   (public/explore/pinterest) — default
- * - "blue-gold":       3D metal — Navy with gold trim
+ * - "pinterest":       Pinterest picks, bg removed   (public/explore/pinterest)
+ * - "blue-gold":       3D metal — Navy with gold trim (default)
  * - "chrome-gold":     3D metal — Polished silver & gold
  * - "white-blue-gold": 3D metal — Porcelain with cobalt & gold
  * - "black-gold":      3D metal — Matte black & gold
@@ -55,7 +55,7 @@ export const PINTEREST_ICONS_READY = true;
 
 const STORAGE_KEY = "xivago:explore-icons";
 const CHANGE_EVENT = "xivago:explore-icons-change";
-const DEFAULT_SET: ExploreIconSet = "pinterest";
+const DEFAULT_SET: ExploreIconSet = "blue-gold";
 
 function read(): ExploreIconSet {
   try {

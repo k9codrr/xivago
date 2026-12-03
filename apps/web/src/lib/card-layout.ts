@@ -12,7 +12,7 @@ export const CARD_LAYOUTS: CardLayout[] = ["classic", "profile"];
 
 const STORAGE_KEY = "xivago:card-layout";
 const CHANGE_EVENT = "xivago:card-layout-change";
-const DEFAULT_LAYOUT: CardLayout = "classic";
+const DEFAULT_LAYOUT: CardLayout = "profile";
 
 function read(): CardLayout {
   try {

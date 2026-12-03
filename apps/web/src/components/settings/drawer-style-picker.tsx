@@ -6,7 +6,7 @@ import { useHaptic } from "@/components/ui/haptic";
 import { DRAWER_STYLES, type DrawerStyle } from "@/lib/drawer-style";
 
 export const DRAWER_STYLE_LABELS: Record<DrawerStyle, { title: string; hint: string }> = {
-  default: { title: "Default", hint: "Standard bottom sheet drawer" },
+  default: { title: "Standard", hint: "Standard bottom sheet drawer" },
   modern: { title: "Modern", hint: "Pinterest-style peek drawer" },
 };
 

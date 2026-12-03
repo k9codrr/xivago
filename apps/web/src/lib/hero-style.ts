@@ -12,7 +12,7 @@ export const HERO_STYLES: HeroStyle[] = ["classic", "stack"];
 
 const STORAGE_KEY = "xivago:hero-style";
 const CHANGE_EVENT = "xivago:hero-style-change";
-const DEFAULT_STYLE: HeroStyle = "classic";
+const DEFAULT_STYLE: HeroStyle = "stack";
 
 function read(): HeroStyle {
   try {

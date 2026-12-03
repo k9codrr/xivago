@@ -15,7 +15,7 @@ export const DRAWER_STYLES: DrawerStyle[] = ["default", "modern"];
 
 const STORAGE_KEY = "xivago:drawer-style";
 const CHANGE_EVENT = "xivago:drawer-style-change";
-const DEFAULT_STYLE: DrawerStyle = "default";
+const DEFAULT_STYLE: DrawerStyle = "modern";
 
 function read(): DrawerStyle {
   try {
