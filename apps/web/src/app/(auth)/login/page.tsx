@@ -186,7 +186,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const darkInput =
-  "mt-1.5 h-12 rounded-2xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/25 focus-visible:border-white/30 focus-visible:ring-white/20";
+  "mt-1.5 h-12 rounded-2xl border-transparent bg-white/[0.07] px-4 text-white placeholder:text-white/30 focus-visible:border-brand-500 focus-visible:bg-white/[0.07] focus-visible:ring-4 focus-visible:ring-brand-500/20";
 
 type View = "main" | "email" | "whatsapp" | "forgot";
 
@@ -268,7 +268,7 @@ function LoginPageInner() {
   ) : null;
 
   return (
-    <main className="relative min-h-dvh w-full overflow-hidden bg-[#050506] text-white">
+    <main className="relative min-h-dvh w-full overflow-hidden bg-black text-white">
       <AuthBackdrop />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col">
         {view === "main" && (
@@ -282,22 +282,26 @@ function LoginPageInner() {
         )}
 
         {/* Space for the backdrop's floating post cards */}
-        <div className="relative h-[44dvh] min-h-[320px] shrink-0" />
+        <div className="relative h-[38dvh] min-h-[280px] shrink-0" />
 
         {/* Brand */}
-        <div className="relative z-10 -mt-8 flex flex-col items-center">
-          <h1 className="sr-only">xivago</h1>
+        <div className="rise relative z-10 -mt-6 flex flex-col items-center px-6 text-center">
           <Image
             src="/logo/xivago-transparent-favicon.png"
-            alt="xivago"
-            width={96}
-            height={96}
+            alt=""
+            width={56}
+            height={56}
             priority
-            className="h-24 w-24 object-contain"
+            className="h-14 w-14 object-contain"
           />
+          <h1 className="text-display mt-5 text-white">
+            Say what you need.
+            <br />
+            <span className="text-white/45">The right people answer.</span>
+          </h1>
         </div>
 
-        <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-9">
+        <div className="relative z-10 flex flex-1 flex-col px-6 pb-7 pt-8">
           {view === "main" && (
             <div className="space-y-3">
               {errorBanner}
@@ -307,7 +311,7 @@ function LoginPageInner() {
               {/* <button
                 type="button"
                 onClick={() => continueWith(() => signIn("apple", { callbackUrl }))}
-                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy transition active:scale-[0.98] disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy press disabled:opacity-40"
               >
                 <AppleIcon className="h-[18px] w-[18px]" />
                 Continue with Apple
@@ -316,7 +320,7 @@ function LoginPageInner() {
               <button
                 type="button"
                 onClick={() => continueWith(() => signIn("google", { callbackUrl }))}
-                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy transition active:scale-[0.98] disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy press disabled:opacity-40"
               >
                 <GoogleIcon className="h-[18px] w-[18px]" />
                 Continue with Google
@@ -325,7 +329,7 @@ function LoginPageInner() {
               <button
                 type="button"
                 onClick={() => continueWith(() => setView("email"))}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-white/10 text-[15px] font-semibold text-white ring-1 ring-white/10 transition active:scale-[0.98] disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center rounded-full bg-white/10 text-[15px] font-semibold text-white ring-1 ring-white/10 press disabled:opacity-40"
               >
                 Continue with email
               </button>
@@ -345,7 +349,7 @@ function LoginPageInner() {
                 Back
               </button>
 
-              <h2 className="text-xl font-semibold">Continue with email</h2>
+              <h2 className="text-title">Continue with email</h2>
               <p className="mb-6 mt-1 text-sm text-white/50">Log in or create an account.</p>
 
               {errorBanner}
@@ -424,7 +428,7 @@ function LoginPageInner() {
                 <ChevronLeft className="h-5 w-5" />
                 Back
               </button>
-              <h2 className="text-xl font-semibold">Reset your password</h2>
+              <h2 className="text-title">Reset your password</h2>
               <p className="mb-6 mt-1 text-sm text-white/50">Get a code on WhatsApp and choose a new password.</p>
               <ForgotPasswordForm
                 initialIdentifier={getValues("email") ?? ""}
@@ -447,7 +451,7 @@ function LoginPageInner() {
                 <ChevronLeft className="h-5 w-5" />
                 Back
               </button>
-              <h2 className="mb-4 text-xl font-semibold">Continue with WhatsApp</h2>
+              <h2 className="text-title mb-4">Continue with WhatsApp</h2>
               <WhatsAppOtpLogin callbackUrl={callbackUrl} />
             </div>
           )}
