@@ -237,7 +237,7 @@ export default function ChatsListPage() {
                       <div className="flex items-center justify-between gap-2">
                         <p className="flex min-w-0 items-center gap-1 text-[16px] font-semibold">
                           <span className="truncate">{name}</span>
-                          {c.otherParty.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 fill-[#0A84FF] text-black" />}
+                          {c.otherParty.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 fill-brand-500 text-black" />}
                           {c.requestedByMe && c.status !== "ACTIVE" && (
                             <span className="ml-1 shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
                               {c.status === "DECLINED" ? "Declined" : "Request sent"}
@@ -245,7 +245,7 @@ export default function ChatsListPage() {
                           )}
                         </p>
                         {c.lastMessage && (
-                          <span className={cn("shrink-0 text-[12px]", unread ? "font-semibold text-[#0A84FF]" : "text-white/40")}>
+                          <span className={cn("shrink-0 text-[12px]", unread ? "font-semibold text-brand-400" : "text-white/40")}>
                             {timeAgo(c.lastMessage.createdAt)}
                           </span>
                         )}
@@ -262,7 +262,7 @@ export default function ChatsListPage() {
                           <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            className="flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-[#0A84FF] px-1.5 text-[12px] font-bold"
+                            className="flex h-[22px] min-w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[12px] font-bold"
                           >
                             {c.unreadCount}
                           </motion.span>

@@ -126,7 +126,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
         <button
           type="button"
           onClick={resetDismissed}
-          className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-[#767680]/25 px-5 text-[15px] font-semibold text-[#0A84FF] transition-opacity active:opacity-60"
+          className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-[#767680]/25 px-5 text-[15px] font-semibold text-brand-400 transition-opacity active:opacity-60"
         >
           <RotateCcw className="h-4 w-4" /> Show Skipped
         </button>

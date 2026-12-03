@@ -20,7 +20,7 @@ function Preview({ style }: { style: SheetStyle }) {
       "rounded-[12px] border border-white/40 bg-white/15 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]",
   };
   return (
-    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#0A84FF] via-[#BF5AF2] to-[#FF9F0A]">
+    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-brand-500 via-[#BF5AF2] to-[#FF9F0A]">
       <div className="absolute inset-0 bg-black/30" />
       <div className={cn("absolute inset-x-1.5 bottom-1.5 h-[52%] p-1.5", sheet[style])}>
         <div className="mx-auto h-1 w-5 rounded-full bg-white/50" />
@@ -54,7 +54,7 @@ export function SheetStylePicker({ value: current, onChange }: { value: SheetSty
             className={cn(
               "flex flex-col gap-2.5 rounded-[18px] border-2 p-2.5 text-left transition-colors",
               selected
-                ? "border-[#0A84FF] bg-[#0A84FF]/[0.06]"
+                ? "border-brand-500 bg-brand-600/[0.06]"
                 : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
             )}
           >
@@ -67,7 +67,7 @@ export function SheetStylePicker({ value: current, onChange }: { value: SheetSty
               <span
                 className={cn(
                   "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2",
-                  selected ? "border-[#0A84FF] bg-[#0A84FF] text-white" : "border-neutral-300 dark:border-neutral-700",
+                  selected ? "border-brand-500 bg-brand-600 text-white" : "border-neutral-300 dark:border-neutral-700",
                 )}
               >
                 {selected && <Check className="h-2.5 w-2.5" strokeWidth={3} />}

@@ -52,7 +52,7 @@ export default async function NichePage({
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden">
-        <div className="absolute -left-24 -top-32 h-[320px] w-[320px] rounded-full bg-[#0A84FF]/20 blur-[120px]" />
+        <div className="absolute -left-24 -top-32 h-[320px] w-[320px] rounded-full bg-brand-600/20 blur-[120px]" />
       </div>
 
       <header className="relative px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
@@ -66,7 +66,7 @@ export default async function NichePage({
         <h1 className="mt-5 text-[34px] font-bold leading-[1.1] tracking-[-0.025em]">{category.name}</h1>
         <p className="mt-1 text-[15px] text-[#EBEBF5]/60">
           {category.subCategories.length} sub categories ·{" "}
-          <Link href={`/categories?category=${category.id}`} className="text-[#0A84FF]">
+          <Link href={`/categories?category=${category.id}`} className="text-brand-400">
             Search services
           </Link>
         </p>

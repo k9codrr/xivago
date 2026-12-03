@@ -616,7 +616,7 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1 text-[16px] font-semibold leading-5">
                 <span className="truncate">{peerName}</span>
-                {header.otherParty.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 fill-[#0A84FF] text-black" />}
+                {header.otherParty.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 fill-brand-500 text-black" />}
                 {header.otherTier && <TierMark tier={header.otherTier} className="ml-0.5 shrink-0" />}
               </span>
               <AnimatePresence mode="wait" initial={false}>
@@ -797,7 +797,7 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
           >
             <ArrowDown className="h-5 w-5" />
             {unseen > 0 && (
-              <span className="absolute -top-1.5 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0A84FF] px-1 text-[11px] font-bold">
+              <span className="absolute -top-1.5 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold">
                 {unseen}
               </span>
             )}

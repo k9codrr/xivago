@@ -122,7 +122,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
                 category === cat.id
-                  ? "border-[#0A84FF]/60 bg-[#0A84FF]/15 text-[#5AB0FF]"
+                  ? "border-brand-500/60 bg-brand-600/15 text-[#5AB0FF]"
                   : "border-white/[0.08] text-neutral-500",
               )}
             >

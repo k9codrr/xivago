@@ -230,7 +230,7 @@ function LocationSearch({ open, onClose, onPick }: { open: boolean; onClose: () 
           transition={{ type: "spring", stiffness: 380, damping: 40 }}
         >
           <div className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
-            <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl bg-white/[0.08] px-3.5 ring-1 ring-white/10 focus-within:ring-[#0A84FF]">
+            <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl bg-white/[0.08] px-3.5 ring-1 ring-white/10 focus-within:ring-brand-500">
               <Search className="h-[18px] w-[18px] shrink-0 text-white/50" />
               <input
                 ref={inputRef}
@@ -258,7 +258,7 @@ function LocationSearch({ open, onClose, onPick }: { open: boolean; onClose: () 
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),24px)]">
             <button type="button" onClick={() => void pickCurrentLocation()} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-white/5">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#0A84FF]/15 text-[#64A8FF]">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-600/15 text-[#64A8FF]">
                 {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
               </span>
               <span>

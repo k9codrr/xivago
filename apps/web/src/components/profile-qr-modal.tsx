@@ -133,7 +133,7 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
               {!scanned && (
                 <motion.span
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-3 h-8 rounded-full bg-gradient-to-b from-transparent via-[#0A84FF]/25 to-transparent"
+                  className="pointer-events-none absolute inset-x-3 h-8 rounded-full bg-gradient-to-b from-transparent via-brand-500/25 to-transparent"
                   initial={{ top: "0%" }}
                   animate={{ top: ["0%", "85%", "0%"] }}
                   transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}

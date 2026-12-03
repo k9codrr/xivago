@@ -71,7 +71,7 @@ export function ExploreIconsPicker({ value: current, onChange }: { value: Explor
             className={cn(
               "flex flex-col gap-2.5 rounded-[18px] border-2 p-2.5 text-left transition-colors",
               selected
-                ? "border-[#0A84FF] bg-[#0A84FF]/[0.06]"
+                ? "border-brand-500 bg-brand-600/[0.06]"
                 : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
               disabled && "cursor-not-allowed opacity-60 hover:border-neutral-200 dark:hover:border-neutral-800",
             )}
@@ -85,7 +85,7 @@ export function ExploreIconsPicker({ value: current, onChange }: { value: Explor
               <span
                 className={cn(
                   "mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2",
-                  selected ? "border-[#0A84FF] bg-[#0A84FF] text-white" : "border-neutral-300 dark:border-neutral-700",
+                  selected ? "border-brand-500 bg-brand-600 text-white" : "border-neutral-300 dark:border-neutral-700",
                 )}
               >
                 {selected && <Check className="h-2.5 w-2.5" strokeWidth={3} />}

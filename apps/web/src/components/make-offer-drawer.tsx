@@ -82,7 +82,7 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
             )}
 
             <div className="space-y-3 px-5 py-4">
-              <div className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-3 ring-1 ring-white/10 focus-within:ring-[#0A84FF]">
+              <div className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-3 ring-1 ring-white/10 focus-within:ring-brand-500">
                 <IndianRupee className="h-5 w-5 text-[#30D158]" />
                 <input
                   type="number"
@@ -99,7 +99,7 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Add a note (optional)"
                 rows={2}
-                className="w-full rounded-xl bg-white/[0.08] px-3.5 py-3 text-[15px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#0A84FF]"
+                className="w-full rounded-xl bg-white/[0.08] px-3.5 py-3 text-[15px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500"
               />
             </div>
 
@@ -110,7 +110,7 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
                 disabled={sending || !price}
                 className={cn(
                   "flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] text-[17px] font-semibold transition active:scale-[0.98]",
-                  price ? "bg-[#0A84FF] text-white" : "bg-white/[0.08] text-white/30",
+                  price ? "bg-brand-600 text-white" : "bg-white/[0.08] text-white/30",
                 )}
               >
                 {sending ? (

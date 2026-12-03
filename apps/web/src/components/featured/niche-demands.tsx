@@ -58,7 +58,7 @@ export function NicheDemands({
           <button
             onClick={() => void requestLocation()}
             disabled={locating}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0A84FF] px-3 py-1.5 text-[13px] font-semibold text-white disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-[13px] font-semibold text-white disabled:opacity-60"
           >
             {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
             Sort by distance

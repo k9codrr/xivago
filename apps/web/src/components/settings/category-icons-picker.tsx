@@ -63,7 +63,7 @@ export function CategoryIconsPicker({
               className={cn(
                 "flex flex-col gap-2.5 rounded-[18px] border-2 p-2.5 text-left transition-colors",
                 selected
-                  ? "border-[#0A84FF] bg-[#0A84FF]/[0.06]"
+                  ? "border-brand-500 bg-brand-600/[0.06]"
                   : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
               )}
             >
@@ -76,7 +76,7 @@ export function CategoryIconsPicker({
                 <span
                   className={cn(
                     "mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2",
-                    selected ? "border-[#0A84FF] bg-[#0A84FF] text-white" : "border-neutral-300 dark:border-neutral-700",
+                    selected ? "border-brand-500 bg-brand-600 text-white" : "border-neutral-300 dark:border-neutral-700",
                   )}
                 >
                   {selected && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
@@ -97,7 +97,7 @@ export function CategoryIconsPicker({
                 tap();
                 onChange({ ...value, picks: {} });
               }}
-              className="shrink-0 text-[13px] font-medium text-[#0A84FF]"
+              className="shrink-0 text-[13px] font-medium text-brand-400"
             >
               Reset all
             </button>
@@ -138,7 +138,7 @@ export function CategoryIconsPicker({
                         className={cn(
                           "flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[16px] bg-[#0b0b0d] transition-all",
                           selected
-                            ? "ring-[2.5px] ring-[#0A84FF] ring-offset-2 ring-offset-white dark:ring-offset-black"
+                            ? "ring-[2.5px] ring-brand-500 ring-offset-2 ring-offset-white dark:ring-offset-black"
                             : "opacity-80 ring-1 ring-white/[0.06] hover:opacity-100",
                         )}
                       >

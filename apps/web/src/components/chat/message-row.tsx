@@ -316,7 +316,7 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
         isMine ? "justify-end" : "justify-start",
         groupStart ? "mt-2" : "mt-[3px]",
         reactions.length > 0 && "mb-3.5",
-        highlighted && "bg-[#0A84FF]/15",
+        highlighted && "bg-brand-600/15",
       )}
     >
       {/* Reply arrow revealed by the swipe */}

@@ -227,7 +227,7 @@ export function ChatProfilePanel({
                     </motion.div>
                     <h2 className="mt-4 flex max-w-full items-center justify-center gap-1.5 text-[24px] font-bold leading-tight">
                       <span className="truncate">{displayName}</span>
-                      {(p.isVerified || p.badges.includes("VERIFIED")) && <BadgeCheck className="h-6 w-6 shrink-0 fill-[#0A84FF] text-black" />}
+                      {(p.isVerified || p.badges.includes("VERIFIED")) && <BadgeCheck className="h-6 w-6 shrink-0 fill-brand-500 text-black" />}
                     </h2>
                     {p.companyName && p.companyName !== p.name && <p className="mt-0.5 text-[14px] text-white/60">{p.name}</p>}
                     <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-white/55">
@@ -287,7 +287,7 @@ export function ChatProfilePanel({
                           const Icon = BADGE_ICON[b];
                           return (
                             <span key={b} className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-[13px] font-medium">
-                              <Icon className="h-4 w-4 text-[#0A84FF]" /> {BADGE_LABEL[b]}
+                              <Icon className="h-4 w-4 text-brand-400" /> {BADGE_LABEL[b]}
                             </span>
                           );
                         })}
@@ -478,7 +478,7 @@ function QuickAction({
 }) {
   const cls = cn(
     "flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[12px] font-medium transition-transform active:scale-95",
-    active ? "bg-[#0A84FF]/20 text-[#64A8FF]" : "bg-[#1c1c1e] text-white",
+    active ? "bg-brand-600/20 text-[#64A8FF]" : "bg-[#1c1c1e] text-white",
   );
   const body = (
     <>

@@ -71,9 +71,9 @@ export function NearbyForYou({
         <button
           type="button"
           onClick={() => void requestLocation()}
-          className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#0A84FF]/15 to-[#BF5AF2]/15 p-3.5 text-left ring-1 ring-white/10 active:scale-[0.99]"
+          className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-500/15 to-[#BF5AF2]/15 p-3.5 text-left ring-1 ring-white/10 active:scale-[0.99]"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0A84FF]/20">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600/20">
             {loading ? <Loader2 className="h-5 w-5 animate-spin text-[#64A8FF]" /> : <Navigation className="h-5 w-5 text-[#64A8FF]" />}
           </span>
           <span className="min-w-0 flex-1">
@@ -121,7 +121,7 @@ export function NearbyForYou({
                   <PresenceAvatar id={p.id} name={p.name} src={p.avatarUrl} size={60} />
                   <span className="mt-2 flex max-w-full items-center gap-0.5 text-[13px] font-semibold text-white">
                     <span className="truncate">{p.companyName ?? p.name}</span>
-                    {p.isVerified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 fill-[#0A84FF] text-black" />}
+                    {p.isVerified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 fill-brand-500 text-black" />}
                   </span>
                   <span className="mt-0.5 text-[11.5px] text-white/50">{p.distanceKm} km away</span>
                   <span

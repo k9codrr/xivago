@@ -29,13 +29,13 @@ export default async function FeedTabs() {
 
   return (
     <main
-      className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-[#0A84FF]/40"
+      className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-brand-600/40"
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <ScrollToTop path="/" />
       {/* Ambient backdrop glow */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-        <div className="absolute -left-24 -top-32 h-[380px] w-[380px] rounded-full bg-[#0A84FF]/25 blur-[120px]" />
+        <div className="absolute -left-24 -top-32 h-[380px] w-[380px] rounded-full bg-brand-600/25 blur-[120px]" />
         <div className="absolute -right-24 top-10 h-[320px] w-[320px] rounded-full bg-[#BF5AF2]/20 blur-[120px]" />
       </div>
 

@@ -18,7 +18,7 @@ type Filters = Required<CategoryFlowFilters>;
 const PAGE_SIZE = 20;
 
 const selectClass =
-  "h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1C1C1E] px-3 text-[13px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]";
+  "h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1C1C1E] px-3 text-[13px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
 
 export function CategoryExplorer({
   initial,
@@ -66,7 +66,7 @@ export function CategoryExplorer({
           onChange={(e) => update({ q: e.target.value })}
           placeholder="e.g. trademark, cold email, Shopify"
           aria-label="Search categories"
-          className="h-11 w-full rounded-xl border border-white/10 bg-[#1C1C1E] pl-9 pr-3 text-[15px] text-white placeholder:text-[#EBEBF5]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+          className="h-11 w-full rounded-xl border border-white/10 bg-[#1C1C1E] pl-9 pr-3 text-[15px] text-white placeholder:text-[#EBEBF5]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         />
       </div>
 
@@ -132,7 +132,7 @@ export function CategoryExplorer({
               </p>
               <Link
                 href={`/niche/${g.mainCategoryId}/${g.subCategoryId}`}
-                className="text-[16px] font-semibold hover:text-[#0A84FF]"
+                className="text-[16px] font-semibold hover:text-brand-400"
               >
                 {g.subCategory}
               </Link>
@@ -156,7 +156,7 @@ export function CategoryExplorer({
                         <li key={row.problemId}>
                           <Link
                             href={`/niche/${g.mainCategoryId}/${g.subCategoryId}/${p.providerId}/${row.problemId}`}
-                            className="text-[14px] hover:text-[#0A84FF]"
+                            className="text-[14px] hover:text-brand-400"
                           >
                             {row.problem}
                           </Link>
@@ -176,7 +176,7 @@ export function CategoryExplorer({
             <button
               type="button"
               onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              className="h-11 w-full rounded-xl bg-[#1C1C1E] text-[14px] font-semibold text-[#0A84FF]"
+              className="h-11 w-full rounded-xl bg-[#1C1C1E] text-[14px] font-semibold text-brand-400"
             >
               Show more
             </button>

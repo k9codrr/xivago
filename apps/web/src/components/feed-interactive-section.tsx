@@ -188,7 +188,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
           {selectedCategory && (
             <button
               onClick={() => handleSelectCategory(null)}
-              className="text-[15px] text-[#0A84FF] transition-opacity active:opacity-50"
+              className="text-[15px] text-brand-400 transition-opacity active:opacity-50"
             >
               Show All
             </button>
@@ -212,7 +212,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                     className={cn(
                       "flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-[20px] border border-neutral-800 bg-[#111] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
                       "shadow-[inset_0_-2px_0_rgba(0,0,0,0.06),0_8px_20px_rgba(0,0,0,0.55)]",
-                      isSelected ? "scale-[1.06] ring-[3px] ring-[#0A84FF] ring-offset-[3px] ring-offset-black" : "opacity-90 group-hover:opacity-100"
+                      isSelected ? "scale-[1.06] ring-[3px] ring-brand-500 ring-offset-[3px] ring-offset-black" : "opacity-90 group-hover:opacity-100"
                     )}
                   >
                     <CategoryIcon
@@ -223,7 +223,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                     />
                   </span>
                   {isSelected && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-[#0A84FF] animate-in zoom-in-50 duration-200">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-brand-600 animate-in zoom-in-50 duration-200">
                       <Check className="h-3 w-3 text-white" strokeWidth={3.5} />
                     </span>
                   )}
@@ -262,7 +262,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
             ))}
             <Link
               href={selectedSub ? `/niche/${selectedParent.id}/${selectedSub}` : `/niche/${selectedParent.id}`}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-[#0A84FF]"
+              className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-brand-400"
             >
               Browse providers →
             </Link>
@@ -329,7 +329,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                 >
                   <SlidersHorizontal className="h-[16px] w-[16px]" strokeWidth={2.4} />
                   {activeFilterCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-[#0A84FF] px-1 text-[10px] font-bold text-white">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-brand-600 px-1 text-[10px] font-bold text-white">
                       {activeFilterCount}
                     </span>
                   )}
@@ -414,7 +414,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                   {/* Tags row */}
                   <div className="space-y-2 py-2.5 pl-4 pr-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#0A84FF]">
+                      <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-brand-600">
                         <Tag className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
                       </span>
                       <span className="text-[15px] text-white">Tags</span>

@@ -22,7 +22,7 @@ export function FlowPage({
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden">
-        <div className="absolute -left-24 -top-32 h-[320px] w-[320px] rounded-full bg-[#0A84FF]/20 blur-[120px]" />
+        <div className="absolute -left-24 -top-32 h-[320px] w-[320px] rounded-full bg-brand-600/20 blur-[120px]" />
       </div>
 
       <header className="relative px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
@@ -60,7 +60,7 @@ export function FlowCard({ href, id, children }: { href: string; id?: string; ch
     <Link
       id={id}
       href={href}
-      className="block scroll-mt-6 rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4 transition-colors hover:bg-[#2C2C2E] target:border-[#0A84FF]"
+      className="block scroll-mt-6 rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4 transition-colors hover:bg-[#2C2C2E] target:border-brand-500"
     >
       {children}
     </Link>

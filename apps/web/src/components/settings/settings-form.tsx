@@ -239,7 +239,7 @@ export function SettingsForm() {
       disabled={!dirty || saving}
       className={cn(
         "flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition active:scale-95",
-        dirty ? "bg-[#0A84FF] text-white" : "text-neutral-600",
+        dirty ? "bg-brand-600 text-white" : "text-neutral-600",
       )}
     >
       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -259,7 +259,7 @@ export function SettingsForm() {
 
       {/* Unsaved changes strip — sticks right under the header so Save is always in reach */}
       {dirty && (
-        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.5rem)+3.1rem)] z-20 -mx-4 flex items-center gap-3 border-b border-[#0A84FF]/20 bg-[#0A84FF]/[0.12] px-4 py-2.5 backdrop-blur-xl">
+        <div className="sticky top-[calc(max(env(safe-area-inset-top),0.5rem)+3.1rem)] z-20 -mx-4 flex items-center gap-3 border-b border-brand-500/20 bg-brand-600/[0.12] px-4 py-2.5 backdrop-blur-xl">
           <p className="min-w-0 flex-1 text-[13px] text-neutral-200">
             {changedKeys.length === 1 ? "1 unsaved change" : `${changedKeys.length} unsaved changes`}
           </p>
@@ -269,7 +269,7 @@ export function SettingsForm() {
           <button
             type="button"
             onClick={save}
-            className="rounded-full bg-[#0A84FF] px-3.5 py-1.5 text-[13px] font-semibold text-white active:scale-95"
+            className="rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-semibold text-white active:scale-95"
           >
             Save changes
           </button>
@@ -408,7 +408,7 @@ export function SettingsForm() {
                 type="button"
                 onClick={save}
                 disabled={!dirty || saving}
-                className="h-11 flex-1 rounded-xl bg-[#0A84FF] text-[14px] font-semibold text-white transition active:scale-[0.98] disabled:bg-neutral-800 disabled:text-neutral-500"
+                className="h-11 flex-1 rounded-xl bg-brand-600 text-[14px] font-semibold text-white transition active:scale-[0.98] disabled:bg-neutral-800 disabled:text-neutral-500"
               >
                 Save changes
               </button>
@@ -444,7 +444,7 @@ export function SettingsForm() {
                 setConfirmLeave(false);
                 leavePage();
               }}
-              className="mt-5 h-12 w-full rounded-full bg-[#0A84FF] text-[15px] font-semibold text-white active:scale-[0.98]"
+              className="mt-5 h-12 w-full rounded-full bg-brand-600 text-[15px] font-semibold text-white active:scale-[0.98]"
             >
               Save and leave
             </button>
@@ -511,7 +511,7 @@ function Row({
       <span className={cn("min-w-0 flex-1 text-[15px] font-medium", danger ? "text-red-500" : "text-white")}>{label}</span>
       {value && (
         <span className="flex min-w-0 items-center gap-1.5 truncate text-[14px] text-neutral-500">
-          {changed && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0A84FF]" aria-label="Unsaved" />}
+          {changed && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" aria-label="Unsaved" />}
           {value}
         </span>
       )}

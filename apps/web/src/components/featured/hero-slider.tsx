@@ -152,7 +152,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
   if (slide.kind === "promo") {
     return (
       <div className="relative flex min-h-[460px] w-full shrink-0 snap-center flex-col justify-between overflow-hidden p-6">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0A84FF]/50 via-[#5E5CE6]/30 to-[#BF5AF2]/40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-500/50 via-[#5E5CE6]/30 to-[#BF5AF2]/40" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.25),transparent_55%)]" />
         <span className={cn("relative w-fit rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white", GLASS)}>
           Featured
@@ -204,7 +204,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0A84FF]/40 to-[#BF5AF2]/40" />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-500/40 to-[#BF5AF2]/40" />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-black/95 via-black/60 to-transparent" />

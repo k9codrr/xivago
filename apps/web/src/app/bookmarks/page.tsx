@@ -291,9 +291,9 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                 value={renaming}
                 maxLength={60}
                 onChange={(e) => setRenaming(e.target.value)}
-                className="h-11 min-w-0 flex-1 rounded-xl bg-[#1c1c1e] px-3 text-[16px] outline-none ring-1 ring-white/10 focus:ring-[#0A84FF]"
+                className="h-11 min-w-0 flex-1 rounded-xl bg-[#1c1c1e] px-3 text-[16px] outline-none ring-1 ring-white/10 focus:ring-brand-500"
               />
-              <button type="submit" className="rounded-xl bg-[#0A84FF] px-4 text-[14px] font-semibold">
+              <button type="submit" className="rounded-xl bg-brand-600 px-4 text-[14px] font-semibold">
                 Save
               </button>
               <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel" className="rounded-xl bg-white/10 px-3">

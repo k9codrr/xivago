@@ -119,7 +119,7 @@ export function ForwardSheet({
                         animate={{ scale: on ? [1, 1.25, 1] : 1 }}
                         className={cn(
                           "flex h-6 w-6 items-center justify-center rounded-full border-2",
-                          on ? "border-[#0A84FF] bg-[#0A84FF]" : "border-white/30",
+                          on ? "border-brand-500 bg-brand-600" : "border-white/30",
                         )}
                       >
                         {on && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
@@ -157,7 +157,7 @@ export function ForwardSheet({
                       }
                     }}
                     aria-label="Send"
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0A84FF] text-white shadow-lg active:scale-95"
+                    className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg active:scale-95"
                   >
                     {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                   </button>

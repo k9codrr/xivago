@@ -80,7 +80,7 @@ export function GifPicker({ open, onClose, onSelect }: GifPickerProps) {
                 onSelect(gif);
                 onClose();
               }}
-              className="group relative aspect-square overflow-hidden rounded-xl bg-neutral-900 focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+              className="group relative aspect-square overflow-hidden rounded-xl bg-neutral-900 focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

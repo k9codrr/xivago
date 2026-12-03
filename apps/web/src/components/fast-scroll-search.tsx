@@ -301,7 +301,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
             }}
             className={cn(
               "flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] pr-3 text-white",
-              expanded ? "bg-white/[0.08] ring-1 ring-white/[0.08] focus-within:ring-[#0A84FF]/60" : "bg-transparent",
+              expanded ? "bg-white/[0.08] ring-1 ring-white/[0.08] focus-within:ring-brand-500/60" : "bg-transparent",
             )}
           >
             <Search
@@ -340,7 +340,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
             onClick={close}
             style={{ transition: `opacity ${DRAWER_ANIM_MS}ms ease, max-width ${morph}` }}
             className={cn(
-              "shrink-0 overflow-hidden whitespace-nowrap px-1 text-[15px] font-medium text-[#0A84FF]",
+              "shrink-0 overflow-hidden whitespace-nowrap px-1 text-[15px] font-medium text-brand-400",
               expanded ? "max-w-[90px] opacity-100" : "pointer-events-none max-w-0 opacity-0",
             )}
           >

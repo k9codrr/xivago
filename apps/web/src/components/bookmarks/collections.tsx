@@ -168,7 +168,7 @@ function SavedPicker({ picked, onToggle, exclude }: { picked: string[]; onToggle
               animate={{ scale: on ? [1, 1.2, 1] : 1 }}
               className={cn(
                 "absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2",
-                on ? "border-[#0A84FF] bg-[#0A84FF]" : "border-white/80 bg-black/30",
+                on ? "border-brand-500 bg-brand-600" : "border-white/80 bg-black/30",
               )}
             >
               {on && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
@@ -239,7 +239,7 @@ export function NewCollectionSheet({
             type="button"
             disabled={!name.trim()}
             onClick={() => (seed ? void create() : setStep("pick"))}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A84FF] text-[15px] font-semibold text-white disabled:opacity-40"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : seed ? "Create" : "Next"}
           </button>
@@ -251,7 +251,7 @@ export function NewCollectionSheet({
             <button
               type="button"
               onClick={() => void create()}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#0A84FF] text-[15px] font-semibold text-white"
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 text-[15px] font-semibold text-white"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Done{picked.length ? ` (${picked.length})` : ""}
@@ -274,7 +274,7 @@ export function NewCollectionSheet({
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && name.trim() && (seed ? void create() : setStep("pick"))}
             placeholder="Collection name"
-            className="mt-6 h-12 w-full rounded-xl bg-black/40 px-4 text-center text-[17px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#0A84FF]"
+            className="mt-6 h-12 w-full rounded-xl bg-black/40 px-4 text-center text-[17px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500"
           />
         </div>
       ) : (
@@ -331,7 +331,7 @@ export function AddToCollectionSheet({
     }
             onAdded();
           }}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A84FF] text-[15px] font-semibold text-white disabled:opacity-40"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-600 text-[15px] font-semibold text-white disabled:opacity-40"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           Add{picked.length ? ` ${picked.length}` : ""}

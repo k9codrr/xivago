@@ -102,7 +102,7 @@ export function LocationHeader({ greeting }: { greeting: string }) {
         title={savedLocation?.name}
         className="flex max-w-full min-w-0 items-center gap-2 text-left active:opacity-70"
       >
-        <MapPin className="h-5 w-5 shrink-0 text-[#0A84FF]" />
+        <MapPin className="h-5 w-5 shrink-0 text-brand-400" />
         <span className="min-w-0 truncate whitespace-nowrap text-[20px] font-semibold leading-[1.2] tracking-[-0.015em] text-white">
           {displayName}
         </span>

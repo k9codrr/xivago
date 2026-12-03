@@ -13,7 +13,7 @@ export const HERO_STYLE_LABELS: Record<HeroStyle, { title: string; hint: string 
 /* Miniature, non-interactive sketches of each hero design */
 function ClassicPreview() {
   return (
-    <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#0A84FF] via-[#5E5CE6] to-[#1C1C1E]">
+    <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-brand-500 via-[#5E5CE6] to-[#1C1C1E]">
       <div className="absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-black via-black/70 to-transparent" />
       <div className="absolute left-1.5 top-1.5 h-2 w-7 rounded-full bg-white/30" />
       <div className="absolute inset-x-2 bottom-2 space-y-1">
@@ -73,7 +73,7 @@ export function HeroStylePicker({ value: current, onChange }: { value: HeroStyle
             className={cn(
               "flex flex-col gap-3 rounded-[20px] border-2 p-3 text-left transition-colors",
               selected
-                ? "border-[#0A84FF] bg-[#0A84FF]/[0.06]"
+                ? "border-brand-500 bg-brand-600/[0.06]"
                 : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
             )}
           >
@@ -86,7 +86,7 @@ export function HeroStylePicker({ value: current, onChange }: { value: HeroStyle
               <span
                 className={cn(
                   "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                  selected ? "border-[#0A84FF] bg-[#0A84FF] text-white" : "border-neutral-300 dark:border-neutral-700",
+                  selected ? "border-brand-500 bg-brand-600 text-white" : "border-neutral-300 dark:border-neutral-700",
                 )}
               >
                 {selected && <Check className="h-3 w-3" strokeWidth={3} />}

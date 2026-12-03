@@ -13,7 +13,7 @@ export const CARD_LAYOUT_LABELS: Record<CardLayout, { title: string; hint: strin
 /* Miniature, non-interactive sketches of each card design */
 function ClassicPreview() {
   return (
-    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#0A84FF] via-[#5E5CE6] to-[#1C1C1E]">
+    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-brand-500 via-[#5E5CE6] to-[#1C1C1E]">
       <div className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-black via-black/80 to-transparent" />
       <div className="absolute left-1.5 top-1.5 h-2 w-6 rounded-full bg-black/40" />
       <div className="absolute inset-x-2 bottom-2 space-y-1">
@@ -64,7 +64,7 @@ export function CardLayoutPicker({ value: current, onChange }: { value: CardLayo
             className={cn(
               "flex flex-col gap-3 rounded-[20px] border-2 p-3 text-left transition-colors",
               selected
-                ? "border-[#0A84FF] bg-[#0A84FF]/[0.06]"
+                ? "border-brand-500 bg-brand-600/[0.06]"
                 : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
             )}
           >
@@ -77,7 +77,7 @@ export function CardLayoutPicker({ value: current, onChange }: { value: CardLayo
               <span
                 className={cn(
                   "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                  selected ? "border-[#0A84FF] bg-[#0A84FF] text-white" : "border-neutral-300 dark:border-neutral-700",
+                  selected ? "border-brand-500 bg-brand-600 text-white" : "border-neutral-300 dark:border-neutral-700",
                 )}
               >
                 {selected && <Check className="h-3 w-3" strokeWidth={3} />}

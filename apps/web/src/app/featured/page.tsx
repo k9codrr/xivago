@@ -155,7 +155,7 @@ export default function FeaturedDashboardPage() {
           {data.demands.length === 0 ? (
             <div className={cn(CARD, "text-center text-[14px] text-[#EBEBF5]/60")}>
               You have no open posts.{" "}
-              <Link href="/post" className="font-semibold text-[#0A84FF]">
+              <Link href="/post" className="font-semibold text-brand-400">
                 Post a request
               </Link>
             </div>

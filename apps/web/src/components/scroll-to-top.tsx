@@ -71,7 +71,7 @@ export function ScrollToTop({
           whileTap={{ scale: 0.92 }}
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
           title={label}
-          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#0A84FF] text-white shadow-[0_8px_24px_rgba(10,132,255,0.45)] ring-1 ring-white/15"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_24px_rgba(10,132,255,0.45)] ring-1 ring-white/15"
         >
           <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
         </motion.button>

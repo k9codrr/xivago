@@ -425,7 +425,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                     className="h-11 w-11 shrink-0 rounded-full bg-white/[0.08] object-cover"
                   />
                 ) : (
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0A84FF]/20 text-sm font-semibold text-[#0A84FF]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600/20 text-sm font-semibold text-brand-400">
                     {displayName.slice(0, 2).toUpperCase()}
                   </span>
                 )}
@@ -449,7 +449,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
             <div>
               {typeLabel && <p className="mb-1 text-[13px] font-semibold text-white/85">{typeLabel}</p>}
               {demand.subCategoryName && (
-                <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-[#0A84FF]">
+                <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-brand-400">
                   {demand.categoryName ? `${demand.categoryName} › ${demand.subCategoryName}` : demand.subCategoryName}
                   {providerName && ` › ${providerName}`}
                 </p>
@@ -502,7 +502,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                 {(serviceAreaLabel(demand) || demand.locationName || demand.author.location) && (
                   <div className="flex items-center justify-between gap-4 px-4 py-3 text-[15px]">
                     <span className="flex shrink-0 items-center gap-2.5 text-white">
-                      <MapPin className="h-4 w-4 text-[#0A84FF]" /> {serviceAreaLabel(demand) ? "Serves" : "Location"}
+                      <MapPin className="h-4 w-4 text-brand-400" /> {serviceAreaLabel(demand) ? "Serves" : "Location"}
                     </span>
                     <span className="truncate text-[#EBEBF5]/70">
                       {serviceAreaLabel(demand, 3) ?? demand.locationName ?? demand.author.location}
@@ -636,7 +636,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                   className={cn(
                     "flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.94]",
                     alreadyHolds
-                      ? "bg-[#0A84FF] text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]"
+                      ? "bg-brand-600 text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]"
                       : "border border-white/15 bg-white/[0.08] text-white/85",
                   )}
                 >

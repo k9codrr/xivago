@@ -73,7 +73,7 @@ export function InterestedPersonRow({ person, onNavigate }: { person: Interested
       <div className="min-w-0 flex-1">
         <Link href={`/u/${person.user.id}`} onClick={onNavigate} className="flex items-center gap-1">
           <span className="truncate text-[15px] font-semibold text-white">{name}</span>
-          {person.user.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#0A84FF]" />}
+          {person.user.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 text-brand-400" />}
           <span className="shrink-0 text-[12px] text-white/40">· {timeAgo(person.updatedAt)}</span>
         </Link>
         <p className="truncate text-[13.5px] text-white/60">&ldquo;{person.message}&rdquo;</p>

@@ -254,7 +254,7 @@ function StackCard({
   if (slide.kind === "promo") {
     return (
       <div className={shell}>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0A84FF]/60 via-[#5E5CE6]/40 to-[#BF5AF2]/50" />
+        <div className="absolute inset-0 bg-gradient-to-br from-brand-500/60 via-[#5E5CE6]/40 to-[#BF5AF2]/50" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.25),transparent_55%)]" />
         <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-5">
@@ -309,7 +309,7 @@ function StackCard({
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0A84FF]/40 to-[#BF5AF2]/40" />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-500/40 to-[#BF5AF2]/40" />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-black via-black/70 to-transparent" />
