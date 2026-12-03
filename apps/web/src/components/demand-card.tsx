@@ -1,180 +1,3 @@
-// "use client";
-
-// import Link from "next/link";
-// import { ArrowRight, MapPin, Wallet, Clock } from "lucide-react";
-// import { CountdownBadge } from "@/components/countdown-badge";
-// import { PriorityBadge } from "@/components/priority-badge";
-// import { SlotStrip } from "@/components/slot-strip";
-// import { formatBudgetRange } from "@/lib/money";
-// import { cn } from "@/lib/utils";
-
-// export interface DemandCardData {
-//   id: string;
-//   summary: string;
-//   budgetMin: number | null;
-//   budgetMax: number | null;
-//   timelineEnd: string;
-//   status: string;
-//   createdAt?: string;
-//   isPriority: boolean;
-//   shareContact: boolean;
-//   categoryParentId?: string | null;
-//   categorySubId?: string | null;
-//   categoryName?: string | null;
-//   subCategoryName?: string | null;
-//   selectedTechInputs?: Record<string, any> | null;
-//   mediaUrls?: string[];
-//   author: {
-//     id: string;
-//     name: string;
-//     avatarUrl: string | null;
-//     companyName: string | null;
-//     location: string | null;
-//   };
-//   bids: Array<{ slot: number; bidder: { id: string; name: string; avatarUrl: string | null } }>;
-// }
-
-// function initials(name: string): string {
-//   return name
-//     .split(" ")
-//     .map((p) => p[0])
-//     .slice(0, 2)
-//     .join("")
-//     .toUpperCase();
-// }
-
-// export function DemandCard({ demand }: { demand: DemandCardData }) {
-//   const budgetLabel = formatBudgetRange(demand.budgetMin, demand.budgetMax);
-//   const isOpen = demand.status === "OPEN";
-//   const displayName = demand.author.companyName ?? demand.author.name;
-
-//   return (
-//     <div
-//       className={cn(
-//         "group relative overflow-hidden rounded-2xl border bg-white transition-all duration-200",
-//         "hover:-translate-y-0.5 hover:shadow-md hover:shadow-neutral-900/5",
-//         "dark:bg-neutral-900",
-//         demand.isPriority
-//           ? "border-amber-200 dark:border-amber-900/50"
-//           : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700",
-//         !isOpen && "opacity-60",
-//       )}
-//     >
-//       {/* Priority accent bar on the left edge */}
-//       {demand.isPriority && (
-//         <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-400 to-amber-500" />
-//       )}
-
-//       <div className={cn("p-4", demand.isPriority && "pl-5")}>
-//         {/* ── Top row: author identity + badges ── */}
-//         <div className="mb-2.5 flex items-start justify-between gap-3">
-//           <Link
-//             href={`/u/${demand.author.id}`}
-//             className="flex min-w-0 items-center gap-2.5"
-//             onClick={(e) => e.stopPropagation()}
-//           >
-//             {demand.author.avatarUrl ? (
-//               // eslint-disable-next-line @next/next/no-img-element
-//               <img
-//                 src={demand.author.avatarUrl}
-//                 alt={displayName}
-//                 className="h-9 w-9 shrink-0 rounded-full bg-neutral-100 object-cover dark:bg-neutral-800"
-//               />
-//             ) : (
-//               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-bold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-//                 {initials(displayName)}
-//               </span>
-//             )}
-//             <div className="min-w-0 leading-tight">
-//               <p className="truncate text-sm font-semibold text-neutral-900 group-hover:text-brand-600 dark:text-neutral-100 dark:group-hover:text-brand-400">
-//                 {displayName}
-//               </p>
-//               <p className="truncate text-xs text-neutral-400">{demand.author.name}</p>
-//             </div>
-//           </Link>
-
-//           <div className="flex shrink-0 items-center gap-1.5">
-//             {demand.isPriority && <PriorityBadge />}
-//             <CountdownBadge timelineEnd={demand.timelineEnd} />
-//           </div>
-//         </div>
-
-//         {/* ── Category badge if set ── */}
-//         {demand.subCategoryName && (
-//           <div className="mb-2 flex flex-wrap gap-1">
-//             <span className="rounded-full bg-brand-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-600 dark:text-brand-400">
-//               {demand.categoryName ? `${demand.categoryName} › ${demand.subCategoryName}` : demand.subCategoryName}
-//             </span>
-//           </div>
-//         )}
-
-//         {/* ── Summary — the clickable core ── */}
-//         <Link href={`/demands/${demand.id}`} className="block">
-//           <p className="mb-3 line-clamp-3 text-[15px] font-medium leading-relaxed text-neutral-900 dark:text-neutral-100">
-//             {demand.summary}
-//           </p>
-//         </Link>
-
-//         {/* ── Media previews if present ── */}
-//         {demand.mediaUrls && demand.mediaUrls.length > 0 && (
-//           <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
-//             {demand.mediaUrls.map((url, i) => {
-//               const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
-//               return (
-//                 <div key={url} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800">
-//                   {isVideo ? (
-//                     <video src={url} className="h-full w-full object-cover" muted />
-//                   ) : (
-//                     // eslint-disable-next-line @next/next/no-img-element
-//                     <img src={url} alt={`Attachment ${i + 1}`} className="h-full w-full object-cover" />
-//                   )}
-//                 </div>
-//               );
-//             })}
-//           </div>
-//         )}
-
-//         {/* ── Meta chips row ── */}
-//         <div className="mb-3 flex flex-wrap items-center gap-1.5">
-//           {budgetLabel && (
-//             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
-//               <Wallet className="h-3 w-3" /> {budgetLabel}
-//             </span>
-//           )}
-//           {demand.author.location && (
-//             <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-//               <MapPin className="h-3 w-3" /> {demand.author.location}
-//             </span>
-//           )}
-//           {!isOpen && (
-//             <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-400 dark:bg-neutral-800">
-//               <Clock className="h-3 w-3" /> Closed
-//             </span>
-//           )}
-//         </div>
-
-//         {/* <SlotStrip demandId={demand.id} bids={demand.bids} disabled={!isOpen} /> */}
-
-//         {/* ── Footer action ── */}
-//         <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3 dark:border-neutral-800">
-//           <Link
-//             href={`/demands/${demand.id}`}
-//             className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700 dark:text-brand-400"
-//           >
-//             View demand
-//             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-//           </Link>
-//           <span className="text-xs text-neutral-400">
-//             {demand.bids.length > 0
-//               ? `${demand.bids.length} slot${demand.bids.length > 1 ? "s" : ""} taken`
-//               : "No bids yet"}
-//           </span>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
 "use client";
 
 import { ScreenshotGuard } from "@/components/screenshot-guard";
@@ -184,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { X, MapPin, Wallet, Clock, ChevronRight, ChevronDown, ImageIcon, MessageCircle, Sparkles } from "lucide-react";
+import { MapPin, Wallet, Clock, ChevronRight, MessageCircle, HandCoins } from "lucide-react";
 import type { CardLayout } from "@/lib/card-layout";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { PriorityBadge } from "@/components/priority-badge";
@@ -208,7 +31,6 @@ import { describeDemandCategory } from "@/lib/category-selection";
 import { TagChips } from "@/components/category-flow/chips";
 import { DemandStatsPanel } from "@/components/demand-stats-panel";
 import { demandTypeLabel } from "@/lib/demand-type";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { PostCardDropdown } from "@/components/post-card-dropdown";
 import { MakeOfferDrawer } from "@/components/make-offer-drawer";
 import { toast } from "sonner";
@@ -272,20 +94,31 @@ function initials(name: string): string {
 
 const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
 
-/* Rich fallback artwork for demands without media, picked deterministically per id */
-const FALLBACK_GRADIENTS = [
-  "from-[#0A84FF] via-[#5E5CE6] to-[#1C1C1E]",
-  "from-[#BF5AF2] via-[#FF375F] to-[#1C1C1E]",
-  "from-[#30D158] via-[#0A84FF] to-[#1C1C1E]",
-  "from-[#FF9F0A] via-[#FF375F] to-[#1C1C1E]",
-  "from-[#64D2FF] via-[#5E5CE6] to-[#1C1C1E]",
-  "from-[#FFD60A] via-[#FF9F0A] to-[#1C1C1E]",
-];
+/* Fallback artwork for demands without media: a quiet tone-on-tone poster.
+   The category (or the poster's initials) is set as oversized type that
+   bleeds off the edge, so a text-only demand still reads as designed. */
+function FallbackArt({ demand, label, align = "bottom" }: { demand: DemandCardData; label: string; align?: "bottom" | "center" }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-neutral-900">
+      <div className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.06),transparent_45%)]" />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute -left-1 select-none whitespace-nowrap font-semibold leading-[0.85] tracking-[-0.06em] text-white/[0.07]",
+          align === "center" ? "top-1/2 -translate-y-1/2 text-[88px]" : "top-10 text-[76px]",
+        )}
+      >
+        {label}
+      </span>
+      {demand.isPriority && <span className="absolute inset-x-0 top-0 h-px bg-[#FF9F0A]/70" />}
+    </div>
+  );
+}
 
-function fallbackGradient(id: string): string {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return FALLBACK_GRADIENTS[h % FALLBACK_GRADIENTS.length] ?? FALLBACK_GRADIENTS[0]!;
+function fallbackLabel(demand: DemandCardData, displayName: string): string {
+  if (demand.subCategoryName) return demand.subCategoryName;
+  if (demand.categoryName) return demand.categoryName;
+  return demand.authorHidden ? "Request" : initials(displayName);
 }
 
 /* ══════════════════════ COMPACT CARD (2-col grid) ══════════════════════ */
@@ -303,9 +136,8 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
       type="button"
       onClick={onOpen}
       className={cn(
-        "group relative flex aspect-[3/4.4] h-auto w-full flex-col justify-between overflow-hidden rounded-[22px] bg-[#1C1C1E] p-0 text-left",
-        "shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96]",
-        "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500",
+        "press rise group relative flex aspect-[3/4.4] h-auto w-full flex-col justify-between overflow-hidden rounded-[24px] bg-neutral-900 p-0 text-left",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
         !isOpen && "opacity-55 saturate-50",
       )}
     >
@@ -319,26 +151,17 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
             <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
           )
         ) : (
-          <div className={cn("relative h-full w-full bg-gradient-to-br", fallbackGradient(demand.id))}>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]" />
-            {!demand.authorHidden && (
-              <span className="absolute right-3 top-12 text-[64px] font-bold leading-none tracking-[-0.05em] text-white/15">
-                {initials(displayName)}
-              </span>
-            )}
-          </div>
+          <FallbackArt demand={demand} label={fallbackLabel(demand, displayName)} />
         )}
         <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-black via-black/80 to-transparent" />
       </div>
 
-      {/* hairline edge + priority glow */}
+      {/* hairline edge; priority gets a crisp amber ring, no glow */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 z-10 rounded-[22px]",
-          demand.isPriority
-            ? "shadow-[inset_0_0_0_1.5px_rgba(255,159,10,0.75),inset_0_0_24px_rgba(255,159,10,0.25)]"
-            : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.15)]",
+          "pointer-events-none absolute inset-0 z-10 rounded-[24px]",
+          demand.isPriority ? "ring-[1.5px] ring-inset ring-[#FF9F0A]/80" : "ring-1 ring-inset ring-white/[0.07]",
         )}
       />
 
@@ -373,7 +196,7 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
           )}
         </div>
 
-        <p className="line-clamp-2 text-[14.5px] font-semibold leading-[1.22] tracking-[-0.015em] text-white">
+        <p className="line-clamp-2 text-[15px] font-semibold leading-[1.18] tracking-[-0.022em] text-white">
           {demand.summary}
         </p>
 
@@ -416,7 +239,7 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
         {/* slot progress */}
         <div className="mt-2.5 flex items-center gap-2">
           <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${filled * 100}%` }} />
+            <div className="h-full rounded-full bg-white transition-[width] duration-700 ease-[var(--ease-out-quint)]" style={{ width: `${filled * 100}%` }} />
           </div>
           <span className="shrink-0 text-[10px] font-medium tabular-nums text-white/55">
             {demand.bids.length}/{maxSlots}
@@ -450,13 +273,12 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
       tabIndex={0}
       onClick={onOpen}
       className={cn(
-        "group border-none relative flex h-auto w-full flex-col overflow-hidden bg-transparent p-0 text-left",
-        "transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97]",
-        "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500",
+        "press rise group relative flex h-auto w-full flex-col overflow-hidden border-none bg-transparent p-0 text-left",
+        "rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
       )}
     >
       {/* ── Photo ── */}
-      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-lg")}>
+      <div className={cn("relative aspect-[1/1.08] w-full overflow-hidden rounded-[20px] ring-1 ring-inset ring-white/[0.06]", demand.isPriority && "ring-[1.5px] ring-[#FF9F0A]/80")}>
         {cover ? (
           isVideoUrl(cover) ? (
             <video src={cover} className="h-full w-full object-cover" muted playsInline preload="metadata" />
@@ -468,14 +290,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
           // eslint-disable-next-line @next/next/no-img-element
           <img src={demand.author.avatarUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <div className={cn("relative h-full w-full bg-gradient-to-br", fallbackGradient(demand.id))}>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]" />
-            {!demand.authorHidden && (
-              <span className="absolute inset-0 flex items-center justify-center text-[56px] font-bold tracking-[-0.05em] text-white/25">
-                {initials(displayName)}
-              </span>
-            )}
-          </div>
+          <FallbackArt demand={demand} label={fallbackLabel(demand, displayName)} align="center" />
         )}
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
@@ -501,7 +316,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
 
       {/* ── Identity ── */}
       <div className="px-1.5 pt-2">
-        <p className="flex min-w-0 items-center gap-1 text-[14px] font-semibold leading-tight tracking-[-0.01em] text-white">
+        <p className="flex min-w-0 items-center gap-1 text-[15px] font-semibold leading-tight tracking-[-0.02em] text-white">
           <span className="truncate">{demand.summary}</span>
         </p>
         <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[11.5px] text-white/55">
@@ -516,11 +331,11 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
               const bid = demand.bids[i];
               return bid?.bidder.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={bid.bidder.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover ring-2 ring-[#1C1C1E]" />
+                <img key={i} src={bid.bidder.avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover ring-2 ring-black" />
               ) : (
                 <span
                   key={i}
-                  className={cn("h-4 w-4 rounded-full ring-2 ring-[#1C1C1E]", bid ? "bg-[#0A84FF]" : "bg-white/15")}
+                  className={cn("h-4 w-4 rounded-full ring-2 ring-black", bid ? "bg-brand-500" : "bg-white/15")}
                 />
               );
             })}
@@ -534,18 +349,22 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
 
       {/* ── Actions (visual only: the whole card opens the sheet) ── */}
       <div className="mt-2 flex items-center gap-1.5">
-        <ShimmerButton
-          className="flex !h-4 flex-1 items-center justify-center gap-1.5 rounded-[9px]! bg-white/[0.09] text-[13px] font-semibold text-white"
+        <button
+          type="button"
+          className="press flex min-h-0 h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-[13px] font-semibold tabular-nums text-white"
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation();
             onOpen();
           }}
         >
-          {isOpen ? <>
-            {budgetLabel && <span className="text-[#30D158]">{budgetLabel}</span>}
-          </> : <>
-            <Clock className="h-3.5 w-3.5" /> Closed</>}
-        </ShimmerButton>
+          {isOpen ? (
+            budgetLabel ? <span className="truncate text-[#30D158]">{budgetLabel}</span> : <span className="text-white/70">View</span>
+          ) : (
+            <>
+              <Clock className="h-3.5 w-3.5" /> Closed
+            </>
+          )}
+        </button>
         <PostCardDropdown demandId={demand.id} onViewFull={onOpen} />
       </div>
     </div>
@@ -675,7 +494,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={demand.author.avatarUrl} alt={displayName} className="h-11 w-11 shrink-0 rounded-full bg-white/[0.08] object-cover" />
               ) : (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0A84FF]/20 text-sm font-semibold text-[#0A84FF]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600/20 text-sm font-semibold text-brand-400">
                   {initials(displayName)}
                 </span>
               )}
@@ -699,12 +518,12 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
           <div>
             {typeLabel && <p className="mb-1 text-[13px] font-semibold text-white/85">{typeLabel}</p>}
             {demand.subCategoryName && (
-              <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-[#0A84FF]">
+              <p className="mb-2 text-[13px] font-medium text-brand-300">
                 {demand.categoryName ? `${demand.categoryName} › ${demand.subCategoryName}` : demand.subCategoryName}
                 {providerName && ` › ${providerName}`}
               </p>
             )}
-            <p className="text-[20px] font-semibold leading-[1.3] tracking-[-0.015em] text-white">
+            <p className="text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-white">
               {demand.summary}
             </p>
             {problems.length > 0 && (
@@ -739,8 +558,8 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
 
           {/* ── details: inset grouped list ── */}
           <div>
-            <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">Details</p>
-            <div className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08]">
+            <p className="mb-2 px-4 text-[13px] font-medium text-white/50">Details</p>
+            <div className="divide-y divide-white/[0.08] overflow-hidden rounded-[20px] bg-white/[0.06]">
               {budgetLabel && (
                 <div className="flex items-center justify-between px-4 py-3 text-[15px]">
                   <span className="flex items-center gap-2.5 text-white"><Wallet className="h-4 w-4 text-[#30D158]" /> Budget</span>
@@ -750,7 +569,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
               {(serviceAreaLabel(demand) || demand.locationName || demand.author.location) && (
                 <div className="flex items-center justify-between gap-4 px-4 py-3 text-[15px]">
                   <span className="flex shrink-0 items-center gap-2.5 text-white">
-                    <MapPin className="h-4 w-4 text-[#0A84FF]" /> {serviceAreaLabel(demand) ? "Serves" : "Location"}
+                    <MapPin className="h-4 w-4 text-brand-400" /> {serviceAreaLabel(demand) ? "Serves" : "Location"}
                   </span>
                   <span className="truncate text-[#EBEBF5]/60">
                     {serviceAreaLabel(demand, 3) ?? demand.locationName ?? demand.author.location}
@@ -775,8 +594,8 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
           {/* ── tech inputs ── */}
           {demand.selectedTechInputs && Object.keys(demand.selectedTechInputs).length > 0 && (
             <div>
-              <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">Specifications</p>
-              <dl className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08]">
+              <p className="mb-2 px-4 text-[13px] font-medium text-white/50">Specifications</p>
+              <dl className="divide-y divide-white/[0.08] overflow-hidden rounded-[20px] bg-white/[0.06]">
                 {Object.entries(demand.selectedTechInputs).map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 px-4 py-3 text-[15px]">
                     <dt className="text-white">{k}</dt>
@@ -791,14 +610,14 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
           {slotsEnabled && (
             <div>
               <div className="mb-1.5 flex items-center justify-between px-4">
-                <p className="text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">
-                  Bids · {demand.bids.length} of {demand.maxSlots ?? 3}
+                <p className="text-[13px] font-medium text-white/50">
+                  Responses · {demand.bids.length} of {demand.maxSlots ?? 3}
                 </p>
-                <span className="text-[13px] font-semibold text-[#FF9F0A]">
+                <span className="text-[13px] font-semibold tabular-nums text-white/80">
                   ₹{calculateSlotPrice(demand.budgetMax, demand.budgetMin).rupees} / slot
                 </span>
               </div>
-              <div className="rounded-[14px] bg-white/[0.08] p-3">
+              <div className="rounded-[20px] bg-white/[0.06] p-3">
                 <SlotStrip
                   demandId={demand.id}
                   bids={demand.bids}
@@ -816,11 +635,11 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
             href={`/demands/${demand.id}`}
             onClick={onClose}
             className={cn(
-              "flex h-[50px] w-full items-center justify-center gap-1 rounded-[14px] bg-[#0A84FF] text-[17px] font-semibold tracking-[-0.01em] text-white transition-opacity active:opacity-70",
-              !isOpen && "pointer-events-none bg-[#3A3A3C] text-[#EBEBF5]/45",
+              "press flex h-14 w-full items-center justify-between rounded-[20px] bg-white/[0.06] px-4 text-[15px] font-medium text-white",
+              !isOpen && "pointer-events-none text-white/40",
             )}
           >
-            View Full Post Details <ChevronRight className="h-5 w-5" />
+            View full details <ChevronRight className="h-5 w-5 text-white/40" />
           </Link>
 
           <DemandStatsPanel demandId={demand.id} openedFromCard tone="glass" />
@@ -828,14 +647,14 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
 
         {/* ── Fixed bottom buttons: Grab Spot / Chat + Make Offer ── */}
         {isOpen && (slotsEnabled || alreadyHolds) && (
-          <div className="shrink-0 border-t border-white/10 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
+          <div className="shrink-0 border-t border-white/[0.08] bg-black/40 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 backdrop-blur-xl">
             <div className="flex items-center gap-2">
               {alreadyHolds ? (
                 <button
                   type="button"
                   onClick={handleChat}
                   disabled={openingChat}
-                  className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#30D158] text-[17px] font-semibold text-white transition active:scale-[0.98]"
+                  className="press flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-white text-[16px] font-semibold tracking-[-0.01em] text-black"
                 >
                   <MessageCircle className="h-4 w-4" />
                   {openingChat ? "Opening…" : "Chat"}
@@ -845,23 +664,21 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
                   type="button"
                   onClick={handleGrabSpot}
                   disabled={isFilled}
-                  className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#30D158] text-[17px] font-semibold text-white transition active:scale-[0.98] disabled:bg-white/15 disabled:text-white/40"
+                  className="press flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-brand-600 text-[16px] font-semibold tracking-[-0.01em] text-white disabled:bg-white/10 disabled:text-white/40"
                 >
-                  {isFilled ? "Spots Filled" : `Grab Spot · ₹${slotPrice.rupees}`}
+                  {isFilled ? "All spots taken" : <>Take a spot <span className="tabular-nums text-white/70">₹{slotPrice.rupees}</span></>}
                 </button>
               ) : null}
               <button
                 type="button"
                 onClick={handleMakeOffer}
                 className={cn(
-                  "flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[14px] text-[17px] font-semibold transition active:scale-[0.98]",
-                  alreadyHolds
-                    ? "bg-[#0A84FF] text-white"
-                    : "border border-white/20 bg-white/[0.08] text-white/80",
+                  "press flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full text-[16px] font-semibold tracking-[-0.01em]",
+                  alreadyHolds ? "bg-brand-600 text-white" : "bg-white/[0.08] text-white",
                 )}
               >
-                <Sparkles className="h-4 w-4" />
-                Make Offer
+                <HandCoins className="h-4 w-4" />
+                Make offer
               </button>
             </div>
           </div>
