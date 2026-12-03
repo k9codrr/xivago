@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MapPin, Sparkles } from "lucide-react";
+import { MapPin, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatBudgetRange } from "@/lib/money";
 import { trackFeatured } from "@/components/featured/track";
@@ -26,8 +26,7 @@ export interface HeroSlideData {
   };
 }
 
-const GLASS =
-  "border border-white/[0.14] bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_30px_rgba(0,0,0,0.4)] backdrop-blur-2xl backdrop-saturate-[1.8]";
+const GLASS = "bg-black/30 ring-1 ring-inset ring-white/15 backdrop-blur-xl backdrop-saturate-150";
 
 const AUTOPLAY_MS = 5000;
 const MAX_DOTS = 7;
@@ -86,7 +85,7 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
   return (
     <div
       data-swipe-zone
-      className="relative overflow-hidden rounded-[30px] bg-[#1C1C1E] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.06)] animate-in fade-in zoom-in-95 duration-700"
+      className="rise relative overflow-hidden rounded-[32px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06]"
       onPointerDown={() => (pausedRef.current = true)}
       onPointerUp={() => (pausedRef.current = false)}
       onPointerLeave={() => (pausedRef.current = false)}
@@ -136,7 +135,7 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
             className={cn(
               "block aspect-square rounded-full transition-all duration-300 ease-out",
               i===active
-                ? "h-2 w-2 bg-white scale-110 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+                ? "h-2 w-2 bg-white scale-110"
                 : "h-1.5 w-1.5 bg-white/40 scale-100 group-hover:bg-white/70 group-hover:scale-125",
             )}
           />
@@ -151,38 +150,25 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
 function Slide({ slide }: { slide: HeroSlideData }) {
   if (slide.kind === "promo") {
     return (
-      <div className="relative flex min-h-[460px] w-full shrink-0 snap-center flex-col justify-between overflow-hidden p-6">
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-500/50 via-[#5E5CE6]/30 to-[#BF5AF2]/40" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.25),transparent_55%)]" />
-        <span className={cn("relative w-fit rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white", GLASS)}>
-          Featured
-        </span>
+      <div className="relative flex min-h-[460px] w-full shrink-0 snap-center flex-col justify-between overflow-hidden bg-neutral-950 p-7">
+        {/* one soft key light from the top, no blobs */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(99_102_241/0.28),transparent_70%)]" />
+        <span className={cn("relative w-fit rounded-full px-3 py-1.5 text-[12px] font-medium text-white/85", GLASS)}>Featured</span>
         <div className="relative">
-          <Sparkles className="mb-3 h-8 w-8 text-white/80" />
-          <h2 className="text-[32px] font-bold leading-[1.05] tracking-[-0.025em]">
-            Feature your
+          <h2 className="text-display text-white">
+            Be the first
             <br />
-            request here
+            thing they see.
           </h2>
-          <p className="mt-2 max-w-[270px] text-[15px] leading-snug text-white/70">
-            Show your request to every provider in its category for 5 days.
+          <p className="mt-3 max-w-[280px] text-[15px] leading-snug text-white/60">
+            Put your request in front of every provider in its category for five days.
           </p>
-          {/* <Link
+          <Link
             href="/featured"
-            className="mt-6 inline-flex h-11 items-center rounded-full bg-pearl px-6 text-[15px] font-semibold tracking-[-0.01em] text-slate-navy shadow-[0_10px_30px_rgba(255,255,255,0.18)] transition-transform duration-200 active:scale-95"
+            className="press mt-7 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-6 text-[15px] font-semibold tracking-[-0.01em] text-white"
           >
-            Get featured
-          </Link> */}
-          <LiquidGlass
-          radius={28}
-          bevelDepth={37}
-          scale={36}
-          tint={0.35}
-          aberration={14}
-          frost={0.4}
-          contentClassName="flex items-center justify-between"
-        className={cn("mt-6 inline-flex h-11 items-center rounded-full text-white text-[15px] font-semibold z-20  gap-1.5 px-2 py-3 shadow-[0_12px_40px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.5)]")}>
-       Get featured </LiquidGlass>
+            Get featured <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     );
@@ -204,25 +190,25 @@ function Slide({ slide }: { slide: HeroSlideData }) {
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-500/40 to-[#BF5AF2]/40" />
+          <div className="absolute inset-0 bg-neutral-900 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-black/95 via-black/60 to-transparent" />
       </Link>
-      <div className="pointer-events-none absolute inset-0 rounded-[30px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]" />
+
 
       <div className="pointer-events-none relative flex items-center gap-2">
-        <span className={cn("rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white", GLASS)}>
+        <span className={cn("rounded-full px-3 py-1.5 text-[12px] font-medium text-white/90", GLASS)}>
           {slide.kind === "sponsored" ? "Sponsored" : "Featured request"}
         </span>
       </div>
 
       <div className="pointer-events-none relative">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-white/60">
+        <p className="text-[13px] font-medium text-white/60">
           {slide.nicheName}
           {d.subCategoryName ? ` · ${d.subCategoryName}` : ""}
         </p>
-        <h2 className="mt-1.5 line-clamp-3 text-[26px] font-bold leading-[1.1] tracking-[-0.025em]">{d.summary}</h2>
+        <h2 className="mt-2 line-clamp-3 text-[30px] font-semibold leading-[1.04] tracking-[-0.035em]">{d.summary}</h2>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-white/70">
           <span className="font-medium text-white/85">{d.author.companyName ?? d.author.name}</span>
           {d.author.location && (
@@ -238,7 +224,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
           <Link
             href={`/niche/${slide.nicheId}`}
             onClick={onClick}
-            className="pointer-events-auto inline-flex h-10 items-center rounded-full bg-pearl px-6 text-[15px] font-semibold tracking-[-0.01em] text-slate-navy shadow-[0_10px_30px_rgba(255,255,255,0.18)] transition-transform duration-200 active:scale-95"
+            className="press pointer-events-auto inline-flex h-11 items-center rounded-full bg-white px-6 text-[15px] font-semibold tracking-[-0.01em] text-black"
           >
             Explore
           </Link>

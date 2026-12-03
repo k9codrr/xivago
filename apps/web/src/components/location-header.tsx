@@ -102,14 +102,14 @@ export function LocationHeader({ greeting }: { greeting: string }) {
         title={savedLocation?.name}
         className="flex max-w-full min-w-0 items-center gap-2 text-left active:opacity-70"
       >
-        <MapPin className="h-5 w-5 shrink-0 text-brand-400" />
-        <span className="min-w-0 truncate whitespace-nowrap text-[20px] font-semibold leading-[1.2] tracking-[-0.015em] text-white">
+        <MapPin className="h-5 w-5 shrink-0 text-brand-400" strokeWidth={2.25} />
+        <span className="min-w-0 truncate whitespace-nowrap text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] text-white">
           {displayName}
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-white/50" />
       </button>
       {savedLocation?.secondary && (
-        <p className=" pl-7 text-[13px] text-[#EBEBF5]/45">{savedLocation.secondary}</p>
+        <p className="mt-0.5 pl-7 text-[13px] text-white/45">{savedLocation.secondary}</p>
       )}
 
       <CityPickerModal

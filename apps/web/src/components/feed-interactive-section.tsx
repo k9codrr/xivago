@@ -88,7 +88,7 @@ const SEGMENT_TRACK = "flex rounded-[9px] bg-[#767680]/25 p-[2px]";
 const SEGMENT_ITEM =
   "min-w-[46px] rounded-[7px] px-2.5 py-[5px] text-[13px] font-medium transition-all duration-200 disabled:opacity-50";
 const SEGMENT_ACTIVE =
-  "bg-[#636366] text-white shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04)]";
+  "bg-neutral-600 text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]";
 
 interface FeedInteractiveSectionProps {
   categoryCards: CategoryCardItem[];
@@ -180,8 +180,8 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
       <section className="relative">
         <div className="mb-3 flex items-end justify-between px-5">
           <div>
-            <h2 className="text-[22px] font-bold leading-none tracking-[-0.02em] text-white">
-              {selectedCategory ? `${selectedSub ? 2 : 1} filter${selectedSub ? "s" : ""} applied` : "Browse by categories"}
+            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">
+              {selectedCategory ? `${selectedSub ? 2 : 1} filter${selectedSub ? "s" : ""} applied` : "Categories"}
             </h2>
             
           </div>
@@ -190,7 +190,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
               onClick={() => handleSelectCategory(null)}
               className="text-[15px] text-brand-400 transition-opacity active:opacity-50"
             >
-              Show All
+              Show all
             </button>
           )}
         </div>
@@ -204,15 +204,14 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                 type="button"
                 onClick={() => handleSelectCategory(isSelected ? null : cat.id)}
                 style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                className="group flex w-[84px] shrink-0 snap-start flex-col items-center gap-2 text-center transition-transform duration-200 animate-in fade-in slide-in-from-right-4 fill-mode-both active:scale-90"
+                className="press group flex w-[84px] shrink-0 snap-start flex-col items-center gap-2 text-center animate-in fade-in slide-in-from-right-4 fill-mode-both"
               >
                 <span className="relative">
                   {/* App-icon squircle */}
                   <span
                     className={cn(
-                      "flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-[20px] border border-neutral-800 bg-[#111] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
-                      "shadow-[inset_0_-2px_0_rgba(0,0,0,0.06),0_8px_20px_rgba(0,0,0,0.55)]",
-                      isSelected ? "scale-[1.06] ring-[3px] ring-brand-500 ring-offset-[3px] ring-offset-black" : "opacity-90 group-hover:opacity-100"
+                      "flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-[22px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-quint)]",
+                      isSelected ? "scale-[1.04] ring-2 ring-brand-500 ring-offset-[3px] ring-offset-black" : ""
                     )}
                   >
                     <CategoryIcon
@@ -230,8 +229,8 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
                 </span>
                 <span
                   className={cn(
-                    "line-clamp-1 w-full text-[12px] leading-tight tracking-[0.01em] transition-colors",
-                    isSelected ? "font-semibold text-white" : "font-medium text-[#EBEBF5]/60"
+                    "line-clamp-1 w-full text-[12px] leading-tight transition-colors",
+                    isSelected ? "font-semibold text-white" : "font-medium text-white/55"
                   )}
                 >
                   {cat.name}
@@ -275,7 +274,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
         {/* Demands Tabs: liquid-glass segmented control that stays in place */}
         <HaloTabs className="w-full gap-4" defaultValue="all">
           <div className="relative z-50 -mb-1 flex items-center justify-between px-1">
-            <h2 className="text-[22px] font-bold leading-none tracking-[-0.02em] text-white">Posts</h2>
+            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">Posts</h2>
 
           </div>
           <div className="relative z-40 flex w-full items-center gap-2">
@@ -337,7 +336,7 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
               </Glass>
               {filtersOpen && (
                 <div className="absolute right-0 top-[calc(100%+8px)] w-[min(340px,calc(100vw-2rem))] animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-150">
-                <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#1C1C1E] shadow-[0_16px_40px_rgba(0,0,0,0.7)]">
+                <div className="overflow-hidden rounded-[20px] bg-neutral-900/95 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] ring-1 ring-inset ring-white/[0.08] backdrop-blur-xl">
                   {/* Distance row */}
                   <div className="flex items-center gap-3 py-2.5 pl-4 pr-3">
                     <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#30D158]">

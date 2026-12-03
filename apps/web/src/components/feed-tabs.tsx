@@ -30,14 +30,13 @@ export default async function FeedTabs() {
   return (
     <main
       className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-brand-600/40"
-      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif' }}
     >
       <ScrollToTop path="/" />
-      {/* Ambient backdrop glow */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-        <div className="absolute -left-24 -top-32 h-[380px] w-[380px] rounded-full bg-brand-600/25 blur-[120px]" />
-        <div className="absolute -right-24 top-10 h-[320px] w-[320px] rounded-full bg-[#BF5AF2]/20 blur-[120px]" />
-      </div>
+      {/* One quiet key light from above instead of coloured blur blobs */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.14),transparent_70%)]"
+      />
 
       {/* ── Navigation bar ── */}
       <header className="relative z-50 w-full px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
