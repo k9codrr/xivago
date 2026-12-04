@@ -1,6 +1,5 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { RegExpMatcher, englishDataset, englishRecommendedTransformers } from "obscenity";
 import { env, publicEnv } from "@/lib/env";
 
 /**
@@ -8,16 +7,10 @@ import { env, publicEnv } from "@/lib/env";
  * maintained library, not a hand-authored word list). Deliberately
  * word/pattern-based, not an ML classifier -- see DECISIONS.md #45 for why
  * that limitation is documented rather than papered over. Runs
- * synchronously on every forum post/comment submission.
+ * synchronously on every forum post/comment submission. The matcher lives in
+ * lib/text-moderation.ts so non-server code can share it.
  */
-const textMatcher = new RegExpMatcher({
-  ...englishDataset.build(),
-  ...englishRecommendedTransformers,
-});
-
-export function isTextClean(text: string): boolean {
-  return !textMatcher.hasMatch(text);
-}
+export { isTextClean } from "@/lib/text-moderation";
 
 export interface ImageModerationResult {
   /** True only when a configured provider actively cleared the image. */
