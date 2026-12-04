@@ -82,9 +82,12 @@ const serverEnvSchema = z.object({
     .transform((v) => v === "true"),
   // Comma-separated user ids for a staged rollout. Empty = everyone (when enabled).
   CONCIERGE_ALLOWED_USER_IDS: z.string().optional().default(""),
-  // "anthropic" talks to the Claude API; "mock" replays scripted turns (tests, offline evals).
-  CONCIERGE_PROVIDER: z.enum(["anthropic", "mock"]).default("anthropic"),
+  // "auto": Claude if ANTHROPIC_API_KEY is set, then Gemini if GEMINI_API_KEY is set (each
+  // covers for the other), else the offline mock. "anthropic" / "gemini" / "mock" force one.
+  CONCIERGE_PROVIDER: z.enum(["auto", "anthropic", "gemini", "mock"]).default("auto"),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
+  GEMINI_API_KEY: z.string().optional().default(""),
+  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
   CONCIERGE_MODEL: z.string().min(1).default("claude-opus-5-5"),
   CONCIERGE_EFFORT: z.enum(["low", "medium", "high"]).default("low"),
   CONCIERGE_MAX_STEPS: z.coerce.number().int().min(1).max(12).default(6),

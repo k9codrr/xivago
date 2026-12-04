@@ -11,7 +11,7 @@
  * contain no publishing tool, so "nothing created without confirmation" is
  * verified both structurally and per case.
  *
- *   pnpm --filter web eval:concierge            # real model if ANTHROPIC_API_KEY is set, else mock
+ *   pnpm --filter web eval:concierge            # Claude or Gemini if its key is set, else mock
  *   pnpm --filter web eval:concierge -- --mock  # force the offline mock
  *   pnpm --filter web eval:concierge -- --only=hi-3
  *
@@ -23,6 +23,7 @@
 import { runConciergeTurn, TOOL_DEFINITIONS } from "@/lib/concierge/agent";
 import { createAnthropicProvider } from "@/lib/concierge/llm/anthropic";
 import { createMockProvider } from "@/lib/concierge/llm/mock";
+import { createGeminiProvider } from "@/lib/concierge/llm/gemini";
 import type { LlmMessage, LlmProvider } from "@/lib/concierge/llm/types";
 import type { ChatStreamEvent } from "@/lib/concierge/schemas";
 import { demandRow, fakeData, NOW, providerRow } from "@/lib/concierge/test-fakes";
@@ -242,12 +243,16 @@ async function main() {
   const args = process.argv.slice(2);
   const forceMock = args.includes("--mock");
   const only = args.find((a) => a.startsWith("--only="))?.slice(7);
-  const key = process.env.ANTHROPIC_API_KEY;
-  const real = Boolean(key) && !forceMock;
-  const model = process.env.CONCIERGE_MODEL || "claude-opus-5-5";
-  const provider = real
-    ? createAnthropicProvider({ apiKey: key!, model, effort: (process.env.CONCIERGE_EFFORT as "low" | "medium" | "high" | undefined) ?? "low", timeoutMs: 60_000 })
-    : createMockProvider();
+  // Same choice as the app's "auto": Claude if its key is set, else Gemini, else the mock.
+  const claudeKey = process.env.ANTHROPIC_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const real = Boolean(claudeKey || geminiKey) && !forceMock;
+  const model = claudeKey ? process.env.CONCIERGE_MODEL || "claude-opus-5-5" : process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const provider = !real
+    ? createMockProvider()
+    : claudeKey
+      ? createAnthropicProvider({ apiKey: claudeKey, model, effort: (process.env.CONCIERGE_EFFORT as "low" | "medium" | "high" | undefined) ?? "low", timeoutMs: 60_000 })
+      : createGeminiProvider({ apiKey: geminiKey!, model, timeoutMs: 60_000 });
 
   // Structural guarantee: no tool the model can call publishes, confirms or spends.
   const dangerous = TOOL_DEFINITIONS.map((t) => t.name).filter((n) => /publish|confirm|create_demand|bid|slot|pay|send|delete/i.test(n));

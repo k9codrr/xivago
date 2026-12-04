@@ -8,6 +8,8 @@ import { createDemand, DemandCreateError } from "@/lib/demand-create";
 import { CreditPaymentError } from "@/lib/credit-payment";
 import { createAnthropicProvider } from "@/lib/concierge/llm/anthropic";
 import { createMockProvider } from "@/lib/concierge/llm/mock";
+import { createGeminiProvider } from "@/lib/concierge/llm/gemini";
+import { createFallbackProvider } from "@/lib/concierge/llm/fallback";
 import type { LlmProvider } from "@/lib/concierge/llm/types";
 import { logConcierge, pseudonym } from "@/lib/concierge/log";
 import { createRateLimiter } from "@/lib/concierge/rate-limit";
@@ -36,21 +38,45 @@ export async function conciergeUser(): Promise<ChatUser | null> {
 
 let provider: LlmProvider | null = null;
 
+// Per model call; the whole turn is capped separately by CONCIERGE_TIMEOUT_MS.
+const callTimeoutMs = () => Math.min(env.CONCIERGE_TIMEOUT_MS, 60_000);
+
+function claude(): LlmProvider | null {
+  if (!env.ANTHROPIC_API_KEY) return null;
+  return createAnthropicProvider({ apiKey: env.ANTHROPIC_API_KEY, model: env.CONCIERGE_MODEL, effort: env.CONCIERGE_EFFORT, timeoutMs: callTimeoutMs() });
+}
+
+function gemini(): LlmProvider | null {
+  if (!env.GEMINI_API_KEY) return null;
+  return createGeminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, timeoutMs: callTimeoutMs() });
+}
+
+/**
+ * The model behind the assistant, chosen once per server start from env:
+ * "auto" uses every provider with a key (Claude first, Gemini covering for
+ * it), and the offline mock when there are no keys yet.
+ */
 export function conciergeProvider(): LlmProvider {
   if (provider) return provider;
-  if (env.CONCIERGE_PROVIDER === "mock") {
+  const choice = env.CONCIERGE_PROVIDER;
+  if (choice === "mock") {
     provider = createMockProvider();
+  } else if (choice === "anthropic") {
+    provider = claude() ?? missingKey("ANTHROPIC_API_KEY");
+  } else if (choice === "gemini") {
+    provider = gemini() ?? missingKey("GEMINI_API_KEY");
   } else {
-    if (!env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
-    provider = createAnthropicProvider({
-      apiKey: env.ANTHROPIC_API_KEY,
-      model: env.CONCIERGE_MODEL,
-      effort: env.CONCIERGE_EFFORT,
-      // Per model call; the whole turn is capped separately by CONCIERGE_TIMEOUT_MS.
-      timeoutMs: Math.min(env.CONCIERGE_TIMEOUT_MS, 60_000),
-    });
+    const available = [claude(), gemini()].filter((p): p is LlmProvider => p !== null);
+    provider = available.length
+      ? createFallbackProvider(available, { onFallback: (from, to, reason) => logConcierge("fallback", { from, to, reason }) })
+      : createMockProvider();
   }
+  logConcierge("provider", { name: provider.name });
   return provider;
+}
+
+function missingKey(name: string): never {
+  throw new Error(`${name} is not set (CONCIERGE_PROVIDER=${env.CONCIERGE_PROVIDER})`);
 }
 
 const limiter = createRateLimiter(env.CONCIERGE_RATE_PER_MIN, env.CONCIERGE_RATE_PER_DAY);
