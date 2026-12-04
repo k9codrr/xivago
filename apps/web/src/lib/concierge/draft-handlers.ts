@@ -33,7 +33,7 @@ export interface DraftHandlerDeps {
   data: ConciergeData;
   state: DraftStateStore;
   secret(): string;
-  createDemand(userId: string, input: DemandCreateInput, auth: unknown): Promise<{ demand: { id: string }; creditBalance: number }>;
+  createDemand(userId: string, input: DemandCreateInput, auth: unknown): Promise<{ demand: { id: string }; creditBalance: number; invoice?: unknown }>;
   /** Maps createDemand's known errors (credits, T-PIN, validation) to a response; null for unknown errors. */
   errorResponse(err: unknown): Response | null;
   now?(): Date;
@@ -145,7 +145,8 @@ export function createDraftHandlers(deps: DraftHandlerDeps) {
       try {
         const result = await deps.createDemand(user.id, evaluation.body, body.data.auth);
         await deps.state.markPublished(draft.id, user.id, result.demand.id);
-        return json(201, { demandId: result.demand.id, creditBalance: result.creditBalance });
+        // The invoice lets the T-PIN drawer show its usual receipt.
+        return json(201, { demandId: result.demand.id, creditBalance: result.creditBalance, invoice: result.invoice ?? null });
       } catch (e) {
         await deps.state.releaseClaim(draft.id, user.id);
         const mapped = deps.errorResponse(e);

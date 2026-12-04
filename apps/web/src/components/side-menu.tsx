@@ -24,6 +24,7 @@ import {
   Users,
   X,
   Sparkles,
+  MessageSquareText,
   Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -127,6 +128,11 @@ const MENU_ITEMS = [
   { href: "/featured", label: "Feature a Post", icon: Sparkles },
   { href: "/credits", label: "Wallet", icon: Wallet },
 ];
+
+// The assistant's entry shows only when its public flag is on; the server checks its own flag too.
+if (process.env.NEXT_PUBLIC_CONCIERGE_ENABLED === "true") {
+  MENU_ITEMS.unshift({ href: "/assistant", label: "Ask xivago", icon: MessageSquareText });
+}
 
 const FOOTER_ITEMS = [
   { href: "/settings", label: "Settings and privacy", icon: Settings },

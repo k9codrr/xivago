@@ -9,6 +9,8 @@ import { ScrollToTop } from "@/components/scroll-to-top";
 import { LocationHeader } from "@/components/location-header";
 
 import { HOME_CATEGORIES } from "@/lib/home-categories";
+import { AskXivagoEntry } from "@/components/concierge/ask-xivago-entry";
+import { isConciergeEnabledFor } from "@/lib/concierge/server";
 
 export default async function FeedTabs() {
   const user = await getOptionalUser();
@@ -53,6 +55,12 @@ export default async function FeedTabs() {
 
         {/* Large title with user location */}
         <LocationHeader greeting={today} />
+
+        {isConciergeEnabledFor(user.id) && (
+          <div className="mt-3">
+            <AskXivagoEntry />
+          </div>
+        )}
       </header>
 
       <section className="relative mt-4 flex-1 px-4 pb-8">
