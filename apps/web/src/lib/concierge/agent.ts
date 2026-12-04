@@ -3,6 +3,7 @@ import type { LlmContentBlock, LlmMessage, LlmProvider, LlmTool } from "@/lib/co
 import { PROMPT_VERSION, SYSTEM_PROMPT } from "@/lib/concierge/prompts";
 import type { ChatStreamEvent, UiPart } from "@/lib/concierge/schemas";
 import { CONCIERGE_TOOLS, findTool, type ToolContext } from "@/lib/concierge/tools";
+import { withModeNote, type ChatMode } from "@/lib/concierge/modes";
 
 /**
  * One user message -> one assistant reply, with tool calls in between.
@@ -37,6 +38,8 @@ export interface RunTurnOptions {
   ctx: ToolContext;
   history: LlmMessage[];
   userText: string;
+  /** What the user picked in the app (find help, post an offer...). Steers the first tool. */
+  mode?: ChatMode;
   maxSteps: number;
   maxTokens: number;
   signal: AbortSignal;
@@ -67,8 +70,10 @@ const REFUSAL_TEXT = "Sorry, I can't help with that on xivago.";
 const STEP_CAP_TEXT = "I've searched as far as I can for now. Tell me a bit more and I'll keep looking.";
 
 export async function runConciergeTurn(o: RunTurnOptions): Promise<TurnResult> {
-  const messages: LlmMessage[] = [...o.history, { role: "user", content: o.userText }];
-  const out: TurnMessage[] = [{ role: "user", content: o.userText, uiParts: [{ type: "text", text: o.userText }] }];
+  // The model sees the app note; the bubble shows only what the user typed.
+  const modelText = withModeNote(o.userText, o.mode);
+  const messages: LlmMessage[] = [...o.history, { role: "user", content: modelText }];
+  const out: TurnMessage[] = [{ role: "user", content: modelText, uiParts: [{ type: "text", text: o.userText }] }];
   let inputTokens = 0;
   let outputTokens = 0;
 

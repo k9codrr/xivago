@@ -107,6 +107,7 @@ export function createChatHandler(deps: ChatHandlerDeps) {
             ctx: { userId: user.id, isAdmin: user.isAdmin, location, now: deps.now?.() ?? new Date(), conversationId: conversation.id },
             history,
             userText: input.message,
+            mode: input.mode,
             maxSteps: deps.limits.maxSteps,
             maxTokens: deps.limits.maxTokens,
             signal: abort.signal,
@@ -116,6 +117,7 @@ export function createChatHandler(deps: ChatHandlerDeps) {
           const messageId = await deps.store.append(conversation.id, result.messages);
           deps.log?.("turn", {
             ok: true,
+            mode: input.mode ?? null,
             ms: Date.now() - started,
             steps: result.messages.filter((m) => m.role === "assistant").length,
             inputTokens: result.inputTokens,

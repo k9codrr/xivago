@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowUp, Loader2, MoreHorizontal, RotateCcw, ShieldCheck, Sparkles, Square, SquarePen, Trash2, WifiOff } from "lucide-react";
+import { ArrowUp, Briefcase, FilePlus2, History, Loader2, Megaphone, MoreHorizontal, RotateCcw, Search, ShieldCheck, Sparkles, Square, SquarePen, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { ComposerTextarea } from "@/components/ui/composer-textarea";
 import { DraftCard } from "@/components/concierge/draft-card";
 import { MicButton, useSpeechSupported, type VoiceLang } from "@/components/concierge/mic-button";
 import { PostResultCard, ProviderResultCard } from "@/components/concierge/result-cards";
 import { useConciergeChat, type ChatLocation, type ChatMessage } from "@/components/concierge/use-concierge-chat";
+import { RecentChatList, useRecentChats } from "@/components/concierge/recent-chats";
+import { CHAT_MODE_INFO, CHAT_MODES, type ChatMode } from "@/lib/concierge/modes";
 import type { UiPart } from "@/lib/concierge/schemas";
 import { useUserLocation } from "@/lib/user-location";
 import { cn } from "@/lib/utils";
@@ -19,10 +20,37 @@ interface Chip {
   prompt: string;
 }
 
-const FALLBACK_CHIPS: Chip[] = [
-  { label: "Post a request", prompt: "Help me post a request" },
-  { label: "Post an offer", prompt: "Help me post an offer for my service" },
-];
+const FALLBACK_CHIPS: Chip[] = [];
+
+const MODE_ICONS: Record<ChatMode, LucideIcon> = { find: Search, work: Briefcase, request: FilePlus2, offer: Megaphone };
+
+/** The four things people come here to do. Picking one tells the assistant exactly what to do with the next message. */
+function ModePicker({ mode, onChange, disabled }: { mode: ChatMode | null; onChange: (m: ChatMode | null) => void; disabled?: boolean }) {
+  return (
+    <div role="group" aria-label="What do you want to do?" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+      {CHAT_MODES.map((m) => {
+        const Icon = MODE_ICONS[m];
+        const on = mode === m;
+        return (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={on}
+            disabled={disabled}
+            onClick={() => onChange(on ? null : m)}
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50",
+              on ? "border-white bg-white text-black" : "border-white/15 text-neutral-200 hover:bg-white/5",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+            {CHAT_MODE_INFO[m].label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function useOnline() {
   const [online, setOnline] = useState(true);
@@ -144,8 +172,15 @@ function Bubble({
   );
 }
 
-export function ConciergeChat({ initialQuery, initialConversationId }: { initialQuery?: string; initialConversationId?: string }) {
-  const router = useRouter();
+export function ConciergeChat({
+  initialQuery,
+  initialConversationId,
+  initialMode,
+}: {
+  initialQuery?: string;
+  initialConversationId?: string;
+  initialMode?: ChatMode;
+}) {
   const saved = useUserLocation();
   const location: ChatLocation | null = saved ? { lat: saved.lat, lng: saved.lng, label: saved.name } : null;
   const chat = useConciergeChat({ initialConversationId, location });
@@ -156,6 +191,9 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
   const [chips, setChips] = useState<Chip[] | null>(null);
   const [voiceLang, setVoiceLang] = useState<VoiceLang>("en-IN");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mode, setMode] = useState<ChatMode | null>(initialMode ?? null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const recent = useRecentChats();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const sentInitial = useRef(false);
@@ -165,7 +203,9 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
     fetch("/api/concierge/status")
       .then((r) => (r.ok ? (r.json() as Promise<{ enabled: boolean; chips: Chip[] }>) : null))
       .then((data) => {
-        if (!cancelled) setChips(data?.chips.length ? data.chips : FALLBACK_CHIPS);
+        // Posting has its own buttons now, so only the "find" suggestions are shown as chips.
+        const find = (data?.chips ?? []).filter((c) => !/^post /i.test(c.label));
+        if (!cancelled) setChips(find.length ? find : FALLBACK_CHIPS);
       })
       .catch(() => {
         if (!cancelled) setChips(FALLBACK_CHIPS);
@@ -175,13 +215,23 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
     };
   }, []);
 
-  // "Ask xivago" on Home hands its question over in ?q=.
+  // "Ask xivago" on Home hands its question (and mode) over in ?q= and ?mode=.
   useEffect(() => {
     if (sentInitial.current || !initialQuery?.trim() || chat.loadingHistory) return;
     sentInitial.current = true;
-    void chat.send(initialQuery);
-    router.replace("/assistant", { scroll: false });
-  }, [initialQuery, chat, router]);
+    void chat.send(initialQuery, { mode: initialMode });
+  }, [initialQuery, initialMode, chat]);
+
+  // A mode picked on Home without text: ready to type.
+  useEffect(() => {
+    if (initialMode && !initialQuery) inputRef.current?.focus();
+  }, [initialMode, initialQuery]);
+
+  // The recent list should include the chat that just got its first reply.
+  useEffect(() => {
+    if (chat.status === "idle" && chat.conversationId) void recent.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh after each finished turn only
+  }, [chat.status, chat.conversationId]);
 
   // Keep the newest message in view while it streams.
   const lastParts = chat.messages[chat.messages.length - 1]?.parts;
@@ -192,22 +242,35 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
   const streaming = chat.status === "streaming";
   const canSend = input.trim().length > 0 && !streaming && online;
 
-  const submit = (text = input) => {
+  const submit = (text = input, sendMode: ChatMode | null = mode) => {
     if (!text.trim() || streaming) return;
     if (!online) {
       toast.error("You're offline. Reconnect to send.");
       return;
     }
     setInput("");
-    void chat.send(text);
+    void chat.send(text, { mode: sendMode ?? undefined });
+    inputRef.current?.focus();
+  };
+
+  const pickMode = (m: ChatMode | null) => {
+    setMode(m);
     inputRef.current?.focus();
   };
 
   const newChat = () => {
     setMenuOpen(false);
+    setHistoryOpen(false);
     chat.reset();
-    router.replace("/assistant", { scroll: false });
+    setMode(null);
     inputRef.current?.focus();
+  };
+
+  const openChat = (id: string) => {
+    setHistoryOpen(false);
+    setMenuOpen(false);
+    setMode(null);
+    if (id !== chat.conversationId || chat.messages.length === 0) void chat.open(id);
   };
 
   const clearHistory = async () => {
@@ -219,7 +282,8 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
       return;
     }
     chat.reset();
-    router.replace("/assistant", { scroll: false });
+    setMode(null);
+    void recent.refresh();
     toast.success("Chat history cleared");
   };
 
@@ -247,6 +311,18 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
               <div role="menu" className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 py-1 shadow-xl">
                 <button role="menuitem" type="button" onClick={newChat} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5">
                   <SquarePen className="size-4" aria-hidden /> New chat
+                </button>
+                <button
+                  role="menuitem"
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setHistoryOpen(true);
+                    void recent.refresh();
+                  }}
+                  className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5"
+                >
+                  <History className="size-4" aria-hidden /> Recent chats
                 </button>
                 <button role="menuitem" type="button" onClick={clearHistory} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-red-300 hover:bg-white/5">
                   <Trash2 className="size-4" aria-hidden /> Clear history
@@ -282,23 +358,63 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
             </span>
             <h2 className="mt-4 text-2xl font-semibold tracking-tight">What do you need?</h2>
             <p className="mt-2 text-[15px] text-neutral-300">
-              Ask in English, Hindi or Hinglish. I&apos;ll find posts and people that match, or help you write a request or offer. Nothing gets posted until you confirm.
+              Ask in English, Hindi or Hinglish. Pick what you want to do, or just type. Nothing gets posted until you confirm.
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Suggestions">
-              {(chips ?? []).map((c) => (
-                <li key={c.label}>
+
+            <div className="mt-6 grid grid-cols-2 gap-2" role="group" aria-label="What do you want to do?">
+              {CHAT_MODES.map((m) => {
+                const Icon = MODE_ICONS[m];
+                const on = mode === m;
+                return (
                   <button
+                    key={m}
                     type="button"
-                    onClick={() => submit(c.prompt)}
-                    disabled={!online}
-                    className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50"
+                    aria-pressed={on}
+                    onClick={() => pickMode(on ? null : m)}
+                    className={cn(
+                      "flex min-h-16 items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
+                      on ? "border-white bg-white text-black" : "border-white/10 bg-neutral-900/70 text-white hover:bg-white/5",
+                    )}
                   >
-                    {c.label}
+                    <Icon className={cn("size-5 shrink-0", on ? "text-black" : "text-brand-300")} aria-hidden />
+                    {CHAT_MODE_INFO[m].label}
                   </button>
-                </li>
-              ))}
-              {chips === null && <li className="h-11 w-40 animate-pulse rounded-full bg-white/5" aria-hidden />}
-            </ul>
+                );
+              })}
+            </div>
+
+            {recent.chats && recent.chats.length > 0 && (
+              <section className="mt-7" aria-labelledby="continue-heading">
+                <div className="mb-2 flex items-center justify-between">
+                  <h3 id="continue-heading" className="text-sm font-semibold text-neutral-200">
+                    Continue where you left off
+                  </h3>
+                  {recent.chats.length > 3 && (
+                    <button type="button" onClick={() => setHistoryOpen(true)} className="min-h-11 px-2 text-sm font-medium text-brand-300">
+                      See all
+                    </button>
+                  )}
+                </div>
+                <RecentChatList chats={recent.chats} limit={3} onOpen={openChat} />
+              </section>
+            )}
+
+            {(chips ?? []).length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-2" aria-label="Suggestions">
+                {(chips ?? []).map((c) => (
+                  <li key={c.label}>
+                    <button
+                      type="button"
+                      onClick={() => submit(c.prompt, null)}
+                      disabled={!online}
+                      className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50"
+                    >
+                      {c.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
@@ -325,6 +441,11 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
           submit();
         }}
       >
+        {!empty && (
+          <div className="mx-auto max-w-2xl">
+            <ModePicker mode={mode} onChange={pickMode} disabled={streaming} />
+          </div>
+        )}
         <p className="mx-auto mb-2 flex max-w-2xl items-center gap-1.5 text-xs text-neutral-400">
           <ShieldCheck className="size-3.5" aria-hidden /> Answers come from xivago posts. Check details before you pay anyone.
         </p>
@@ -340,7 +461,7 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
             onSubmit={() => submit()}
             maxLength={2000}
             maxRows={5}
-            placeholder="e.g. Noida mein GST ke liye CA chahiye"
+            placeholder={mode ? CHAT_MODE_INFO[mode].placeholder : "e.g. Noida mein GST ke liye CA chahiye"}
             className="min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-white placeholder:text-neutral-500 focus:outline-none"
           />
           {speech && (
@@ -386,6 +507,44 @@ export function ConciergeChat({ initialQuery, initialConversationId }: { initial
           )}
         </div>
       </form>
+
+      {historyOpen && (
+        <div role="dialog" aria-modal="true" aria-labelledby="history-title" className="fixed inset-0 z-[60] flex flex-col bg-black">
+          <div className="flex items-center justify-between border-b border-white/10 px-2 pt-[max(env(safe-area-inset-top),0.5rem)]">
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(false)}
+              aria-label="Close recent chats"
+              autoFocus
+              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+            <h2 id="history-title" className="text-[17px] font-semibold">
+              Recent chats
+            </h2>
+            <button
+              type="button"
+              onClick={newChat}
+              aria-label="New chat"
+              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            >
+              <SquarePen className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto px-4 py-4" onKeyDown={(e) => e.key === "Escape" && setHistoryOpen(false)}>
+            {recent.chats === null ? (
+              <p className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-300">
+                <Loader2 className="size-4 animate-spin" aria-hidden /> Loading…
+              </p>
+            ) : recent.chats.length === 0 ? (
+              <p className="py-10 text-center text-sm text-neutral-300">No saved chats yet.</p>
+            ) : (
+              <RecentChatList className="mx-auto max-w-2xl" chats={recent.chats} activeId={chat.conversationId} onOpen={openChat} />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Loader2, Pencil, Trash2 } from "lucide-react";
 import { CreditPaymentDrawer, type PaymentInvoice } from "@/components/credit-payment-drawer";
@@ -101,6 +101,21 @@ export function DraftCard({
   const [busy, setBusy] = useState<"save" | "confirm" | "discard" | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [payment, setPayment] = useState<{ token: string; credits: number } | null>(null);
+
+  // A reopened chat holds the draft as it was then; it may since have been edited, posted or discarded.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/concierge/drafts/${encodeURIComponent(draft.draftId)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<{ draft: DraftView }>) : null))
+      .then((data) => {
+        if (!cancelled && data && JSON.stringify(data.draft) !== JSON.stringify(draft)) onChange(data.draft);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per card
+  }, [draft.draftId]);
 
   const isOffer = draft.postType === "offer";
   const kind = isOffer ? "offer" : "request";

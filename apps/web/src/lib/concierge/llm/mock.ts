@@ -1,3 +1,4 @@
+import { modeFromNote, stripModeNote } from "@/lib/concierge/modes";
 import type { LlmContentBlock, LlmMessage, LlmProvider, LlmTurnRequest } from "@/lib/concierge/llm/types";
 
 /**
@@ -64,8 +65,25 @@ function lastIsToolResult(messages: LlmMessage[]): boolean {
 export function heuristicScript({ messages }: { messages: LlmMessage[] }): MockTurn {
   if (lastIsToolResult(messages)) return { text: "Here's what I found on xivago." };
 
-  const text = lastUserText(messages);
+  const raw = lastUserText(messages);
+  const mode = modeFromNote(raw);
+  const text = stripModeNote(raw);
   const lower = text.toLowerCase();
+
+  // A mode picked in the app wins over keyword guessing.
+  if (mode === "request" || mode === "offer") {
+    return { toolCalls: [{ name: "draft_post", input: { postType: mode, headline: text.slice(0, 60) } }] };
+  }
+  if (mode === "work") return { toolCalls: [{ name: "search_posts", input: { type: "request", query: text.slice(0, 120) } }] };
+  if (mode === "find") {
+    return {
+      toolCalls: [
+        { name: "search_posts", input: { type: "offer", query: text.slice(0, 120) } },
+        { name: "search_providers", input: { query: text.slice(0, 120) } },
+      ],
+    };
+  }
+
   // Devanagari has no \b word boundaries in JS regexes, so Hindi words are matched plainly.
   const isPost = /\b(post|list my|publish|daal|daalo|post karo|post kar)\b/.test(lower) || /पोस्ट|डाल/.test(text);
   if (isPost) {

@@ -244,6 +244,13 @@ card's *Confirm & post* issues a one-time token, then the usual T-PIN payment
 drawer publishes through the same code as `POST /api/demands`. The model has
 no tool that publishes, pays, takes a spot or messages anyone.
 
+People can pick what they want first (*Find help*, *Find work*, *Post a
+request*, *Post an offer*), on Home or in the chat. The pick reaches the model
+as an app note on that message, so it goes straight to the right search or
+draft. Chats are saved: `/assistant` reopens the latest one used in the last
+24 hours (`?new=1` starts fresh, `?c=<id>` opens a given chat), and Home shows
+a *Continue* link plus a *Recent chats* list in the chat menu.
+
 **Turn it on locally**
 
 1. `pnpm db:generate && pnpm db:push` adds `ConciergeConversation`,

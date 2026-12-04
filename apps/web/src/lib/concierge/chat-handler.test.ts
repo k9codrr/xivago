@@ -161,3 +161,29 @@ test("chat: unknown tools and bad tool input come back as tool errors, not crash
   assert.ok(results.every((r) => r.is_error));
   assert.match(results[0]!.content, /Unknown tool create_post/);
 });
+
+test("chat: a picked mode steers the model but the bubble shows only the user's words", async () => {
+  const seen: string[] = [];
+  let call = 0;
+  const { handler, conversations } = setup({
+    script: ({ messages }) => {
+      const first = messages[messages.length - 1];
+      if (++call === 1 && first && typeof first.content === "string") seen.push(first.content);
+      return call === 1
+        ? { toolCalls: [{ name: "draft_post", input: { postType: "offer", headline: "Wedding photography in Jaipur" } }] }
+        : { text: "Here's a draft of your offer." };
+    },
+  });
+  const evs = await events(await handler(post({ message: "Wedding photography in Jaipur", mode: "offer" })));
+  assert.ok(evs.some((e) => e.type === "part" && e.part.type === "draft"));
+  assert.match(seen[0] ?? "", /^<app_note>The user picked "Post an offer" in the app/);
+  assert.match(seen[0] ?? "", /\nWedding photography in Jaipur$/);
+
+  const rows = [...conversations.values()][0]!.rows;
+  assert.deepEqual(rows[0]!.uiParts, [{ type: "text", text: "Wedding photography in Jaipur" }]);
+  assert.equal([...conversations.values()][0]!.title, "Wedding photography in Jaipur");
+});
+
+test("chat: unknown modes are rejected", async () => {
+  assert.equal((await setup().handler(post({ message: "hi", mode: "publish" }))).status, 400);
+});

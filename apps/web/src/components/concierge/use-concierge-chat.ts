@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatStreamEvent, DraftView, UiPart } from "@/lib/concierge/schemas";
+import type { ChatMode } from "@/lib/concierge/modes";
 
 /** Client state for the assistant: messages, the live stream, and its failure modes. */
 
@@ -9,11 +10,20 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   parts: UiPart[];
-  /** The user text this reply answers, kept so a failed turn can be retried. */
+  /** The user text (and mode) this reply answers, kept so a failed turn can be retried. */
   retryText?: string;
+  retryMode?: ChatMode;
 }
 
 export type ChatStatus = "idle" | "streaming" | "error";
+
+/** Keeps the address bar on the open chat (?c=id), so a refresh or a later visit resumes it. */
+function syncUrl(conversationId: string | null) {
+  if (typeof window === "undefined") return;
+  const url = conversationId ? `/assistant?c=${encodeURIComponent(conversationId)}` : "/assistant?new=1";
+  // history.replaceState, not router.replace: no server round trip while a reply streams.
+  window.history.replaceState(window.history.state, "", url);
+}
 
 export interface ChatLocation {
   lat: number;
@@ -89,29 +99,41 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
   const locationRef = useRef(opts.location);
   locationRef.current = opts.location;
 
-  // Resume a saved chat.
-  useEffect(() => {
-    const id = opts.initialConversationId;
-    if (!id) return;
-    let cancelled = false;
+  const loadSeq = useRef(0);
+
+  /** Opens a saved chat: its bubbles, cards and drafts, ready to continue. */
+  const open = useCallback(async (id: string) => {
+    abortRef.current?.abort();
+    const seqNo = ++loadSeq.current;
     setLoadingHistory(true);
-    fetch(`/api/concierge/conversations/${encodeURIComponent(id)}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { messages: ChatMessage[] };
-        if (!cancelled) setMessages(data.messages.map((m) => ({ id: m.id, role: m.role, parts: m.parts })));
-      })
-      .catch(() => {
-        // Gone or not ours: start fresh rather than show an error for an old link.
-        if (!cancelled) setConversationId(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingHistory(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [opts.initialConversationId]);
+    setStatus("idle");
+    setActivity(null);
+    setMessages([]);
+    setConversationId(id);
+    try {
+      const res = await fetch(`/api/concierge/conversations/${encodeURIComponent(id)}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { messages: ChatMessage[] };
+      if (seqNo !== loadSeq.current) return;
+      setMessages(data.messages.map((m) => ({ id: m.id, role: m.role, parts: m.parts })));
+      syncUrl(id);
+      return true;
+    } catch {
+      // Gone or not ours: start fresh rather than show an error for an old link.
+      if (seqNo !== loadSeq.current) return;
+      setConversationId(null);
+      syncUrl(null);
+      return false;
+    } finally {
+      if (seqNo === loadSeq.current) setLoadingHistory(false);
+    }
+  }, []);
+
+  // Resume the chat the page was opened with, once.
+  const initialId = useRef(opts.initialConversationId);
+  useEffect(() => {
+    if (initialId.current) void open(initialId.current);
+  }, [open]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -120,13 +142,13 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
   }, []);
 
   const send = useCallback(
-    async (raw: string, options: { replaceFailed?: string } = {}) => {
+    async (raw: string, options: { replaceFailed?: string; mode?: ChatMode } = {}) => {
       const text = raw.trim();
       if (!text || status === "streaming") return;
 
       const userMsg: ChatMessage = { id: localId(), role: "user", parts: [{ type: "text", text }] };
       const replyId = localId();
-      const reply: ChatMessage = { id: replyId, role: "assistant", parts: [], retryText: text };
+      const reply: ChatMessage = { id: replyId, role: "assistant", parts: [], retryText: text, retryMode: options.mode };
       setMessages((all) => {
         // Retrying drops the failed attempt (its user bubble and the error) so history reads cleanly.
         const at = options.replaceFailed ? all.findIndex((m) => m.id === options.replaceFailed) : -1;
@@ -152,6 +174,7 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: text,
+            ...(options.mode ? { mode: options.mode } : {}),
             ...(conversationId ? { conversationId } : {}),
             ...(location ? { location: { lat: location.lat, lng: location.lng, ...(location.label ? { label: location.label.slice(0, 120) } : {}) } } : {}),
           }),
@@ -169,6 +192,7 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
           switch (ev.type) {
             case "start":
               setConversationId(ev.conversationId);
+              syncUrl(ev.conversationId);
               break;
             case "tool":
               setActivity(TOOL_LABELS[ev.name] ?? "Working…");
@@ -213,7 +237,7 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
   const retry = useCallback(
     (failedId: string) => {
       const failed = messages.find((m) => m.id === failedId);
-      if (failed?.retryText) void send(failed.retryText, { replaceFailed: failedId });
+      if (failed?.retryText) void send(failed.retryText, { replaceFailed: failedId, mode: failed.retryMode });
     },
     [messages, send],
   );
@@ -222,6 +246,9 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
 
   const reset = useCallback(() => {
     abortRef.current?.abort();
+    loadSeq.current++;
+    setLoadingHistory(false);
+    syncUrl(null);
     setMessages([]);
     setConversationId(null);
     setStatus("idle");
@@ -239,5 +266,5 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
     );
   }, []);
 
-  return { conversationId, messages, status, activity, loadingHistory, announcement, send, retry, stop, reset, replaceDraft };
+  return { conversationId, messages, status, activity, loadingHistory, announcement, send, open, retry, stop, reset, replaceDraft };
 }

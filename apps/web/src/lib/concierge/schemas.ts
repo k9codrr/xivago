@@ -2,6 +2,7 @@ import { z } from "zod";
 import { COMPLETION_CODES } from "@/lib/completion-timeline";
 import { PRICE_UNITS } from "@/lib/price-units";
 import { MAX_TIMELINE_DAYS } from "@/lib/validation/demand";
+import { CHAT_MODES } from "@/lib/concierge/modes";
 
 /**
  * Every shape the concierge passes around: tool inputs (what the model may
@@ -185,6 +186,8 @@ export type ChatStreamEvent =
 export const chatRequestSchema = z.object({
   conversationId: id.optional(),
   message: z.string().trim().min(1).max(2000),
+  /** Find help / find work / post a request / post an offer, when the user picked one. */
+  mode: z.enum(CHAT_MODES).optional(),
   location: z
     .object({
       lat: z.number().min(-90).max(90),
