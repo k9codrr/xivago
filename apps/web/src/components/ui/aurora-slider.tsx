@@ -18,6 +18,8 @@ interface AuroraSliderProps {
   label: string;
   /** Smaller second part of the label, e.g. "50 credits". */
   detail?: string;
+  /** Show `detail` on its own line under the label instead of after it. */
+  stackDetail?: boolean;
   /** Shown on the thumb before sliding. */
   icon?: ReactNode;
   /** Text after a completed slide while `onComplete` runs. */
@@ -45,6 +47,7 @@ interface AuroraSliderProps {
 export function AuroraSlider({
   label,
   detail,
+  stackDetail = false,
   icon,
   workingLabel = "One moment…",
   doneLabel = "Done",
@@ -158,10 +161,21 @@ export function AuroraSlider({
           {phase === "idle" ? (
             <motion.span
               style={{ opacity: labelOpacity, filter: labelBlur, x: labelShift, textShadow: labelSplit }}
-              className="aurora-label truncate text-[15px] font-semibold tracking-[-0.01em]"
+              className={cn(
+                "aurora-label min-w-0 text-[15px] font-semibold tracking-[-0.01em]",
+                stackDetail ? "flex flex-col items-center leading-tight" : "truncate",
+              )}
             >
-              {disabled && disabledLabel ? disabledLabel : label}
-              {detail && !(disabled && disabledLabel) && <span className="font-medium opacity-70"> · {detail}</span>}
+              <span className={cn(stackDetail && "max-w-full truncate")}>
+                {disabled && disabledLabel ? disabledLabel : label}
+              </span>
+              {detail && !(disabled && disabledLabel) && (
+                stackDetail ? (
+                  <span className="mt-0.5 max-w-full truncate text-[12px] font-medium tabular-nums opacity-75">{detail}</span>
+                ) : (
+                  <span className="font-medium opacity-70"> · {detail}</span>
+                )
+              )}
             </motion.span>
           ) : (
             <span className="truncate text-[15px] font-semibold text-white">

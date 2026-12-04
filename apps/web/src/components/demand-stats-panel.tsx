@@ -47,7 +47,10 @@ interface DemandStatsPanelProps {
   className?: string;
 }
 
-/** Counts this open as a view (and card click, if any), then shows the demand's statistics. */
+/**
+ * Counts this open as a view (and card click, if any). The statistics are shown
+ * only to the poster: the API returns none for anyone else, and then this renders nothing.
+ */
 export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "page", className }: DemandStatsPanelProps) {
   const [stats, setStats] = useState<DemandStats | null>(null);
   const [failed, setFailed] = useState(false);
@@ -68,11 +71,11 @@ export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "pag
       }),
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`stats ${res.status}`))))
-      .then((data: { stats: DemandStats }) => setStats(data.stats))
+      .then((data: { stats: DemandStats | null }) => setStats(data.stats))
       .catch(() => setFailed(true));
   }, [demandId, openedFromCard]);
 
-  if (failed) return null;
+  if (failed || !stats) return null;
 
   const glass = tone === "glass";
 
@@ -110,7 +113,7 @@ export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "pag
                 glass ? "text-white" : "text-neutral-900 dark:text-neutral-100",
               )}
             >
-              {stats ? stats[key].toLocaleString("en-IN") : "–"}
+              {stats[key].toLocaleString("en-IN")}
             </dd>
           </div>
         ))}

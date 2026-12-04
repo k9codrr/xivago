@@ -10,9 +10,10 @@ function startOfUtcDay(date: Date): Date {
 }
 
 /**
- * Records that a viewer opened a demand and returns its statistics. The poster's
- * own opens are not counted. Tracking never blocks the numbers: if recording
- * fails, the viewer still gets the stats.
+ * Records that a viewer opened a demand. Only the poster (and admins) get the
+ * statistics back; everyone else gets `stats: null`. The poster's own opens are
+ * not counted. Tracking never blocks the numbers: if recording fails, the poster
+ * still gets the stats.
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: demandId } = await params;
@@ -49,6 +50,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       console.error("demands/stats: could not record engagement", err);
     }
   }
+
+  const canSeeStats = Boolean(user && (user.id === demand.authorId || user.isAdmin));
+  if (!canSeeStats) return NextResponse.json({ stats: null });
 
   const viewWhere = { demandId, kind: "VIEW" as const };
   const [views, viewsToday, viewers, clicks, saves, chats] = await Promise.all([

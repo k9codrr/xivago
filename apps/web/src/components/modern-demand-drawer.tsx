@@ -16,6 +16,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   HandCoins,
+  Play,
   Wallet,
   X,
 } from "lucide-react";
@@ -41,6 +42,7 @@ import { serviceAreaLabel } from "@/lib/service-area";
 import { calculateSlotPrice } from "@/lib/slot-pricing";
 import { cn } from "@/lib/utils";
 import { AuroraSlider } from "@/components/ui/aurora-slider";
+import { MediaViewer, type ViewerItem } from "@/components/chat/media-viewer";
 import type { CreditAuth } from "@/lib/validation/tpin";
 
 const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
@@ -74,6 +76,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
   const [openingChat, setOpeningChat] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
   const [interestOpen, setInterestOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const router = useRouter();
   const { data: session } = useSession();
@@ -103,19 +106,25 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
     return () => ctrl.stop();
   }, [open, visible, y]);
 
+  // Close the media viewer along with the drawer.
+  useEffect(() => {
+    if (!open) setViewerIndex(null);
+  }, [open]);
+
   useEffect(() => {
     if (!visible || !open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // Escape closes the media viewer first, not the drawer under it.
+      if (e.key === "Escape" && viewerIndex === null) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [visible, open, onClose]);
+  }, [visible, open, onClose, viewerIndex]);
 
   const me = session?.user;
   const bids =
@@ -156,6 +165,12 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
 
   const coverUrl = demand.mediaUrls?.[0];
   const hasMedia = Boolean(demand.mediaUrls && demand.mediaUrls.length > 0);
+  const viewerItems: ViewerItem[] = (demand.mediaUrls ?? []).map((url, i) => ({
+    id: `${i}:${url}`,
+    url,
+    contentType: isVideoUrl(url) ? "video/mp4" : "image/*",
+    meta: demand.summary,
+  }));
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
@@ -377,8 +392,10 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
       >
         {/* Peeking First Image (half mode only: ~60-65% outside above drawer, ~35-40% inside drawer) */}
         {!isFull && coverUrl && (
-          <div
-            onClick={() => setSnap("full")}
+          <button
+            type="button"
+            onClick={() => setViewerIndex(0)}
+            aria-label="View photo"
             className="pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 cursor-pointer overflow-hidden rounded-[18px] shadow-[0_18px_45px_rgba(0,0,0,0.65)] ring-1 ring-white/25 transition-all duration-300"
             style={{
               width: "136px",
@@ -392,7 +409,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
               // eslint-disable-next-line @next/next/no-img-element
               <img src={coverUrl} alt="" className="h-full w-full object-cover" />
             )}
-          </div>
+          </button>
         )}
 
         {/* Drag handle & expand toggle */}
@@ -475,14 +492,25 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
             {isFull && hasMedia && (
               <div className="grid grid-cols-3 gap-1.5 overflow-hidden rounded-[16px]">
                 {demand.mediaUrls!.map((url, i) => (
-                  <div key={url} className="aspect-square overflow-hidden rounded-[10px] bg-white/[0.08]">
+                  <button
+                    key={url}
+                    type="button"
+                    onClick={() => setViewerIndex(i)}
+                    aria-label={`View attachment ${i + 1}`}
+                    className="relative aspect-square overflow-hidden rounded-[10px] bg-white/[0.08] transition active:scale-[0.97]"
+                  >
                     {isVideoUrl(url) ? (
-                      <video src={url} controls muted className="h-full w-full object-cover" />
+                      <>
+                        <video src={url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                          <Play className="h-6 w-6 fill-white text-white" />
+                        </span>
+                      </>
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={url} alt={`Attachment ${i + 1}`} className="h-full w-full object-cover" />
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -582,6 +610,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
               View Full Post Details <ChevronRight className="h-4 w-4" />
             </Link>
 
+            {/* Recorded for every viewer; only the poster sees the numbers. */}
             <DemandStatsPanel demandId={demand.id} openedFromCard tone="glass" />
           </div>
 
@@ -601,8 +630,9 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                 ) : (
                   <AuroraSlider
                     className="min-w-0 flex-1"
-                    label="Slide to grab spot"
+                    label="Grab a spot"
                     detail={`${slotPrice.credits.toLocaleString("en-IN")} credits`}
+                    stackDetail
                     icon={<Wallet className="h-5 w-5" strokeWidth={2.4} />}
                     workingLabel="Opening checkout…"
                     disabled={isFilled}
@@ -618,15 +648,21 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                   <button
                     type="button"
                     onClick={handleShowInterest}
+                    aria-label={myInterest ? "Interested, send another message" : "Show interest"}
+                    title={myInterest ? "Interested" : "Show interest"}
                     className={cn(
-                      "flex h-[60px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-semibold transition active:scale-[0.96]",
+                      "relative flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.94]",
                       myInterest
-                        ? "border border-[#FF9933]/50 bg-[#FF9933]/15 text-[#FFB547]"
-                        : "bg-gradient-to-br from-[#FFB547] via-[#FF9933] to-[#F0700F] text-black shadow-[0_6px_18px_rgba(255,153,51,0.38)]",
+                        ? "border border-white/15 bg-white/[0.08] text-white"
+                        : "bg-brand-600 text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]",
                     )}
                   >
-                    {myInterest ? <Check className="h-[18px] w-[18px]" strokeWidth={2.6} /> : <Hand className="h-[18px] w-[18px]" strokeWidth={2.4} />}
-                    {myInterest ? "Interested" : "Show interest"}
+                    <Hand className="h-5 w-5" strokeWidth={2.2} />
+                    {myInterest && (
+                      <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#30D158] text-black ring-2 ring-[#121214]">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                    )}
                   </button>
                 ) : (
                 <button
@@ -669,6 +705,13 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           onSent={handleInterestSent}
         />
       )}
+
+      <MediaViewer
+        items={viewerItems}
+        index={open ? viewerIndex : null}
+        onIndexChange={setViewerIndex}
+        onClose={() => setViewerIndex(null)}
+      />
 
       <MakeOfferDrawer
         open={offerOpen}
