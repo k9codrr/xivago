@@ -2,6 +2,10 @@ import type { Prisma } from "@prisma/client";
 import type { ConciergeData, GeoPoint, MyContextRow, StoredDraft } from "@/lib/concierge/data";
 import type { ConciergeDemandRow, ConciergeProviderRow } from "@/lib/concierge/queries";
 import type { DraftFields } from "@/lib/concierge/schemas";
+import type { TurnMessage } from "@/lib/concierge/agent";
+import type { DraftStateStore } from "@/lib/concierge/draft-handlers";
+import type { LlmContentBlock } from "@/lib/concierge/llm/types";
+import type { ConversationStore, StoredMessageRow } from "@/lib/concierge/store";
 
 /** In-memory ConciergeData for tests and offline evals. Records every call. */
 
@@ -146,4 +150,82 @@ export function fakeData(opts: {
     },
   };
   return { data, calls, drafts };
+}
+
+// ── Stores for the route-level tests ───────────────────────────────────────
+
+export function fakeConversationStore() {
+  const conversations = new Map<string, { userId: string; title: string; rows: StoredMessageRow[] }>();
+  let seq = 0;
+  const store: ConversationStore = {
+    async open(userId, conversationId, title) {
+      if (conversationId) {
+        const c = conversations.get(conversationId);
+        return c && c.userId === userId ? { id: conversationId } : null;
+      }
+      const id = `conv${++seq}`;
+      conversations.set(id, { userId, title, rows: [] });
+      return { id };
+    },
+    async history(conversationId) {
+      const rows = conversations.get(conversationId)?.rows ?? [];
+      return {
+        messages: rows.map((r) => ({ role: r.role === "assistant" ? "assistant" : "user", content: r.content as string | LlmContentBlock[] })),
+        userTurns: rows.filter((r) => r.role === "user" && typeof r.content === "string").length,
+      };
+    },
+    async append(conversationId, messages: TurnMessage[]) {
+      const c = conversations.get(conversationId);
+      if (!c) throw new Error("no conversation");
+      for (const m of messages) {
+        c.rows.push({ id: `m${++seq}`, role: m.role, content: JSON.parse(JSON.stringify(m.content)), uiParts: m.uiParts, createdAt: NOW });
+      }
+      return c.rows[c.rows.length - 1]!.id;
+    },
+    async list(userId) {
+      return [...conversations.entries()].filter(([, c]) => c.userId === userId).map(([id, c]) => ({ id, title: c.title, updatedAt: NOW }));
+    },
+    async rows(userId, conversationId) {
+      const c = conversations.get(conversationId);
+      return c && c.userId === userId ? c.rows : null;
+    },
+    async clear(userId) {
+      let n = 0;
+      for (const [id, c] of conversations) {
+        if (c.userId !== userId) continue;
+        conversations.delete(id);
+        n++;
+      }
+      return n;
+    },
+  };
+  return { store, conversations };
+}
+
+export function fakeDraftState(drafts: Map<string, StoredDraft>): DraftStateStore {
+  const update = (id: string, userId: string, from: string[], patch: Partial<StoredDraft>) => {
+    const d = drafts.get(id);
+    if (!d || d.userId !== userId || !from.includes(d.status)) return false;
+    drafts.set(id, { ...d, ...patch });
+    return true;
+  };
+  return {
+    async setConfirmToken(id, userId, tokenHash, expiresAt) {
+      return update(id, userId, ["DRAFT", "CONFIRMED"], { status: "CONFIRMED", confirmTokenHash: tokenHash, confirmExpiresAt: expiresAt });
+    },
+    async claimForPublish(id, userId, tokenHash) {
+      const d = drafts.get(id);
+      if (!d || d.confirmTokenHash !== tokenHash) return false;
+      return update(id, userId, ["CONFIRMED"], { status: "PUBLISHING" });
+    },
+    async releaseClaim(id, userId) {
+      update(id, userId, ["PUBLISHING"], { status: "CONFIRMED" });
+    },
+    async markPublished(id, userId, demandId) {
+      update(id, userId, ["PUBLISHING"], { status: "PUBLISHED", demandId, confirmTokenHash: null, confirmExpiresAt: null });
+    },
+    async markDiscarded(id, userId) {
+      return update(id, userId, ["DRAFT", "CONFIRMED"], { status: "DISCARDED" });
+    },
+  };
 }

@@ -1544,7 +1544,7 @@ model ConciergeDraft {
   postType         DemandPostType
   // Shaped like the POST /api/demands body (DemandCreateInput), minus auth.
   fields           Json
-  // "DRAFT" | "CONFIRMED" | "PUBLISHED" | "DISCARDED"
+  // "DRAFT" | "CONFIRMED" | "PUBLISHING" | "PUBLISHED" | "DISCARDED"
   status           String                 @default("DRAFT") @db.VarChar(16)
   confirmTokenHash String?
   confirmExpiresAt DateTime?

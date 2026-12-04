@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { HIDDEN_FROM_FEED } from "@/lib/demand-access";
 import type { ConciergeData, GeoPoint, StoredDraft } from "@/lib/concierge/data";
+import type { DraftStateStore } from "@/lib/concierge/draft-handlers";
 import { CONCIERGE_DEMAND_SELECT, CONCIERGE_PROVIDER_SELECT } from "@/lib/concierge/queries";
 import { draftFieldsSchema, type DraftFields } from "@/lib/concierge/schemas";
 
@@ -155,5 +156,39 @@ export const prismaConciergeData: ConciergeData = {
     if (res.count === 0) return null;
     const row = await prisma.conciergeDraft.findFirst({ where: { id, userId } });
     return row ? toStoredDraft(row) : null;
+  },
+};
+
+/** Draft status changes for the confirm / publish routes. Every write is conditional, so races resolve in the DB. */
+export const prismaDraftState: DraftStateStore = {
+  async setConfirmToken(id, userId, tokenHash, expiresAt) {
+    const res = await prisma.conciergeDraft.updateMany({
+      where: { id, userId, status: { in: ["DRAFT", "CONFIRMED"] } },
+      data: { status: "CONFIRMED", confirmTokenHash: tokenHash, confirmExpiresAt: expiresAt },
+    });
+    return res.count === 1;
+  },
+  async claimForPublish(id, userId, tokenHash) {
+    const res = await prisma.conciergeDraft.updateMany({
+      where: { id, userId, status: "CONFIRMED", confirmTokenHash: tokenHash },
+      data: { status: "PUBLISHING" },
+    });
+    return res.count === 1;
+  },
+  async releaseClaim(id, userId) {
+    await prisma.conciergeDraft.updateMany({ where: { id, userId, status: "PUBLISHING" }, data: { status: "CONFIRMED" } });
+  },
+  async markPublished(id, userId, demandId) {
+    await prisma.conciergeDraft.updateMany({
+      where: { id, userId, status: "PUBLISHING" },
+      data: { status: "PUBLISHED", demandId, confirmTokenHash: null, confirmExpiresAt: null },
+    });
+  },
+  async markDiscarded(id, userId) {
+    const res = await prisma.conciergeDraft.updateMany({
+      where: { id, userId, status: { in: ["DRAFT", "CONFIRMED"] } },
+      data: { status: "DISCARDED", confirmTokenHash: null, confirmExpiresAt: null },
+    });
+    return res.count === 1;
   },
 };

@@ -2,7 +2,10 @@ import "server-only";
 import { env } from "@/lib/env";
 import { getOptionalUser } from "@/lib/guards";
 import type { ChatHandlerDeps, ChatUser } from "@/lib/concierge/chat-handler";
-import { prismaConciergeData } from "@/lib/concierge/data-prisma";
+import { prismaConciergeData, prismaDraftState } from "@/lib/concierge/data-prisma";
+import { createDraftHandlers } from "@/lib/concierge/draft-handlers";
+import { createDemand, DemandCreateError } from "@/lib/demand-create";
+import { CreditPaymentError } from "@/lib/credit-payment";
 import { createAnthropicProvider } from "@/lib/concierge/llm/anthropic";
 import { createMockProvider } from "@/lib/concierge/llm/mock";
 import type { LlmProvider } from "@/lib/concierge/llm/types";
@@ -76,3 +79,14 @@ export function confirmSecret(): string {
   }
   return env.CONCIERGE_CONFIRM_SECRET;
 }
+
+export const draftHandlers = createDraftHandlers({
+  getUser: conciergeUser,
+  isEnabledFor: isConciergeEnabledFor,
+  data: prismaConciergeData,
+  state: prismaDraftState,
+  secret: confirmSecret,
+  createDemand,
+  errorResponse: (err) =>
+    err instanceof DemandCreateError || err instanceof CreditPaymentError ? err.toResponse() : null,
+});
