@@ -55,12 +55,6 @@ export default async function FeedTabs() {
 
         {/* Large title with user location */}
         <LocationHeader greeting={today} />
-
-        {isConciergeEnabledFor(user.id) && (
-          <div className="mt-3">
-            <AskXivagoEntry />
-          </div>
-        )}
       </header>
 
       <section className="relative mt-4 flex-1 px-4 pb-8">
@@ -69,7 +63,10 @@ export default async function FeedTabs() {
       </section>
 
       {/* Interactive Categories, Local 25km Filter, & Demands Tabs */}
-      <FeedInteractiveSection categoryCards={HOME_CATEGORIES} />
+      <FeedInteractiveSection
+        categoryCards={HOME_CATEGORIES}
+        belowCategories={isConciergeEnabledFor(user.id) ? <AskXivagoEntry /> : null}
+      />
     </main>
   );
 }

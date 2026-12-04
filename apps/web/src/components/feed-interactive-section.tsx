@@ -92,17 +92,19 @@ const SEGMENT_ACTIVE =
 
 interface FeedInteractiveSectionProps {
   categoryCards: CategoryCardItem[];
+  /** Shown right under the categories row (the "Ask xivago" box when the assistant is on). */
+  belowCategories?: React.ReactNode;
 }
 
-export function FeedInteractiveSection({ categoryCards }: FeedInteractiveSectionProps) {
+export function FeedInteractiveSection({ categoryCards, belowCategories }: FeedInteractiveSectionProps) {
   return (
     <React.Suspense fallback={<div className="h-40" />}>
-      <FeedInteractiveContent categoryCards={categoryCards} />
+      <FeedInteractiveContent categoryCards={categoryCards} belowCategories={belowCategories} />
     </React.Suspense>
   );
 }
 
-function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) {
+function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteractiveSectionProps) {
   const searchParams = useSearchParams();
   const iconPrefs = useCategoryIcons();
   const initialCategory = searchParams.get("category");
@@ -268,6 +270,8 @@ function FeedInteractiveContent({ categoryCards }: FeedInteractiveSectionProps) 
           </div>
         )}
       </section>
+
+      {belowCategories && <div className="px-5">{belowCategories}</div>}
 
       {/* ── Filters & Demands ── */}
       <div className="relative space-y-5 px-4">
