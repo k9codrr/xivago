@@ -234,6 +234,55 @@ After pulling these changes, re-run `pnpm db:generate && pnpm db:push` — the
 schema gained `Follow`, `Community`, `CommunityMember`, and chat
 attachment/reaction tables.
 
+## xivago Concierge (AI assistant, behind a flag)
+
+An "Ask xivago" assistant (`/assistant`, plus a box on Home and a side-menu
+link). People type or speak in English, Hindi or Hinglish. It finds matching
+posts and providers from real data, ranked with short reasons, and drafts a
+request or offer when nothing fits. **It never posts by itself:** the draft
+card's *Confirm & post* issues a one-time token, then the usual T-PIN payment
+drawer publishes through the same code as `POST /api/demands`. The model has
+no tool that publishes, pays, takes a spot or messages anyone.
+
+**Turn it on locally**
+
+1. `pnpm db:generate && pnpm db:push` adds `ConciergeConversation`,
+   `ConciergeMessage` and `ConciergeDraft` (new tables only).
+2. In `apps/web/.env`:
+   ```
+   CONCIERGE_ENABLED=true
+   NEXT_PUBLIC_CONCIERGE_ENABLED=true
+   CONCIERGE_CONFIRM_SECRET=<openssl rand -hex 32>
+   ANTHROPIC_API_KEY=<your key>        # server only, never sent to the browser
+   # or, with no key: CONCIERGE_PROVIDER=mock  (keyword router, for UI work)
+   ```
+   `CONCIERGE_ALLOWED_USER_IDS` limits it to listed user ids for a staged
+   rollout. See `.env.example` for the model, effort, step/token caps,
+   timeout and per-user rate limits.
+3. `pnpm dev` and open `/assistant`.
+
+**Where things are**
+
+- `apps/web/src/lib/concierge/`: tools (`tools.ts`, zod in and out), ranking,
+  draft validation, agent loop, model providers (`llm/`), chat and draft
+  handlers, rate limit, confirm tokens, PII-free logging.
+- System prompt: `lib/concierge/prompts/system.v1.ts`. Bump the version
+  (`prompts/index.ts`) when you change it; each logged tool call records it.
+- API: `app/api/concierge/{chat,conversations,drafts,status}`.
+- UI: `components/concierge/*`, `app/assistant/page.tsx`.
+
+**Tests and evals**
+
+- `pnpm --filter @slotbook/web test` covers the tool unit tests, the chat route
+  with a mocked model, and the confirm/publish path.
+- `pnpm --filter @slotbook/web eval:concierge` runs 27 prompts (English, Hindi,
+  Hinglish, injection, prohibited) on in-memory data. It uses the real model
+  when `ANTHROPIC_API_KEY` is set; add `-- --mock` to force the offline mock.
+  It checks intent, tools, reply language, and that nothing was published.
+
+Semantic search (`CONCIERGE_SEMANTIC_SEARCH`) is not built yet; search uses
+keywords plus the niche, distance and budget ranking.
+
 ## Money-safety invariants (do not violate these)
 
 1. `User.creditBalance` is **only** ever mutated through
