@@ -75,6 +75,31 @@ const serverEnvSchema = z.object({
   VAPID_PRIVATE_KEY: z.string().optional().default(""),
   VAPID_SUBJECT: z.string().optional().default(""),
 
+  // --- xivago Concierge (AI assistant). Off unless CONCIERGE_ENABLED=true. ---
+  CONCIERGE_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  // Comma-separated user ids for a staged rollout. Empty = everyone (when enabled).
+  CONCIERGE_ALLOWED_USER_IDS: z.string().optional().default(""),
+  // "anthropic" talks to the Claude API; "mock" replays scripted turns (tests, offline evals).
+  CONCIERGE_PROVIDER: z.enum(["anthropic", "mock"]).default("anthropic"),
+  ANTHROPIC_API_KEY: z.string().optional().default(""),
+  CONCIERGE_MODEL: z.string().min(1).default("claude-opus-5-5"),
+  CONCIERGE_EFFORT: z.enum(["low", "medium", "high"]).default("low"),
+  CONCIERGE_MAX_STEPS: z.coerce.number().int().min(1).max(12).default(6),
+  CONCIERGE_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).max(16000).default(4096),
+  CONCIERGE_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(45000),
+  CONCIERGE_RATE_PER_MIN: z.coerce.number().int().min(1).default(10),
+  CONCIERGE_RATE_PER_DAY: z.coerce.number().int().min(1).default(200),
+  // Signs the one-time "Confirm & post" tokens. Required when the concierge is on.
+  CONCIERGE_CONFIRM_SECRET: z.string().optional().default(""),
+  // Embedding search (needs pgvector + an embeddings provider). Not implemented in v1; keep false.
+  CONCIERGE_SEMANTIC_SEARCH: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
@@ -92,6 +117,11 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPPORT_EMAIL: z.string().optional().default(""),
   // Digits with country code, no "+" (e.g. 919876543210).
   NEXT_PUBLIC_SUPPORT_WHATSAPP: z.string().optional().default(""),
+  // Shows the "Ask xivago" entry points. The server still checks CONCIERGE_ENABLED.
+  NEXT_PUBLIC_CONCIERGE_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 });
 
 function loadServerEnv() {
@@ -120,6 +150,7 @@ function loadPublicEnv() {
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
     NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
     NEXT_PUBLIC_SUPPORT_WHATSAPP: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP,
+    NEXT_PUBLIC_CONCIERGE_ENABLED: process.env.NEXT_PUBLIC_CONCIERGE_ENABLED,
   });
   if (!parsed.success) {
     console.error(
