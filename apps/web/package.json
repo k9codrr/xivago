@@ -10,6 +10,7 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/lib/categories.test.ts src/lib/category-selection.test.ts src/lib/category-flow-search.test.ts src/lib/category-tags.test.ts src/lib/demand-privacy.test.ts src/lib/validation/demand.test.ts src/lib/custom-tags.test.ts src/lib/demand-type.test.ts src/lib/validation/tpin.test.ts src/lib/boost-shared.test.ts src/lib/featured-rotation.test.ts src/lib/demand-fields.test.ts src/lib/concierge/ranking.test.ts src/lib/concierge/tools.test.ts src/lib/concierge/chat-handler.test.ts src/lib/concierge/draft-handlers.test.ts",
+    "eval:concierge": "tsx scripts/concierge-eval.ts",
     "clean": "rm -rf .next node_modules .turbo"
   },
   "dependencies": {

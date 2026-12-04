@@ -1,4 +1,3 @@
-import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { LlmUnavailableError, type LlmContentBlock, type LlmProvider, type LlmStopReason } from "@/lib/concierge/llm/types";
 
@@ -6,6 +5,9 @@ import { LlmUnavailableError, type LlmContentBlock, type LlmProvider, type LlmSt
  * Claude via the Messages API (beta namespace, for server-side refusal
  * fallbacks). Streaming, adaptive thinking (always on for current Opus),
  * effort from env, automatic prompt caching of the stable prefix.
+ *
+ * Reads no env itself: the key is passed in by server.ts (server-only), which
+ * lets the eval script load this module outside Next.
  */
 
 export interface AnthropicProviderOptions {

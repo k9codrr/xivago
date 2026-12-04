@@ -66,12 +66,13 @@ export function heuristicScript({ messages }: { messages: LlmMessage[] }): MockT
 
   const text = lastUserText(messages);
   const lower = text.toLowerCase();
-  const isPost = /\b(post|list my|publish|daal|daalo|post karo|post kar)\b/.test(lower);
+  // Devanagari has no \b word boundaries in JS regexes, so Hindi words are matched plainly.
+  const isPost = /\b(post|list my|publish|daal|daalo|post karo|post kar)\b/.test(lower) || /पोस्ट|डाल/.test(text);
   if (isPost) {
-    const isOffer = /\b(offer|my .*(classes|service|services)|i (teach|provide|offer|do)|meri|mera)\b/.test(lower);
+    const isOffer = /\b(offer|my .*(classes|service|services)|i (teach|provide|offer|do)|meri|mera)\b/.test(lower) || /ऑफर|सिखा|मेरी सर्विस/.test(text);
     return { toolCalls: [{ name: "draft_post", input: { postType: isOffer ? "offer" : "request", headline: text.slice(0, 60) } }] };
   }
-  const findsWork = /\b(find (me )?work|jobs?|clients|gigs|kaam|i'm a|i am a|main .* hoon)\b/.test(lower);
+  const findsWork = /\b(find (me )?work|jobs?|clients|gigs|kaam|i'm a|i am a|main .* hoon)\b/.test(lower) || /काम|मैं .* हूँ/.test(text);
   if (findsWork) return { toolCalls: [{ name: "search_posts", input: { type: "request", query: text.slice(0, 120) } }] };
   return {
     toolCalls: [
