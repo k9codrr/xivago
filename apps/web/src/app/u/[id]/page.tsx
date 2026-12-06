@@ -298,6 +298,9 @@ import { SuggestedUsers } from "@/components/suggested-users";
 import { ProfileBackButton, ProfileShareButton, ProfileQrButton } from "@/components/profile-top-actions";
 import { prisma, getUserRatingSummary } from "@/lib/db";
 import { getUserTrust } from "@/lib/trust";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
+import type { OnboardingExtras } from "@/lib/onboarding";
 import {
   BADGE_LABEL,
   ROLE_LABEL as TRUST_ROLE_LABEL,
@@ -333,7 +336,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
   const profile = await getPublicProfileWithSocial(id, viewer?.id ?? null);
   if (!profile) notFound();
 
-  const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings, visibility] = await Promise.all([
+  const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings, visibility, account] = await Promise.all([
     getUserRatingSummary(prisma, profile.id),
     getUserRatingSummary(prisma, profile.id, "SEEKER_TO_VENDOR"),
     getUserRatingSummary(prisma, profile.id, "VENDOR_TO_SEEKER"),
@@ -345,7 +348,15 @@ export default async function PublicProfilePage({ params }: PageProps) {
       select: { comment: true, createdAt: true, rater: { select: { name: true, avatarUrl: true } } },
     }),
     getProfileVisibility(profile.id, viewer),
+    prisma.user.findUnique({ where: { id: profile.id }, select: { isVerified: true, onboarding: true } }),
   ]);
+  const isVerified = account?.isVerified ?? false;
+  // Credentials the provider typed in onboarding (P2/P3). Shown as self-declared.
+  const extras = (account?.onboarding ?? {}) as unknown as OnboardingExtras;
+  const credentials = [
+    extras.licenceNumber ? { label: "Registration / licence", value: extras.licenceNumber } : null,
+    extras.experience ? { label: "Experience", value: `${extras.experience} yrs` } : null,
+  ].filter((c): c is { label: string; value: string } => c !== null);
   // Owner's privacy choices (lib/profile-privacy.ts). A private profile shows only
   // the name, photo and follow/message buttons to everyone else.
   const vis = visibility!;
@@ -384,9 +395,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
             <span className="max-w-[200px] truncate text-base font-semibold text-white">
               {profile.name}
             </span>
-            <span className="grid h-4 w-4 place-items-center rounded-full bg-mint text-[9px] font-black text-white">
-              ✓
-            </span>
+            {isVerified && (
+              <span aria-label="ID verified" className="grid h-4 w-4 place-items-center rounded-full bg-mint text-[9px] font-black text-white">
+                ✓
+              </span>
+            )}
           </div>
           <div className="ml-auto flex items-center gap-2">
             {(profile.isViewerSelf || (!isLocked && vis.showFollowCounts)) && (
@@ -434,6 +447,10 @@ export default async function PublicProfilePage({ params }: PageProps) {
           )}
         </div>
       </div>
+
+      {isVerified && !profile.isViewerSelf && (
+        <FinePrint d={DISCLAIMERS.idVerified} className="relative z-20 -mt-3 px-5 text-center" inset={false} />
+      )}
 
       {/* ── people to follow, right under the header (like Instagram) ── */}
       <div className="relative z-20 mt-2 px-5">
@@ -563,6 +580,8 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 </div>
               )}
 
+              <FinePrint d={DISCLAIMERS.ratings} inset={false} className="mt-3" />
+
               {recentRatings.length > 0 && (
                 <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3">
                   {recentRatings.map((r, i) => (
@@ -575,6 +594,22 @@ export default async function PublicProfilePage({ params }: PageProps) {
               )}
             </div>
           </div>
+
+          {/* ── Credentials (self-declared in onboarding) ── */}
+          {credentials.length > 0 && (
+            <section className="mt-5 px-5">
+              <h2 className="mb-2 px-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-neutral-500">Credentials</h2>
+              <div className="divide-y divide-neutral-800 rounded-2xl border border-neutral-800 bg-neutral-900/50">
+                {credentials.map((c) => (
+                  <div key={c.label} className="flex items-center justify-between px-4 py-3 text-[15px]">
+                    <span className="text-neutral-300">{c.label}</span>
+                    <span className="text-white">{c.value}</span>
+                  </div>
+                ))}
+              </div>
+              <FinePrint d={DISCLAIMERS.selfDeclared} className="mt-2" />
+            </section>
+          )}
         </>
       )}
     </main>

@@ -11,6 +11,8 @@ import { SpinWheel, rotationToSegment } from "@/components/spin-wheel";
 import { haptic } from "@/lib/haptics";
 import { playSound } from "@/lib/sounds";
 import { ConfettiBurst } from "@/components/confetti-burst";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 
 type SpinKind = "FORTNIGHTLY" | "SLOT_BONUS";
 
@@ -144,6 +146,9 @@ export default function SpinPage() {
           >
             {spinning ? "Spinning…" : spinsLeft > 0 ? `SPIN NOW · ${spinsLeft} ${spinsLeft === 1 ? "spin" : "spins"} left` : "No spins right now"}
           </button>
+          <FinePrint d={DISCLAIMERS.spin} onDark inset={false} className="mt-3 px-2 text-center">
+            <a href="/terms">Rules and odds</a>
+          </FinePrint>
 
           {/* How spins are earned */}
           <div className="mt-6 space-y-3">

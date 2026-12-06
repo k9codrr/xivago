@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/drawer";
 import { playSound } from "@/lib/sounds";
 import { haptic } from "@/lib/haptics";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 import { PresenceAvatar } from "@/components/chat/chat-primitives";
 
 interface ProfileQrModalProps {
@@ -193,6 +195,7 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
           >
             <Share2 className="h-4 w-4" /> Share
           </button>
+          <FinePrint d={DISCLAIMERS.qr} onDark className="max-w-[300px] text-center" />
         </div>
       </DrawerContent>
     </Drawer>

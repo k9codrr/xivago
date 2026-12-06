@@ -199,7 +199,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
 
       <div className="pointer-events-none relative flex items-center gap-2">
         <span className={cn("rounded-full px-3 py-1.5 text-[12px] font-medium text-white/90", GLASS)}>
-          {slide.kind === "sponsored" ? "Sponsored" : "Featured request"}
+          {slide.kind === "sponsored" ? "Featured · Paid placement" : "Top request"}
         </span>
       </div>
 

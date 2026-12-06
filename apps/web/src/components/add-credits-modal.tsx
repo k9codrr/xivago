@@ -14,6 +14,8 @@ import {
   DrawerFooter,
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 import { celebrate } from "@/components/celebration";
 
 interface AddCreditsModalProps {
@@ -239,6 +241,8 @@ export function AddCreditsModal({
           </div>
         </div>
 
+        <FinePrint d={DISCLAIMERS.credits} onDark inset={false} className="mt-3 px-1" />
+
         <DrawerFooter className="px-0 pb-2 pt-3">
           <button
             type="button"
@@ -256,6 +260,10 @@ export function AddCreditsModal({
               </>
             )}
           </button>
+          <p className="pt-1 text-center text-[11.5px] text-neutral-500">
+            By paying you agree to the{" "}
+            <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2">Terms and Refund Policy</a>.
+          </p>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

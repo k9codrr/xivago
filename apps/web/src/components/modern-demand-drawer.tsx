@@ -24,6 +24,8 @@ import { toast } from "sonner";
 import type { DemandCardData } from "@/components/demand-card";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { PriorityBadge } from "@/components/priority-badge";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS, isHealthCategory, isRegulatedCategory } from "@/lib/disclaimers";
 import { SlotStrip } from "@/components/slot-strip";
 import { TierMark } from "@/components/tier-mark";
 import { TagChips } from "@/components/category-flow/chips";
@@ -597,6 +599,20 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
 
             {/* ── The provider's own offer: who showed interest ── */}
             {isOffer && isOwnPost && <OfferInterestsPanel demandId={demand.id} onNavigate={onClose} />}
+
+            {/* Disclaimers #10 (legal / finance / health) and #3, as footnotes */}
+            {!isOwnPost && (
+              <div className="space-y-2">
+                {isRegulatedCategory(demand.categoryName, demand.subCategoryName) && (
+                  <FinePrint
+                    onDark
+                    d={DISCLAIMERS.regulatedAdvice}
+                    strong={isHealthCategory(demand.categoryName, demand.subCategoryName) ? DISCLAIMERS.emergency.body : undefined}
+                  />
+                )}
+                <FinePrint onDark d={DISCLAIMERS.verifyBeforeHire} />
+              </div>
+            )}
 
             {/* ── View full post details link ── */}
             <Link

@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ArrowLeft, Loader2, Undo2 } from "lucide-react";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 
 interface RefundRequest {
   id: string;
@@ -170,9 +172,10 @@ export default function TopUpRefundsPage() {
         <h1 className="text-center text-[17px] font-semibold">Top-ups & withdrawals</h1>
       </header>
 
-      <p className="px-4 pb-4 pt-1 text-sm text-neutral-400">
-        Bought credits you don&apos;t need? Ask for the unspent part back to your bank.
+      <p className="px-4 pt-1 text-sm text-neutral-400">
+        Bought credits you don&apos;t need? Get the unspent part back.
       </p>
+      <FinePrint d={DISCLAIMERS.refunds} onDark className="pb-4 pt-1.5" />
 
       {topUps === null ? (
         <div className="flex justify-center py-16 text-neutral-500">
@@ -219,6 +222,11 @@ export default function TopUpRefundsPage() {
           })}
         </ul>
       )}
+
+      <p className="px-4 pt-4 text-[12.5px] leading-[1.55] text-neutral-500">
+        Reward credits from welcome bonuses, referrals and Spin &amp; Win can&apos;t be refunded.{" "}
+        <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2">Refund Policy</a>
+      </p>
 
       {requesting && (
         <RequestSheet

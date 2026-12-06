@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 import { CATEGORIES_DATA } from "@/lib/categories";
 import {
   BUYER_TEAM_SIZES,
@@ -754,7 +755,7 @@ function OnboardingFlow() {
                 )}
               </VerifyStep>
               <VerifyStep n={2} title="Verify your identity with DigiLocker"
-                description="Confirms your name matches a government ID. We never store your documents.">
+                description={`Confirms your name matches a government ID. ${DISCLAIMERS.digilocker.lead} ${DISCLAIMERS.digilocker.body}`}>
                 <span className="mt-2 inline-block rounded-md bg-neutral-100 px-2 py-1 text-[11px] font-bold tracking-wider text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                   LAUNCHING SOON
                 </span>

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronLeft, Copy, Gift, Loader2, Share2, Coins, UserPlus, Users } from "lucide-react";
 import { timeAgo } from "@/lib/time";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 
 interface ReferralData {
   code: string;
@@ -159,6 +161,7 @@ export default function InvitePage() {
                   </li>
                 ))}
               </ol>
+              <FinePrint d={DISCLAIMERS.referral} onDark inset={false} className="mt-4" />
             </section>
 
             {/* Late code entry for new accounts that signed up without one */}

@@ -122,7 +122,7 @@ export function LocationHeader({ greeting }: { greeting: string }) {
   );
 }
 
-function CityPickerModal({
+export function CityPickerModal({
   open,
   selectedName,
   onClose,
@@ -277,7 +277,9 @@ function CityPickerModal({
                     Find what you need right around the corner
                   </h2>
                   <p className="relative mx-auto mt-1.5 max-w-[270px] text-[12.5px] leading-relaxed text-white/55">
-                    For best experience, click <span className="font-semibold text-white/80">&apos;always allow location&apos;</span> on your device. Your data is safe with us.
+                    {/* Disclaimer #8 */}
+                    Used only to show people and posts near you.{" "}
+                    <span className="font-semibold text-white/80">We save your city, not your exact spot.</span> You can turn it off in Settings.
                   </p>
                 </div>
 

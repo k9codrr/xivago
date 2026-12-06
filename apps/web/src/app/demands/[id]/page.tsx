@@ -38,6 +38,8 @@ import { completionLabel } from "@/lib/completion-timeline";
 import { DemandMediaGallery } from "@/components/demand-detail/demand-media-gallery";
 import { DemandLocationMap } from "@/components/demand-detail/demand-location-map";
 import { ScreenshotGuard } from "@/components/screenshot-guard";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS, isHealthCategory, isRegulatedCategory } from "@/lib/disclaimers";
 import {
   CopyPostId,
   DemandReportProvider,
@@ -193,6 +195,16 @@ export default async function DemandDetailPage({ params }: PageProps) {
                   </time>
                 </div>
               </section>
+
+              {/* #10: legal / finance / health posts. Quiet note under the headline card. */}
+              {isRegulatedCategory(demand.categoryName, demand.subCategoryName) && (
+                <FinePrint
+                  d={DISCLAIMERS.regulatedAdvice}
+                  strong={isHealthCategory(demand.categoryName, demand.subCategoryName) ? DISCLAIMERS.emergency.body : undefined}
+                  className="-mt-1 px-5"
+                  inset={false}
+                />
+              )}
 
               {/* Details */}
               <section className="card-shell p-5">
@@ -356,6 +368,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                 summary={demand.summary}
                 viewerHoldsSlot={viewerHoldsSlot}
               />
+              {!isAuthor && <FinePrint d={DISCLAIMERS.verifyBeforeHire} inset={false} className="pt-1 text-center" />}
             </section>
 
             <DemandStatsPanel demandId={demand.id} />

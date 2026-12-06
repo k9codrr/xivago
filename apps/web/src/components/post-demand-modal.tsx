@@ -1437,6 +1437,8 @@ import {
 import { SnapSheet, SheetScrollArea } from "@/components/ui/snap-sheet";
 import { useSheetStyle } from "@/lib/sheet-style";
 import { customTagError, normalizeTagInput } from "@/lib/custom-tags";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS, isHealthCategory, isRegulatedCategory } from "@/lib/disclaimers";
 
 type PostType = "PROMOTE" | "REQUIREMENT";
 type Step = "intent" | "role" | "category" | "sub" | "provider" | "details" | "reach" | "review";
@@ -2773,6 +2775,22 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   ))}
                 </div>
               </div>
+
+              {/* Disclaimers #10 and #6: quiet footnotes under the checklist */}
+              {(isRegulatedCategory(selectedParent?.id, selectedParent?.name, selectedSub?.name) || isRequirement) && (
+                <div className="-mt-1 space-y-2">
+                  {isRegulatedCategory(selectedParent?.id, selectedParent?.name, selectedSub?.name) && (
+                    <FinePrint
+                      onDark
+                      inset={false}
+                      className="px-1"
+                      d={DISCLAIMERS.regulatedAdvice}
+                      strong={isHealthCategory(selectedParent?.id, selectedSub?.id, selectedSub?.name) ? DISCLAIMERS.emergency.body : undefined}
+                    />
+                  )}
+                  {isRequirement && <FinePrint onDark inset={false} className="px-1" d={DISCLAIMERS.anonymousAlways} />}
+                </div>
+              )}
 
               {/* What happens next */}
               <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-4">

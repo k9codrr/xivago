@@ -317,7 +317,7 @@ function StackCard({
       <div className="pointer-events-none absolute inset-0 rounded-[28px] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]" />
 
       <div className="pointer-events-none relative flex h-full flex-col justify-between p-5">
-        <Badge>{slide.kind === "sponsored" ? "Sponsored" : "Featured request"}</Badge>
+        <Badge>{slide.kind === "sponsored" ? "Featured · Paid placement" : "Top request"}</Badge>
 
         <div>
           <h2 className="line-clamp-3 text-[26px] font-bold leading-[1.1] tracking-[-0.025em] drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">

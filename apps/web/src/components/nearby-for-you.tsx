@@ -10,6 +10,8 @@ import { getRememberedPermission } from "@/lib/permissions";
 import { PresenceAvatar } from "@/components/chat/chat-primitives";
 import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 
 interface NearbyPerson {
   id: string;
@@ -81,6 +83,7 @@ export function NearbyForYou({
             <span className="block text-[13px] text-white/55">Turn on location once — we&apos;ll remember it.</span>
           </span>
         </button>
+        <FinePrint d={DISCLAIMERS.location} onDark className="mt-2" />
       </div>
     );
   }

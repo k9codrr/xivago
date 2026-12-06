@@ -46,6 +46,7 @@ import { MessageRow } from "@/components/chat/message-row";
 import { MessageActions, type MessageAction } from "@/components/chat/message-actions";
 import { MediaViewer, type ViewerItem } from "@/components/chat/media-viewer";
 import { ChatProfilePanel } from "@/components/chat/chat-profile-panel";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 import { ForwardSheet } from "@/components/chat/forward-sheet";
 import {
   ALLOWED_IMAGE_TYPES,
@@ -693,9 +694,15 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
         )}
 
         {!loadingHistory && !nextCursor && (
-          <div className="mx-auto mb-3 mt-1 flex w-fit max-w-[85%] items-center gap-1.5 rounded-xl bg-[#1c1c1e]/80 px-3 py-1.5 text-center text-[11.5px] leading-4 text-white/55">
-            <Lock className="h-3 w-3 shrink-0 text-amber-300/80" />
-            Messages here are private between you and {peerName || "this person"}.
+          <div className="mx-auto mb-3 mt-1 w-fit max-w-[85%] rounded-xl bg-[#1c1c1e]/80 px-3 py-1.5 text-center text-[11.5px] leading-4 text-white/55">
+            <p>
+              <Lock className="mr-1 inline h-3 w-3 -translate-y-px text-amber-300/80" />
+              Messages here are private between you and {peerName || "this person"}.
+            </p>
+            {/* Disclaimer #4, part of the same system note */}
+            <p className="mt-1">
+              <span className="text-white/75">{DISCLAIMERS.chatSafety.lead}</span> {DISCLAIMERS.chatSafety.body}
+            </p>
           </div>
         )}
 

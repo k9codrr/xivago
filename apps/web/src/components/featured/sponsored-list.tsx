@@ -20,7 +20,7 @@ export function SponsoredList({ items }: { items: SponsoredItem[] }) {
     <div>
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-[22px] font-bold tracking-[-0.02em]">Featured</h2>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#EBEBF5]/45">Sponsored</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#EBEBF5]/45">Paid placement</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {items.map((item) => (
@@ -30,7 +30,7 @@ export function SponsoredList({ items }: { items: SponsoredItem[] }) {
             onClickCapture={() => trackFeatured(item.placementId, "click")}
           >
             <span className="absolute left-2.5 top-10 z-20 rounded-full bg-[#FF9F0A] px-2 py-[3px] text-[10px] font-bold text-black shadow">
-              #{item.displayRank} · Sponsored
+              #{item.displayRank} · Paid placement
             </span>
             <DemandCard demand={item.demand} />
           </div>
