@@ -94,24 +94,48 @@ interface FeedInteractiveSectionProps {
   categoryCards: CategoryCardItem[];
   /** Shown right under the categories row (the "Ask xivago" box when the assistant is on). */
   belowCategories?: React.ReactNode;
+  /** Hide the icon shelf when the page shows its own category picker (Bazaar / Aisle home designs). */
+  showCategoryShelf?: boolean;
+  /** Controlled category filter. Leave undefined to let the shelf own it. */
+  category?: string | null;
+  onCategoryChange?: (categoryId: string | null) => void;
+  /** Heading above the posts list. */
+  postsTitle?: string;
 }
 
-export function FeedInteractiveSection({ categoryCards, belowCategories }: FeedInteractiveSectionProps) {
+export function FeedInteractiveSection(props: FeedInteractiveSectionProps) {
   return (
     <React.Suspense fallback={<div className="h-40" />}>
-      <FeedInteractiveContent categoryCards={categoryCards} belowCategories={belowCategories} />
+      <FeedInteractiveContent {...props} />
     </React.Suspense>
   );
 }
 
-function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteractiveSectionProps) {
+function FeedInteractiveContent({
+  categoryCards,
+  belowCategories,
+  showCategoryShelf = true,
+  category,
+  onCategoryChange,
+  postsTitle = "Posts",
+}: FeedInteractiveSectionProps) {
   const searchParams = useSearchParams();
   const iconPrefs = useCategoryIcons();
   const initialCategory = searchParams.get("category");
   const initialLocal = searchParams.get("local") === "true";
 
-  const [selectedCategory, setSelectedCategory] = React.useState<string | null>(initialCategory);
+  const [innerCategory, setInnerCategory] = React.useState<string | null>(initialCategory);
+  const isControlled = category !== undefined;
+  const selectedCategory = isControlled ? category : innerCategory;
   const [selectedSub, setSelectedSub] = React.useState<string | null>(searchParams.get("subCategory"));
+
+  // A parent-driven category change starts with no sub category picked.
+  const lastCategoryRef = React.useRef(selectedCategory);
+  React.useEffect(() => {
+    if (lastCategoryRef.current === selectedCategory) return;
+    lastCategoryRef.current = selectedCategory;
+    setSelectedSub(null);
+  }, [selectedCategory]);
   const selectedParent = selectedCategory ? getParentCategoryById(selectedCategory) : undefined;
   const [distanceFilter, setDistanceFilter] = React.useState<"all" | 25 | 50>(
     initialLocal ? 25 : "all"
@@ -150,10 +174,11 @@ function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteract
   const handleSelectCategory = React.useCallback(
     (categoryId: string | null) => {
       void triggerHaptic();
-      setSelectedCategory(categoryId);
+      setInnerCategory(categoryId);
+      onCategoryChange?.(categoryId);
       setSelectedSub(null);
     },
-    [triggerHaptic]
+    [triggerHaptic, onCategoryChange]
   );
 
   const activeFilters = React.useMemo<FeedFilters>(() => {
@@ -179,6 +204,7 @@ function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteract
   return (
     <div className="space-y-7 pb-4">
       {/* ── Categories: App Store style icon shelf ── */}
+      {showCategoryShelf && (
       <section className="relative">
         <div className="mb-3 flex items-end justify-between px-5">
           <div>
@@ -197,7 +223,7 @@ function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteract
           )}
         </div>
 
-        <div data-swipe-zone className="no-scrollbar flex snap-x snap-mandatory scroll-pl-5 gap-[18px] overflow-x-auto px-5 pb-2 pt-2">
+        <div data-swipe-zone data-tour="categories" className="no-scrollbar flex snap-x snap-mandatory scroll-pl-5 gap-[18px] overflow-x-auto px-5 pb-2 pt-2">
           {categoryCards.map((cat, i) => {
             const isSelected = selectedCategory === cat.id;
             return (
@@ -270,6 +296,7 @@ function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteract
           </div>
         )}
       </section>
+      )}
 
       {belowCategories && <div className="px-5">{belowCategories}</div>}
 
@@ -278,7 +305,7 @@ function FeedInteractiveContent({ categoryCards, belowCategories }: FeedInteract
         {/* Demands Tabs: liquid-glass segmented control that stays in place */}
         <HaloTabs className="w-full gap-4" defaultValue="all">
           <div className="relative z-50 -mb-1 flex items-center justify-between px-1">
-            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">Posts</h2>
+            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">{postsTitle}</h2>
 
           </div>
           <div className="relative z-40 flex w-full items-center gap-2">

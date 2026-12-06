@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   BadgeCheck,
   ChevronRight,
   Crown,
@@ -63,7 +61,6 @@ function compact(n: number) {
  * highlights, then an icon tab strip: Posts, Offers, Requests, Reposts, Responses.
  */
 export function OwnProfile({ user }: { user: OwnProfileData }) {
-  const router = useRouter();
   const [privacy, setPrivacy] = useState(user.privacy);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -89,22 +86,13 @@ export function OwnProfile({ user }: { user: OwnProfileData }) {
     }
   }
 
-  function back() {
-    void haptic("light");
-    if (window.history.length > 1) router.back();
-    else router.push("/");
-  }
-
   return (
-    <main className="dark min-h-dvh bg-[#0b0b0d] pb-16 text-white">
+    <main className="dark min-h-dvh bg-[#0b0b0d] pb-32 text-white">
       {/* ── Top bar ── */}
       <header
-        className="flex h-14 items-center gap-2 px-2"
+        className="flex h-14 items-center gap-2 pl-3 pr-2"
         style={{ marginTop: "env(safe-area-inset-top)" }}
       >
-        <button type="button" onClick={back} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full active:bg-white/10">
-          <ArrowLeft className="h-6 w-6" />
-        </button>
         <button
           type="button"
           onClick={() => {

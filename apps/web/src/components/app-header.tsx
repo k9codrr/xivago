@@ -31,11 +31,14 @@ export function AppHeader({
   user,
   className,
   dockSearchOnScroll = true,
+  showSearch = true,
 }: {
   user: SideMenuUser;
   className?: string;
   /** Off on pages that already pin their own search bar. */
   dockSearchOnScroll?: boolean;
+  /** Off when the page has its own full search bar (Bazaar home design). */
+  showSearch?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const search = useSearchDrawer(rootRef);
@@ -55,7 +58,7 @@ export function AppHeader({
   }, []);
 
   useEffect(() => {
-    if (!dockSearchOnScroll) return;
+    if (!dockSearchOnScroll || !showSearch) return;
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -75,7 +78,7 @@ export function AppHeader({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [dockSearchOnScroll]);
+  }, [dockSearchOnScroll, showSearch]);
 
   const searchButton = (
     <motion.div layoutId={layoutId} transition={DOCK_SPRING} className="rounded-full">
@@ -104,7 +107,7 @@ export function AppHeader({
 
   return (
     <div ref={rootRef} className={cn("relative pt-3 flex items-center justify-between", className)}>
-      <div className={`flex h-11 w-11 items-center justify-center rounded-full ${GLASS} [&>button]:hover:bg-transparent`}>
+      <div data-tour="menu" className={`flex h-11 w-11 items-center justify-center rounded-full ${GLASS} [&>button]:hover:bg-transparent`}>
         <SideMenu user={user} />
       </div>
 
@@ -115,7 +118,7 @@ export function AppHeader({
       </span>
 
       {/* Keeps the header's shape while the button is docked */}
-      <div className="flex h-11 w-11 items-center justify-center">{!docked && searchButton}</div>
+      <div className="flex h-11 w-11 items-center justify-center">{showSearch && !docked && searchButton}</div>
 
       {/* Docked: top centre, just below the notch (lower on iOS 27, see .dock-search-top) */}
       {mounted && docked && (

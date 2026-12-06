@@ -32,7 +32,7 @@ export function AskXivagoEntry() {
   };
 
   return (
-    <section aria-label="Ask xivago" className="rounded-3xl border border-white/10 bg-neutral-900/60 p-3">
+    <section aria-label="Ask xivago" data-tour="concierge" className="rounded-3xl border border-white/10 bg-neutral-900/60 p-3">
       <form
         role="search"
         className="flex items-center gap-2 rounded-2xl border border-white/15 bg-black p-1.5 pl-3 focus-within:border-brand-400"

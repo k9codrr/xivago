@@ -5,14 +5,13 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { HouseIcon, CompassIcon, GalleryHorizontalIcon } from "@animateicons/react/lucide";
-import { AddSquareIcon, SendIcon } from "@animateicons/react/huge";
-import { usePostModal } from "@/components/post-modal-provider";
+import { HouseIcon, CompassIcon, GalleryHorizontalIcon, UserRoundIcon } from "@animateicons/react/lucide";
+import { SendIcon } from "@animateicons/react/huge";
 import { useSwitchTab, type TabRoute } from "@/components/tab-navigation";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { useNavStyle } from "@/lib/nav-style";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
-import { ChatFilled, ExploreFilled, FeedFilled, HomeFilled, PostFilled } from "@/components/nav-filled-icons";
+import { ChatFilled, ExploreFilled, FeedFilled, HomeFilled, ProfileFilled } from "@/components/nav-filled-icons";
 
 const IOS26_NAV_OPTICS: Partial<GlassOptics> = {
   strength: 0.08,
@@ -56,28 +55,29 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface NavItem {
-  href: TabRoute | typeof POST_HREF;
+  href: TabRoute;
   label: string;
   icon: React.ElementType;
   /** Solid variant shown while the tab is selected (glass bar). */
   filledIcon?: React.ComponentType<{ size?: number; className?: string }>;
 }
 
-const POST_HREF = "/post";
+/** Own profile is a keep-alive tab like the rest. Posting lives in <PostFab>. */
+const PROFILE_HREF = "/profile";
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/chats", label: "Chats", icon: SendIcon },
   { href: "/forum", label: "Feed", icon: GalleryHorizontalIcon },
   { href: "/", label: "Home", icon: HouseIcon },
   { href: "/explore", label: "Explore", icon: CompassIcon },
-  { href: POST_HREF, label: "Post", icon: AddSquareIcon },
+  { href: PROFILE_HREF, label: "Profile", icon: UserRoundIcon },
 ];
 
-// Glass bar order: Home · Feed · Post · Explore · Chat
+// Glass bar order: Home · Feed · Profile · Explore · Chat
 const GLASS_NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: HouseIcon, filledIcon: HomeFilled },
   { href: "/forum", label: "Feed", icon: GalleryHorizontalIcon, filledIcon: FeedFilled },
-  { href: POST_HREF, label: "Post", icon: AddSquareIcon, filledIcon: PostFilled },
+  { href: PROFILE_HREF, label: "Profile", icon: UserRoundIcon, filledIcon: ProfileFilled },
   { href: "/explore", label: "Explore", icon: CompassIcon, filledIcon: ExploreFilled },
   { href: "/chats", label: "Chat", icon: SendIcon, filledIcon: ChatFilled },
 ];
@@ -109,7 +109,7 @@ function isNavHidden(pathname: string): boolean {
     pathname.startsWith("/signup") ||
     pathname.startsWith("/onboarding") ||
     (pathname.startsWith("/chats/") && pathname !== "/chats") ||
-    pathname.startsWith("/profile") ||
+    pathname.startsWith("/profile/") || // edit profile; /profile itself is a tab
     pathname.startsWith("/explore/") || // My posts / My responses (orders) and other explore sub-pages
     pathname.startsWith("/demands") ||
     pathname.startsWith("/credits") ||
@@ -141,17 +141,12 @@ async function triggerHaptic() {
   }
 }
 
-/** Tab switching + Post modal, shared by both nav styles. */
+/** Tab switching, shared by both nav styles. */
 function useNavActions() {
   const switchTab = useSwitchTab();
-  const { openPostModal } = usePostModal();
 
   const go = (href: NavItem["href"]) => {
     triggerHaptic();
-    if (href === POST_HREF) {
-      openPostModal();
-      return;
-    }
     switchTab(href);
   };
 
@@ -282,8 +277,6 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
       window.setTimeout(() => {
         setPassIndex(target); // hold the highlight on target until the route updates
         go(NAV_ITEMS[target]!.href);
-        // Post opens a modal (no route change) → spring back to the current tab.
-        if (NAV_ITEMS[target]!.href === POST_HREF) setPassIndex(null);
       }, intermediate * PASS_STEP_MS)
     );
   };
@@ -329,8 +322,6 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
         >
           {NAV_ITEMS.map((item, index) => {
             const active = index === activeIndex;
-            const isPost = item.href === POST_HREF;
-
             const inner = (
               <>
                 {/* Each tab owns its background — nothing slides between tabs.
@@ -372,16 +363,7 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
                 key={item.href}
                 className="flex h-full w-16 shrink-0 gap-1.5 items-center justify-center"
               >
-                {isPost ? (
-                  <button
-                    type="button"
-                    onClick={() => go(POST_HREF)}
-                    aria-label={item.label}
-                    className="group relative flex h-full w-full flex-col items-center justify-center outline-none"
-                  >
-                    {inner}
-                  </button>
-                ) : (
+                {(
                   // Plain <a> instead of <Link>: the click is intercepted and the
                   // tab is switched in place (no route load); href keeps long-press /
                   // open-in-new-tab working.
@@ -416,7 +398,7 @@ const MORPH_MS = 460; // how long the selection stays a magnifying lens while it
 const ICON_SWAP = { type: "spring", stiffness: 520, damping: 26, mass: 0.7 } as const;
 
 function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
-  const { go, handleTabClick } = useNavActions();
+  const { handleTabClick } = useNavActions();
   const iconRefs = useRef<(IconHandle | null)[]>([]);
   const previousIndex = useRef(activeIndex);
   // true while the selection travels: it swells into a clear refracting
@@ -518,7 +500,6 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
 
             {GLASS_NAV_ITEMS.map((item, index) => {
               const active = index === activeIndex;
-              const isPost = item.href === POST_HREF;
               const Filled = item.filledIcon;
               const icon = (
                 <motion.span
@@ -566,17 +547,7 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
               const cls =
                 "relative z-10 flex h-full w-full items-center justify-center rounded-full outline-none";
 
-              return isPost ? (
-                <button
-                  key={item.href}
-                  type="button"
-                  onClick={() => go(POST_HREF)}
-                  aria-label={item.label}
-                  className={cls}
-                >
-                  {icon}
-                </button>
-              ) : (
+              return (
                 <a
                   key={item.href}
                   href={item.href}

@@ -9,9 +9,9 @@ import { usePathname, useRouter } from "next/navigation";
  * no server round-trip and no remount: the page keeps its state and scroll,
  * the way native app tabs do (Instagram, WhatsApp, Paytm).
  *
- * Order matches the bottom nav (minus Post, which opens a modal).
+ * Order matches the bottom nav (Post is the floating button, not a tab).
  */
-export const TAB_ROUTES = ["/chats", "/forum", "/", "/explore"] as const;
+export const TAB_ROUTES = ["/chats", "/forum", "/", "/explore", "/profile"] as const;
 export type TabRoute = (typeof TAB_ROUTES)[number];
 
 export function isTabRoute(pathname: string): pathname is TabRoute {

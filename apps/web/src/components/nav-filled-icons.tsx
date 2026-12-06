@@ -112,3 +112,12 @@ export function ChatFilled(props: FilledIconProps) {
     </Svg>
   );
 }
+
+export function ProfileFilled(props: FilledIconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="8" r="5" fill="currentColor" />
+      <path d="M3 21.5a9 9 0 0 1 18 0 .5.5 0 0 1-.5.5h-17a.5.5 0 0 1-.5-.5z" fill="currentColor" />
+    </Svg>
+  );
+}

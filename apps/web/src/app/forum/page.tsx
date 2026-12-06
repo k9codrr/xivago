@@ -16,7 +16,6 @@ import { CommunityList, type CommunityLayout } from "@/components/community-list
 import { cn } from "@/lib/utils";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { NearbyForYou } from "@/components/nearby-for-you";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { ForYouStrip, newVisitSeed } from "@/components/for-you-strip";
 import { RecommendedPeople } from "@/components/explore/recommended-people";
 
@@ -218,7 +217,6 @@ function Forum() {
 
   return (
     <main className="min-h-screen pb-16">
-      <ScrollToTop path="/forum" />
       <header className="relative z-50 mb-2 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <AppHeader
           user={{

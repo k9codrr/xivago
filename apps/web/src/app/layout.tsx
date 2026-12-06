@@ -3,6 +3,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BottomNav } from "@/components/bottom-nav";
+import { PostFab } from "@/components/post-fab";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { AppFreshness, AuthWatcher } from "@/components/app-freshness";
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
@@ -15,6 +16,7 @@ import { NativeKeyboard } from "@/components/native-keyboard";
 import { LogoPullToRefresh } from "@/components/logo-pull-to-refresh";
 import { PlatformClasses } from "@/components/platform-classes";
 import { TabShell } from "@/components/tab-shell";
+import { ProfileTab } from "@/components/profile/profile-tab";
 import FeedTabs from "@/components/feed-tabs";
 import ChatsListPage from "@/app/chats/page";
 import ForumPage from "@/app/forum/page";
@@ -89,6 +91,7 @@ export default function RootLayout({
                         "/chats": <ChatsListPage />,
                         "/forum": <ForumPage />,
                         "/explore": <ExplorePage />,
+                        "/profile": <ProfileTab />,
                       }}
                     >
                       {children}
@@ -96,6 +99,7 @@ export default function RootLayout({
                   </div>
                 </LogoPullToRefresh>
                 <BottomNav />
+                <PostFab />
               </SwipeNavigator>
             </PostModalProvider>
           </Providers>

@@ -102,17 +102,16 @@ import { usePathname } from "next/navigation";
 import { useRef, type ReactNode, type TouchEvent } from "react";
 import { useHaptic } from "@/components/ui/haptic";
 import { isTabRoute, useSwitchTab } from "@/components/tab-navigation";
-import { usePostModal } from "@/components/post-modal-provider";
 import { useNavStyle } from "@/lib/nav-style";
 
 // Must match the order in bottom-nav.tsx (NAV_ITEMS / GLASS_NAV_ITEMS)
-const MODERN_NAV_ORDER = ["/chats", "/forum", "/", "/explore", "/post"];
-const GLASS_NAV_ORDER = ["/", "/forum", "/post", "/explore", "/chats"];
+const MODERN_NAV_ORDER = ["/chats", "/forum", "/", "/explore", "/profile"];
+const GLASS_NAV_ORDER = ["/", "/forum", "/profile", "/explore", "/chats"];
 
 const SWIPE_THRESHOLD = 60;  // min horizontal px to count as a tab swipe
 const SWIPE_RATIO = 2;       // horizontal must dominate vertical 2:1
 
-const HIDDEN_ROUTES = ["/admin", "/login", "/signup", "/onboarding", "/profile"];
+const HIDDEN_ROUTES = ["/admin", "/login", "/signup", "/onboarding", "/profile/"];
 
 function isHidden(pathname: string) {
   return (
@@ -124,7 +123,6 @@ function isHidden(pathname: string) {
 export function SwipeNavigator({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
   const switchTab = useSwitchTab();
-  const { openPostModal } = usePostModal();
   const NAV_ORDER = useNavStyle() === "modern" ? MODERN_NAV_ORDER : GLASS_NAV_ORDER;
 
   const start = useRef({ x: 0, y: 0, tracking: false });
@@ -178,10 +176,6 @@ export function SwipeNavigator({ children }: { children: ReactNode }) {
 
   const goTo = (href: string) => {
     triggerHaptic(); // heavy haptic, same as the bottom nav
-    if (href === "/post") {
-      openPostModal();
-      return;
-    }
     // router.push(href); // old: full route navigation on every swipe
     if (isTabRoute(href)) switchTab(href); // instant keep-alive tab switch
   };

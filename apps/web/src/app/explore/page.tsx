@@ -13,7 +13,6 @@ import { ExploreQuickActions } from "@/components/explore/explore-quick-actions"
 import { RecommendedPeople } from "@/components/explore/recommended-people";
 import { NearbyForYou } from "@/components/nearby-for-you";
 import { ForYouStrip, newVisitSeed } from "@/components/for-you-strip";
-import { ScrollToTop } from "@/components/scroll-to-top";
 
 /* ---------- Page (mobile only: locked to phone width) ---------- */
 
@@ -48,7 +47,6 @@ export default function Explore() {
 
   return (
     <main className="min-h-dvh bg-black">
-      <ScrollToTop path="/explore" />
       <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden bg-black pb-[110px] text-white antialiased">
         {/* ============ HERO ============ */}
         <ExploreHero

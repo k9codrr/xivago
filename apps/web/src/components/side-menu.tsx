@@ -136,7 +136,7 @@ if (process.env.NEXT_PUBLIC_CONCIERGE_ENABLED === "true") {
 
 const FOOTER_ITEMS = [
   { href: "/settings", label: "Settings and privacy", icon: Settings },
-  // { href: "/help", label: "Help Center", icon: HelpCircle },
+  { href: "/guide", label: "How xivago works", icon: HelpCircle },
 ];
 
 const MAX_JOINED_COMMUNITIES = 5;

@@ -10,9 +10,11 @@ import {
   ChevronRight,
   Compass,
   FileText,
+  House,
   KeyRound,
   LayoutGrid,
   LayoutTemplate,
+  Map as MapIcon,
   Loader2,
   LogOut,
   PanelBottom,
@@ -28,6 +30,7 @@ import { forgetPushTokenOnSignOut } from "@/lib/push-client";
 import { playSound, setSoundsEnabled, soundsEnabled } from "@/lib/sounds";
 import { setCardLayout, useCardLayout, type CardLayout } from "@/lib/card-layout";
 import { setHeroStyle, useHeroStyle, type HeroStyle } from "@/lib/hero-style";
+import { setHomeDesign, useHomeDesign, type HomeDesign } from "@/lib/home-design";
 import { setNavStyle, useNavStyle, type NavStyle } from "@/lib/nav-style";
 import { setSheetStyle, useSheetStyle, type SheetStyle } from "@/lib/sheet-style";
 import { setDrawerStyle, useDrawerStyle, type DrawerStyle } from "@/lib/drawer-style";
@@ -35,6 +38,7 @@ import { setExploreIcons, useExploreIcons, type ExploreIconSet } from "@/lib/exp
 import { setCategoryIcons, useCategoryIcons, type CategoryIconPrefs } from "@/lib/category-icons";
 import { CardLayoutPicker, CARD_LAYOUT_LABELS } from "@/components/settings/card-layout-picker";
 import { HeroStylePicker, HERO_STYLE_LABELS } from "@/components/settings/hero-style-picker";
+import { HomeDesignPicker, HOME_DESIGN_LABELS } from "@/components/settings/home-design-picker";
 import { NavStylePicker, NAV_STYLE_LABELS } from "@/components/settings/nav-style-picker";
 import { SheetStylePicker, SHEET_STYLE_LABELS } from "@/components/settings/sheet-style-picker";
 import { DrawerStylePicker, DRAWER_STYLE_LABELS } from "@/components/settings/drawer-style-picker";
@@ -45,6 +49,7 @@ import { PasswordSettings } from "@/components/settings/password-settings";
 import { DeleteAccount } from "@/components/settings/delete-account";
 
 interface Prefs {
+  homeDesign: HomeDesign;
   cardLayout: CardLayout;
   heroStyle: HeroStyle;
   categoryIcons: CategoryIconPrefs;
@@ -56,9 +61,13 @@ interface Prefs {
 }
 
 type PrefKey = keyof Prefs;
-type Panel = "cardLayout" | "heroStyle" | "categoryIcons" | "sheetStyle" | "drawerStyle" | "navStyle" | "exploreIcons" | "password" | "delete";
+type Panel = "homeDesign" | "cardLayout" | "heroStyle" | "categoryIcons" | "sheetStyle" | "drawerStyle" | "navStyle" | "exploreIcons" | "password" | "delete";
 
 const PANEL_INFO: Record<Panel, { title: string; hint: string }> = {
+  homeDesign: {
+    title: "Home design",
+    hint: "The layout of your home page. Same posts, search and filters in every design. Saved on this device.",
+  },
   cardLayout: {
     title: "Feed cards",
     hint: "How requests and offers look on your home feed. Tapping a card opens the same details either way.",
@@ -117,6 +126,7 @@ export function SettingsForm() {
   const router = useRouter();
 
   // Saved values (live from each store).
+  const homeDesign = useHomeDesign();
   const cardLayout = useCardLayout();
   const heroStyle = useHeroStyle();
   const categoryIcons = useCategoryIcons();
@@ -128,8 +138,8 @@ export function SettingsForm() {
   useEffect(() => setSounds(soundsEnabled()), []);
 
   const saved: Prefs = useMemo(
-    () => ({ cardLayout, heroStyle, categoryIcons, sheetStyle, drawerStyle, navStyle, exploreIcons, sounds }),
-    [cardLayout, heroStyle, categoryIcons, sheetStyle, drawerStyle, navStyle, exploreIcons, sounds],
+    () => ({ homeDesign, cardLayout, heroStyle, categoryIcons, sheetStyle, drawerStyle, navStyle, exploreIcons, sounds }),
+    [homeDesign, cardLayout, heroStyle, categoryIcons, sheetStyle, drawerStyle, navStyle, exploreIcons, sounds],
   );
 
   // Pending edits on top of the saved values.
@@ -166,6 +176,9 @@ export function SettingsForm() {
     try {
       for (const key of changedKeys) {
         switch (key) {
+          case "homeDesign":
+            setHomeDesign(value.homeDesign);
+            break;
           case "cardLayout":
             setCardLayout(value.cardLayout);
             break;
@@ -280,6 +293,14 @@ export function SettingsForm() {
         <div className="pt-4">
           <Group title="Appearance">
             <Row
+              icon={House}
+              tint="from-orange-400 to-rose-600"
+              label="Home design"
+              value={HOME_DESIGN_LABELS[value.homeDesign].title}
+              changed={changedKeys.includes("homeDesign")}
+              onClick={() => setPanel("homeDesign")}
+            />
+            <Row
               icon={LayoutGrid}
               tint="from-sky-400 to-blue-600"
               label="Feed cards"
@@ -351,6 +372,10 @@ export function SettingsForm() {
             <Row icon={KeyRound} tint="from-neutral-400 to-neutral-600" label="Password" onClick={() => setPanel("password")} />
           </Group>
 
+          <Group title="Help">
+            <Row icon={MapIcon} tint="from-teal-400 to-emerald-600" label="How xivago works" href="/guide" />
+          </Group>
+
           <Group title="Legal">
             <Row icon={Shield} tint="from-blue-400 to-indigo-600" label="Privacy Policy" href="/privacy" />
             <Row icon={FileText} tint="from-slate-400 to-slate-600" label="Terms of Service" href="/terms" />
@@ -381,6 +406,7 @@ export function SettingsForm() {
         <div className="pt-4">
           <p className="mb-5 px-1 text-[13.5px] leading-relaxed text-neutral-400">{PANEL_INFO[panel].hint}</p>
 
+          {panel === "homeDesign" && <HomeDesignPicker value={value.homeDesign} onChange={(v) => update("homeDesign", v)} />}
           {panel === "cardLayout" && <CardLayoutPicker value={value.cardLayout} onChange={(v) => update("cardLayout", v)} />}
           {panel === "heroStyle" && <HeroStylePicker value={value.heroStyle} onChange={(v) => update("heroStyle", v)} />}
           {panel === "categoryIcons" && (
