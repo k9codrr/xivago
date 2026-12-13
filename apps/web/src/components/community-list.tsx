@@ -112,7 +112,7 @@ export function CommunityList({ onMembershipChange, layout: layoutProp, onLayout
     <div>
       <div className="mb-3 flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 light:text-neutral-500" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -179,7 +179,7 @@ export function CommunityList({ onMembershipChange, layout: layoutProp, onLayout
       )}
 
       <div ref={sentinelRef} className="flex justify-center py-4">
-        {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />}
+        {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />}
       </div>
     </div>
   );
@@ -198,14 +198,14 @@ function Cover({ src, width, className }: { src: string | null; width: number; c
     <img src={coverSrc(src, width)} alt="" loading="lazy" decoding="async" className={cn("object-cover", className)} />
   ) : (
     <span className={cn("grid place-items-center bg-gradient-to-br from-brand-400 to-brand-700", className)}>
-      <Users className="h-1/3 w-1/3 text-white/80" />
+      <Users className="h-1/3 w-1/3 text-white/80 light:text-black/80" />
     </span>
   );
 }
 
 function Stats({ c, className }: { c: CommunitySummary; className?: string }) {
   return (
-    <span className={cn("flex items-center gap-1 text-xs text-neutral-400", className)}>
+    <span className={cn("flex items-center gap-1 text-xs text-neutral-400 light:text-neutral-500", className)}>
       <Users className="h-3 w-3" />
       {formatCount(c.memberCount)} {c.memberCount === 1 ? "member" : "members"}
       <span aria-hidden>·</span>
@@ -239,7 +239,7 @@ function CommunityCard({ community: c, onMembershipChange }: ItemProps) {
         <span className="relative block aspect-[4/3] w-full">
           <Cover src={c.coverImage} width={480} className="absolute inset-0 h-full w-full" />
           <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
-          <span className="absolute bottom-2 left-2 right-2 line-clamp-2 text-sm font-semibold leading-tight text-white">
+          <span className="absolute bottom-2 left-2 right-2 line-clamp-2 text-sm font-semibold leading-tight text-white light:text-neutral-900">
             {c.name}
           </span>
         </span>

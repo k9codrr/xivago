@@ -102,14 +102,14 @@ export function TagPicker({
           {value.map((tag) => (
             <span
               key={tag}
-              className="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 py-1 pl-2.5 pr-1.5 text-xs font-medium text-white"
+              className="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 py-1 pl-2.5 pr-1.5 text-xs font-medium text-white light:border-black/15 light:bg-black/[0.06] light:text-neutral-900"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => toggle(tag)}
                 aria-label={`Remove ${tag}`}
-                className="rounded-full p-0.5 hover:bg-white/15"
+                className="rounded-full p-0.5 hover:bg-white/15 light:hover:bg-black/[0.09]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -122,7 +122,7 @@ export function TagPicker({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 text-sm text-neutral-400"
+        className="flex h-11 w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 text-sm text-neutral-400 light:border-black/10 light:bg-black/[0.04] light:text-neutral-500"
       >
         <span>{atLimit ? "Maximum tags selected" : "Add tags"}</span>
         <span className="flex items-center gap-2 text-xs">
@@ -132,8 +132,8 @@ export function TagPicker({
       </button>
 
       {open && (
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-          <div className="relative border-b border-white/10">
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.06] light:border-black/10 light:bg-black/[0.04]">
+          <div className="relative border-b border-white/10 light:border-black/10">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               autoFocus
@@ -148,7 +148,7 @@ export function TagPicker({
               }}
               placeholder={allowCustom ? `${placeholder.replace(/…$/, "")} or add your own…` : placeholder}
               aria-label="Search tags"
-              className="h-10 w-full bg-transparent pl-9 pr-9 text-sm text-neutral-100 outline-none placeholder:text-neutral-600"
+              className="h-10 w-full bg-transparent pl-9 pr-9 text-sm text-neutral-100 outline-none placeholder:text-neutral-600 light:text-neutral-900 light:placeholder:text-neutral-400"
             />
             {loading && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-neutral-500" />}
           </div>
@@ -159,7 +159,7 @@ export function TagPicker({
                   type="button"
                   onClick={addTyped}
                   disabled={!canAddTyped}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60 light:text-neutral-900 light:hover:bg-black/[0.03]"
                 >
                   <Plus className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">
@@ -183,14 +183,14 @@ export function TagPicker({
                     type="button"
                     onClick={() => toggle(tag)}
                     disabled={!selected && atLimit}
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-neutral-200 hover:bg-white/5 disabled:opacity-40"
+                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-neutral-200 hover:bg-white/5 disabled:opacity-40 light:text-neutral-800 light:hover:bg-black/[0.03]"
                   >
                     <span className="min-w-0 truncate">{tag}</span>
                     <span className="flex shrink-0 items-center gap-2">
                       {customOptions.includes(tag) && (
-                        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-neutral-400">community</span>
+                        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-neutral-400 light:bg-black/[0.06] light:text-neutral-500">community</span>
                       )}
-                      {selected && <Check className="h-4 w-4 shrink-0 text-white" />}
+                      {selected && <Check className="h-4 w-4 shrink-0 text-white light:text-neutral-900" />}
                     </span>
                   </button>
                 </li>

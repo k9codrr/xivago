@@ -89,19 +89,19 @@ export function ServiceAreaPicker({
               }}
               className={cn(
                 "relative flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-colors",
-                active ? "border-white/40 bg-white/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10",
+                active ? "border-white/40 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]",
               )}
             >
               <span
                 className={cn(
                   "grid h-9 w-9 place-items-center rounded-full",
-                  active ? "bg-white text-black" : "bg-white/[0.08] text-neutral-400",
+                  active ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.08] text-neutral-400 light:bg-black/5 light:text-neutral-500",
                 )}
               >
                 <Icon className="h-4 w-4" />
               </span>
               <span>
-                <span className="block text-sm font-semibold text-neutral-100">{SERVICE_AREA_TYPE_INFO[type].label}</span>
+                <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">{SERVICE_AREA_TYPE_INFO[type].label}</span>
                 <span className="mt-0.5 block text-[11.5px] leading-4 text-neutral-500">{SERVICE_AREA_TYPE_INFO[type].hint}</span>
               </span>
               {active && (
@@ -119,7 +119,7 @@ export function ServiceAreaPicker({
           <Section key="nearby">
             <LocationPicker value={place} onChange={onPlaceChange} />
             <div>
-              <p className="mb-2 text-xs font-semibold text-neutral-300">How far do you travel?</p>
+              <p className="mb-2 text-xs font-semibold text-neutral-300 light:text-neutral-700">How far do you travel?</p>
               <div className="flex flex-wrap gap-2">
                 {SERVICE_RADIUS_CHOICES.map((km) => (
                   <Chip key={km} active={value.radiusKm === km} onClick={() => set({ radiusKm: km })}>
@@ -139,7 +139,7 @@ export function ServiceAreaPicker({
           <Section key="regions">
             {value.areas.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold text-neutral-300">
+                <p className="mb-2 text-xs font-semibold text-neutral-300 light:text-neutral-700">
                   You cover <span className="text-neutral-500">({value.areas.length}/{MAX_SERVICE_AREAS})</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ export function ServiceAreaPicker({
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
                         onClick={() => toggleArea(a)}
-                        className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black"
+                        className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black light:bg-neutral-900 light:text-white"
                       >
                         <span className="text-[10px] font-bold uppercase text-black/45">{AREA_KIND_LABEL[a.kind]}</span>
                         {a.name}
@@ -168,7 +168,7 @@ export function ServiceAreaPicker({
             <RegionSearch onPick={toggleArea} picked={value.areas} />
 
             <div>
-              <p className="mb-2 text-xs font-semibold text-neutral-300">Or tap whole states</p>
+              <p className="mb-2 text-xs font-semibold text-neutral-300 light:text-neutral-700">Or tap whole states</p>
               <div className="-mx-1 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto px-1 pb-1">
                 {INDIA_STATES.map((name) => {
                   const area: ServiceArea = { kind: "STATE", name };
@@ -233,7 +233,7 @@ function RegionSearch({ onPick, picked }: { onPick: (a: ServiceArea) => void; pi
 
   return (
     <div className="space-y-1.5">
-      <div className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 focus-within:ring-2 focus-within:ring-white/30">
+      <div className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 focus-within:ring-2 focus-within:ring-white/30 light:border-black/10 light:bg-black/[0.04] light:focus-within:ring-black/20">
         <Search className="h-4 w-4 shrink-0 text-neutral-500" />
         <input
           value={q}
@@ -241,7 +241,7 @@ function RegionSearch({ onPick, picked }: { onPick: (a: ServiceArea) => void; pi
           placeholder="Search a city, district or state"
           autoComplete="off"
           inputMode="search"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-100 outline-none placeholder:text-neutral-600"
+          className="min-w-0 flex-1 bg-transparent text-[15px] text-neutral-100 outline-none placeholder:text-neutral-600 light:text-neutral-900 light:placeholder:text-neutral-400"
         />
         {searching && <Loader2 className="h-4 w-4 animate-spin text-neutral-500" />}
       </div>
@@ -249,7 +249,7 @@ function RegionSearch({ onPick, picked }: { onPick: (a: ServiceArea) => void; pi
         <p className="px-1 text-xs text-neutral-500">No Indian city, district or state found. Try another spelling.</p>
       )}
       {hits && hits.length > 0 && (
-        <ul className="overflow-hidden rounded-xl border border-white/5 bg-white/[0.04]">
+        <ul className="overflow-hidden rounded-xl border border-white/5 bg-white/[0.04] light:border-black/5 light:bg-black/[0.02]">
           {hits.map((h) => {
             const area: ServiceArea = {
               kind: h.areaKind ?? "CITY",
@@ -267,13 +267,13 @@ function RegionSearch({ onPick, picked }: { onPick: (a: ServiceArea) => void; pi
                     onPick(area);
                     setQ("");
                   }}
-                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-white/5"
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-white/5 light:active:bg-black/[0.03]"
                 >
-                  <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold uppercase text-neutral-400">
+                  <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold uppercase text-neutral-400 light:bg-black/5 light:text-neutral-500">
                     {AREA_KIND_LABEL[area.kind]}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-neutral-100">{h.name}</span>
+                    <span className="block truncate text-sm text-neutral-100 light:text-neutral-900">{h.name}</span>
                     {h.secondary && <span className="block truncate text-[11.5px] text-neutral-500">{h.secondary}</span>}
                   </span>
                   {on ? <Check className="h-4 w-4 text-emerald-400" /> : <Plus className="h-4 w-4 text-neutral-500" />}
@@ -294,7 +294,7 @@ function Section({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.18 }}
-      className="space-y-4 rounded-2xl border border-white/5 bg-white/[0.03] p-3.5"
+      className="space-y-4 rounded-2xl border border-white/5 bg-white/[0.03] p-3.5 light:border-black/5 light:bg-black/[0.02]"
     >
       {children}
     </motion.div>
@@ -302,7 +302,7 @@ function Section({ children }: { children: React.ReactNode }) {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs leading-5 text-neutral-400">{children}</p>;
+  return <p className="text-xs leading-5 text-neutral-400 light:text-neutral-500">{children}</p>;
 }
 
 function Chip({
@@ -327,7 +327,7 @@ function Chip({
       className={cn(
         "rounded-xl border font-semibold transition-colors",
         small ? "px-2.5 py-1.5 text-xs" : "px-3 py-2 text-sm",
-        active ? "border-white bg-white text-black" : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10",
+        active ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white" : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]",
       )}
     >
       {children}
@@ -338,11 +338,11 @@ function Chip({
 function OnlineToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
     <label className="flex w-full cursor-pointer items-center gap-3 text-left">
-      <span className={cn("grid h-8 w-8 place-items-center rounded-full", on ? "bg-white text-black" : "bg-white/[0.08] text-neutral-500")}>
+      <span className={cn("grid h-8 w-8 place-items-center rounded-full", on ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.08] text-neutral-500 light:bg-black/5")}>
         <Wifi className="h-4 w-4" />
       </span>
       <span className="flex-1">
-        <span className="block text-sm font-semibold text-neutral-100">Also available online</span>
+        <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">Also available online</span>
         <span className="block text-[11.5px] text-neutral-500">Calls, chat or remote work too</span>
       </span>
       <Switch

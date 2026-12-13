@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { IndianRupee, Loader2, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { SheetGlass } from "@/components/ui/apple-glass";
 
 interface MakeOfferDrawerProps {
   open: boolean;
@@ -68,28 +69,29 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 38 }}
           >
+            <SheetGlass />
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
-              <h3 className="text-[18px] font-semibold text-white">Make an offer</h3>
-              <button type="button" onClick={onClose} aria-label="Close" className="liquid-glass-btn rounded-full p-1.5 text-white/80 active:scale-90">
+              <h3 className="text-[18px] font-semibold text-white light:text-neutral-900">Make an offer</h3>
+              <button type="button" onClick={onClose} aria-label="Close" className="liquid-glass-btn rounded-full p-1.5 text-white/80 active:scale-90 light:text-black/80">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {recipientName && (
-              <p className="px-5 text-[13px] text-white/50">
+              <p className="px-5 text-[13px] text-white/50 light:text-black/50">
                 Send a proposed price to {recipientName}
               </p>
             )}
 
             <div className="space-y-3 px-5 py-4">
-              <div className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-3 ring-1 ring-white/10 focus-within:ring-brand-500">
+              <div className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-3 ring-1 ring-white/10 focus-within:ring-brand-500 light:bg-black/5 light:ring-black/10">
                 <IndianRupee className="h-5 w-5 text-[#30D158]" />
                 <input
                   type="number"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder="Your proposed price"
-                  className="min-w-0 flex-1 bg-transparent text-[17px] font-semibold text-white outline-none placeholder:text-white/30"
+                  className="min-w-0 flex-1 bg-transparent text-[17px] font-semibold text-white outline-none placeholder:text-white/30 light:text-neutral-900 light:placeholder:text-black/30"
                   inputMode="decimal"
                 />
               </div>
@@ -99,7 +101,7 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Add a note (optional)"
                 rows={2}
-                className="w-full rounded-xl bg-white/[0.08] px-3.5 py-3 text-[15px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500"
+                className="w-full rounded-xl bg-white/[0.08] px-3.5 py-3 text-[15px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500 light:bg-black/5 light:text-neutral-900 light:ring-black/10 light:placeholder:text-black/30"
               />
             </div>
 
@@ -110,7 +112,7 @@ export function MakeOfferDrawer({ open, onClose, demandId, recipientName }: Make
                 disabled={sending || !price}
                 className={cn(
                   "flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] text-[17px] font-semibold transition active:scale-[0.98]",
-                  price ? "bg-brand-600 text-white" : "bg-white/[0.08] text-white/30",
+                  price ? "bg-brand-600 text-white" : "bg-white/[0.08] text-white/30 light:bg-black/5 light:text-black/30",
                 )}
               >
                 {sending ? (

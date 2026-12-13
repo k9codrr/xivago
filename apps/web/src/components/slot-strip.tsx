@@ -209,11 +209,11 @@ export function SlotStrip({
   // Render when maxSlots > 5 (expanded capacity banner + slot holders)
   return (
     <>
-      <div className="rounded-2xl border border-neutral-800 bg-neutral-950/80 p-3.5 space-y-3">
+      <div className="rounded-2xl border border-neutral-800 bg-neutral-950/80 p-3.5 space-y-3 light:border-neutral-200 light:bg-neutral-50/80">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-amber-400" />
-            <span className="text-xs font-semibold text-white">
+            <span className="text-xs font-semibold text-white light:text-neutral-900">
               {bids.length} / {maxSlots} Bidders Joined
             </span>
           </div>
@@ -223,7 +223,7 @@ export function SlotStrip({
         </div>
 
         {/* Progress bar */}
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-800">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-800 light:bg-neutral-100">
           <div
             className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
             style={{ width: `${Math.min(100, Math.round((bids.length / maxSlots) * 100))}%` }}
@@ -250,7 +250,7 @@ export function SlotStrip({
                   <img
                     src={holder.bidder.avatarUrl}
                     alt={holder.bidder.name}
-                    className="h-7 w-7 rounded-full object-cover ring-1 ring-neutral-700"
+                    className="h-7 w-7 rounded-full object-cover ring-1 ring-neutral-700 light:ring-neutral-300"
                   />
                 ) : (
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400/20 text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/30">
@@ -260,7 +260,7 @@ export function SlotStrip({
               </button>
             ))}
             {bids.length > 10 && (
-              <span className="text-[11px] font-medium text-neutral-400 pl-1">
+              <span className="text-[11px] font-medium text-neutral-400 pl-1 light:text-neutral-500">
                 +{bids.length - 10} more
               </span>
             )}

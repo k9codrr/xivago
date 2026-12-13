@@ -56,8 +56,6 @@ export default function Explore() {
           header={
             /* Shared top bar: avatar (side menu) · logo · search + notifications */
             <AppHeader
-              /* This page pins its own search bar */
-              dockSearchOnScroll={false}
               user={{
                 name: displayName,
                 handle: (displayName || "user").toLowerCase().replace(/\s+/g, ""),
@@ -90,9 +88,9 @@ export default function Explore() {
           />
         )}
 
-        {/* ============ STICKY SEARCH ============ */}
-        {/* Search drawer opens from the header search button (tap, or double fast pull-down) */}
-        <div className="sticky top-[max(env(safe-area-inset-top),0.5rem)] z-30 mt-10 flex justify-center">
+        {/* ============ SEARCH ============ */}
+        {/* The header search docks under the notch on scroll, so this pill no longer pins */}
+        <div className="relative z-10 mt-10 flex justify-center">
           <Link
             href="/search"
             data-search-origin="pill"
@@ -107,13 +105,10 @@ export default function Explore() {
         <section className="mt-12 px-5">
           <SectionHeader title="Find the right person" />
 
-          <Card href="/" className="h-[128px] px-5 py-5">
+          <Card href="/" className="h-[118px] px-5 py-5">
             <CardTitle>Open requests</CardTitle>
             <CardSub className="mt-1.5 max-w-[60%]">See what people need today, newest first.</CardSub>
-            <p className="relative z-10 mt-3 flex items-center gap-1.5 text-[13px] font-medium text-[#30D158]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#30D158]" />
-              Open right now
-            </p>
+            
             <Icon3D src="fire" className="right-4 top-1/2 h-[84px] w-[84px] -translate-y-1/2 rotate-[8deg]" />
           </Card>
 
@@ -258,7 +253,7 @@ function Card({ href, className, children }: { href: string; className?: string;
     <Link
       href={href}
       className={cn(
-        "press relative block overflow-hidden rounded-[24px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06]",
+        "press relative block overflow-hidden rounded-[16px] bg-[#080808] ring-1 ring-inset ring-[#262626]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
         className,
       )}

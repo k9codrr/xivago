@@ -104,7 +104,7 @@ export function ImageUploadField({ kind, value, onChange, label, shape = "circle
         )}
         {uploading && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <Loader2 className="h-5 w-5 animate-spin text-white" />
+            <Loader2 className="h-5 w-5 animate-spin text-white light:text-neutral-900" />
           </span>
         )}
       </button>
@@ -119,7 +119,7 @@ export function ImageUploadField({ kind, value, onChange, label, shape = "circle
         >
           {preview ? "Change photo" : "Upload photo"}
         </button>
-        <p className="text-xs text-neutral-400">JPEG, PNG or WEBP, up to 5MB.</p>
+        <p className="text-xs text-neutral-400 light:text-neutral-500">JPEG, PNG or WEBP, up to 5MB.</p>
       </div>
 
       <input

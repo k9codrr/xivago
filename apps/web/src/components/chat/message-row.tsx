@@ -90,7 +90,7 @@ export function Bubble({
               onOpenMedia?.(a.id);
             }}
             className={cn(
-              "relative block overflow-hidden bg-[#111]",
+              "relative block overflow-hidden bg-[#111] light:bg-white",
               tall ? "w-full" : "aspect-square",
               visuals.length === 3 && i === 0 && "col-span-2 aspect-[2/1]",
             )}
@@ -142,14 +142,14 @@ export function Bubble({
   return (
     <div
       className={cn(
-        "relative overflow-hidden text-[15.5px] leading-[21px] text-white",
+        "relative overflow-hidden text-[15.5px] leading-[21px] text-white light:text-neutral-900",
         radius,
-        isMine ? "bg-gradient-to-br from-[#3B7BF8] to-[#2456E0]" : "bg-[#232326]",
+        isMine ? "bg-gradient-to-br from-[#3B7BF8] to-[#2456E0]" : "bg-[#232326] light:bg-neutral-100",
         (visuals.length > 0 || demandLink) && "w-[min(72vw,300px)]",
       )}
     >
       {m.forwarded && !deleted && (
-        <p className={cn("flex items-center gap-1 px-3 pt-2 text-[12.5px] italic", isMine ? "text-white/75" : "text-white/55")}>
+        <p className={cn("flex items-center gap-1 px-3 pt-2 text-[12.5px] italic", isMine ? "text-white/75 light:text-black/75" : "text-white/55 light:text-black/55")}>
           <Forward className="h-3.5 w-3.5" /> Forwarded
         </p>
       )}
@@ -163,13 +163,13 @@ export function Bubble({
           }}
           className={cn(
             "mx-1.5 mt-1.5 flex w-[calc(100%-12px)] min-w-[140px] flex-col rounded-[12px] border-l-[3px] px-2.5 py-1.5 text-left",
-            isMine ? "border-white/80 bg-black/15" : "border-[#64A8FF] bg-white/[0.06]",
+            isMine ? "border-white/80 bg-black/15" : "border-[#64A8FF] bg-white/[0.06] light:bg-black/[0.04]",
           )}
         >
-          <span className={cn("text-[12.5px] font-semibold", isMine ? "text-white" : "text-[#64A8FF]")}>
+          <span className={cn("text-[12.5px] font-semibold", isMine ? "text-white light:text-neutral-900" : "text-[#64A8FF]")}>
             {m.replyTo.senderId === myId ? "You" : peerName}
           </span>
-          <span className="line-clamp-2 text-[13px] leading-[17px] text-white/75 [overflow-wrap:anywhere]">
+          <span className="line-clamp-2 text-[13px] leading-[17px] text-white/75 [overflow-wrap:anywhere] light:text-black/75">
             {m.replyTo.deletedAt ? "Deleted message" : m.replyTo.text || "📷 Media"}
           </span>
         </button>
@@ -184,14 +184,14 @@ export function Bubble({
           target="_blank"
           rel="noreferrer noopener"
           onClick={(e) => e.stopPropagation()}
-          className={cn("mx-1.5 mt-1.5 flex items-center gap-2.5 rounded-[12px] px-2.5 py-2", isMine ? "bg-black/15" : "bg-white/[0.06]")}
+          className={cn("mx-1.5 mt-1.5 flex items-center gap-2.5 rounded-[12px] px-2.5 py-2", isMine ? "bg-black/15" : "bg-white/[0.06] light:bg-black/[0.04]")}
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#FF453A] text-[10px] font-bold">
             {a.contentType === "application/pdf" ? "PDF" : <FileText className="h-5 w-5" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-medium">{decodeURIComponent(a.url.split("/").pop()?.split("?")[0] ?? "Document")}</span>
-            <span className="block text-[12px] text-white/60">Tap to open</span>
+            <span className="block text-[12px] text-white/60 light:text-black/60">Tap to open</span>
           </span>
         </a>
       ))}
@@ -200,7 +200,7 @@ export function Bubble({
 
       <div className={cn("relative px-3 pb-[7px]", m.replyTo || m.forwarded || visuals.length || docs.length || demandLink ? "pt-1" : "pt-[7px]")}>
         {deleted ? (
-          <p className="flex items-center gap-1.5 italic text-white/60">
+          <p className="flex items-center gap-1.5 italic text-white/60 light:text-black/60">
             <Ban className="h-4 w-4" /> {isMine ? "You deleted this message" : "This message was deleted"}
             <span aria-hidden className={cn("inline-block", isMine ? "w-[48px]" : "w-[44px]")} />
           </p>
@@ -211,7 +211,7 @@ export function Bubble({
             <span aria-hidden className={cn("inline-block h-3", isMine ? "w-[66px]" : "w-[46px]")} />
           </p>
         )}
-        <span className={cn("absolute bottom-[5px] right-2.5 text-[11px]", isMine ? "text-white/70" : "text-white/45")}>{time}</span>
+        <span className={cn("absolute bottom-[5px] right-2.5 text-[11px]", isMine ? "text-white/70 light:text-black/70" : "text-white/45 light:text-black/45")}>{time}</span>
       </div>
     </div>
   );
@@ -322,7 +322,7 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
       {/* Reply arrow revealed by the swipe */}
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute left-3 top-1/2 -mt-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white"
+        className="pointer-events-none absolute left-3 top-1/2 -mt-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white light:bg-black/[0.06] light:text-neutral-900"
         style={{ opacity: iconOpacity, scale: iconScale }}
       >
         <Reply className="h-4 w-4" />
@@ -371,9 +371,9 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 600, damping: 22 }}
               className={cn(
-                "absolute -bottom-3.5 z-[2] flex items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[14px] leading-5 ring-2 ring-black",
+                "absolute -bottom-3.5 z-[2] flex items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[14px] leading-5 ring-2 ring-black light:ring-white",
                 isMine ? "right-3" : "left-3",
-                mine ? "bg-[#1d3557]" : "bg-[#2a2a2e]",
+                mine ? "bg-[#1d3557]" : "bg-[#2a2a2e] light:bg-neutral-100",
               )}
             >
               {reactions.slice(0, 3).map(([emoji]) => (
@@ -381,7 +381,7 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
                   {emoji}
                 </motion.span>
               ))}
-              {m.reactions.length > 1 && <span className="pl-0.5 text-[11px] font-semibold text-white/70">{m.reactions.length}</span>}
+              {m.reactions.length > 1 && <span className="pl-0.5 text-[11px] font-semibold text-white/70 light:text-black/70">{m.reactions.length}</span>}
             </motion.button>
           )}
         </AnimatePresence>

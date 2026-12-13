@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, MapPin, RotateCcw, Wallet, X } from "lucide-react";
+import { Check, MapPin, RotateCcw, Wallet, X } from "lucide-react";
 import { CountdownBadge } from "@/components/countdown-badge";
 import { PriorityBadge } from "@/components/priority-badge";
 import { formatBudgetRange } from "@/lib/money";
@@ -31,7 +30,6 @@ function saveDismissed(ids: Set<string>) {
 const SWIPE_SPRING = { type: "spring", stiffness: 320, damping: 26, mass: 0.9 } as const;
 
 export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
-  const router = useRouter();
   const [dismissed, setDismissed] = React.useState<Set<string>>(loadDismissed);
   const [dragX, setDragX] = React.useState(0);
   const [exitDir, setExitDir] = React.useState<"left" | "right" | null>(null);
@@ -109,18 +107,18 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto h-[460px] w-full max-w-sm animate-pulse rounded-[30px] bg-[#1C1C1E]" />
+      <div className="mx-auto h-[460px] w-full max-w-sm animate-pulse rounded-[30px] bg-[#1C1C1E] light:bg-white" />
     );
   }
 
   if (!top) {
     return (
-      <div className="flex flex-col items-center rounded-[22px] bg-[#1C1C1E] px-8 py-10 text-center">
+      <div className="flex flex-col items-center rounded-[22px] bg-[#1C1C1E] px-8 py-10 text-center light:bg-white">
         <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#30D158]/15">
           <Check className="h-7 w-7 text-[#30D158]" strokeWidth={2.5} />
         </span>
-        <p className="text-[17px] font-semibold tracking-[-0.01em] text-white">You&apos;re All Caught Up</p>
-        <p className="mt-1.5 max-w-[260px] text-[13px] leading-snug text-[#EBEBF5]/60">
+        <p className="text-[17px] font-semibold tracking-[-0.01em] text-white light:text-neutral-900">You&apos;re All Caught Up</p>
+        <p className="mt-1.5 max-w-[260px] text-[13px] leading-snug text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
           No new requests to show. Check back later or review the ones you skipped.
         </p>
         <button
@@ -147,7 +145,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
           {deck[1] && (
             <motion.div
               key={deck[1].id}
-              className="absolute inset-0 overflow-hidden rounded-[30px] bg-[#2C2C2E] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+              className="absolute inset-0 overflow-hidden rounded-[30px] bg-[#2C2C2E] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] light:bg-neutral-100"
               initial={{ scale: 0.9, y: 28, opacity: 0.5 }}
               animate={{ scale: 0.94, y: 16, opacity: 1 }}
               transition={SWIPE_SPRING}
@@ -180,7 +178,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
             }
             transition={SWIPE_SPRING}
             whileTap={{ cursor: "grabbing" }}
-            className="absolute inset-0 flex cursor-grab select-none flex-col justify-between overflow-hidden rounded-[30px] bg-gradient-to-br from-[#2C2C2E] via-[#1C1C1E] to-black p-5 text-white shadow-[0_30px_60px_-12px_rgba(0,0,0,0.9)]"
+            className="absolute inset-0 flex cursor-grab select-none flex-col justify-between overflow-hidden rounded-[30px] bg-gradient-to-br from-[#2C2C2E] via-[#1C1C1E] to-black p-5 text-white shadow-[0_30px_60px_-12px_rgba(0,0,0,0.9)] light:from-white light:via-white light:to-neutral-50"
           >
             {top.mediaUrls?.[0] && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -220,7 +218,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
 
             <div className="relative z-10">
               {top.subCategoryName && (
-                <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/60">
+                <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/60 light:text-black/60">
                   {top.subCategoryName}
                 </p>
               )}
@@ -235,24 +233,24 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
                   </span>
                 )}
                 {top.author.location && (
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white/85 backdrop-blur-xl">
+                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white/85 backdrop-blur-xl light:border-black/15 light:bg-black/[0.06] light:text-black/85">
                     <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{top.author.location}</span>
                   </span>
                 )}
               </div>
 
-              <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-4">
+              <div className="mt-4 flex items-center gap-3 border-t border-white/10 pt-4 light:border-black/10">
                 {top.author.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={top.author.avatarUrl} alt="" draggable={false} className="h-10 w-10 rounded-full object-cover ring-2 ring-white/20" />
+                  <img src={top.author.avatarUrl} alt="" draggable={false} className="h-10 w-10 rounded-full object-cover ring-2 ring-white/20 light:ring-black/20" />
                 ) : (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white backdrop-blur">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white backdrop-blur light:bg-black/[0.09] light:text-neutral-900">
                     {top.author.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
                 <div className="min-w-0 leading-tight">
                   <p className="truncate text-[15px] font-semibold">{top.author.name}</p>
-                  <p className="truncate text-[13px] text-white/55">
+                  <p className="truncate text-[13px] text-white/55 light:text-black/55">
                     {top.author.companyName ?? "Request author"}
                   </p>
                 </div>
@@ -272,7 +270,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
             topCardRef.current = top.id;
             commit("left");
           }}
-          className="flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.12] bg-[#1C1C1E]/80 text-[#FF453A] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+          className="flex h-16 w-16 items-center justify-center rounded-full border border-white/[0.12] bg-[#1C1C1E]/80 text-[#FF453A] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_30px_rgba(0,0,0,0.6)] backdrop-blur-2xl light:border-black/[0.12] light:bg-white/80"
         >
           <X className="h-7 w-7" strokeWidth={2.75} />
         </motion.button>
@@ -291,7 +289,7 @@ export function SwipeDemandDeck({ filters = {} }: { filters?: FeedFilters }) {
         </motion.button>
       </div>
 
-      <p className="mt-4 text-[12px] text-[#EBEBF5]/45">
+      <p className="mt-4 text-[12px] text-[#EBEBF5]/45 light:text-[#3C3C43]/45">
         Swipe right to save · Swipe left to skip
       </p>
     </div>

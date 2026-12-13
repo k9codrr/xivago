@@ -181,7 +181,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
           </svg>
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute ring-2 ring-white/70"
+            className="pointer-events-none absolute ring-2 ring-white/70 light:ring-black/20"
             style={{ borderRadius: radius }}
             initial={false}
             animate={{
@@ -196,7 +196,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
           <AnimatePresence mode="wait">
             <motion.div
               key={step.id}
-              className="absolute rounded-2xl bg-neutral-900 p-4 text-white shadow-2xl ring-1 ring-white/10"
+              className="absolute rounded-2xl bg-neutral-900 p-4 text-white shadow-2xl ring-1 ring-white/10 light:bg-white light:text-neutral-900 light:ring-black/10"
               style={cardStyle}
               initial={{ opacity: 0, y: below ? -6 : 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -219,7 +219,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
                 ).map(([k, v]) => (
                   <div key={k} className="flex gap-2.5">
                     <dt className="w-9 shrink-0 text-neutral-500">{k}</dt>
-                    <dd className="text-neutral-200">{v}</dd>
+                    <dd className="text-neutral-200 light:text-neutral-800">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -235,7 +235,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
                   <button
                     type="button"
                     onClick={back}
-                    className="h-9 rounded-full px-3.5 text-[14px] text-neutral-300 ring-1 ring-white/10 active:opacity-70"
+                    className="h-9 rounded-full px-3.5 text-[14px] text-neutral-300 ring-1 ring-white/10 active:opacity-70 light:text-neutral-700 light:ring-black/10"
                   >
                     Back
                   </button>
@@ -243,7 +243,7 @@ export function AppTour({ onDone }: { onDone: () => void }) {
                 <button
                   type="button"
                   onClick={next}
-                  className="h-9 rounded-full bg-white px-4 text-[14px] font-semibold text-black active:scale-[0.97]"
+                  className="h-9 rounded-full bg-white px-4 text-[14px] font-semibold text-black active:scale-[0.97] light:bg-neutral-900 light:text-white"
                 >
                   {i === steps.length - 1 ? "Done" : "Next"}
                 </button>

@@ -30,14 +30,14 @@ export function FinePrint({
   onDark?: boolean;
 }) {
   const em = onDark
-    ? "font-medium text-neutral-300"
+    ? "font-medium text-neutral-300 light:text-neutral-700"
     : "font-medium text-neutral-700 dark:text-neutral-300";
   return (
     <p
       className={cn(
         "text-[12.5px] leading-[1.55] text-neutral-500 [&_a]:text-neutral-700 dark:[&_a]:text-neutral-300 [&_a]:underline [&_a]:decoration-neutral-400 dark:[&_a]:decoration-neutral-600 [&_a]:underline-offset-2",
         inset && "px-4",
-        onDark && "[&_a]:text-neutral-300 [&_a]:decoration-neutral-600",
+        onDark && "[&_a]:text-neutral-300 [&_a]:decoration-neutral-600 light:[&_a]:text-neutral-700",
         className,
       )}
     >

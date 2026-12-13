@@ -63,7 +63,7 @@ interface Dashboard {
   placements: Placement[];
 }
 
-const CARD = "rounded-[22px] bg-[#1C1C1E] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]";
+const CARD = "rounded-[22px] bg-[#1C1C1E] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] light:bg-white";
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -102,32 +102,32 @@ export default function FeaturedDashboardPage() {
 
   return (
     <main
-      className="min-h-dvh bg-black px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-white antialiased"
+      className="min-h-dvh bg-black px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-white antialiased light:bg-neutral-50 light:text-neutral-900"
     >
       <Link
         href="/"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.08]"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.08] light:border-black/[0.14] light:bg-black/5"
         aria-label="Back"
       >
         <ChevronLeft className="h-5 w-5" />
       </Link>
       <h1 className="mt-5 text-[34px] font-bold leading-[1.1] tracking-[-0.025em]">Feature a post</h1>
-      <p className="mt-1 text-[15px] text-[#EBEBF5]/60">
+      <p className="mt-1 text-[15px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
         Win the home hero or a ranked spot in your category.
       </p>
 
       {error && <p className="mt-6 text-[15px] text-[#FF453A]">{error}</p>}
       {!data && !error && (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-6 w-6 animate-spin text-[#EBEBF5]/60" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
         </div>
       )}
 
       {data && !data.enabled && (
         <div className={cn(CARD, "mt-6 text-center")}>
-          <Lock className="mx-auto mb-2 h-6 w-6 text-[#EBEBF5]/60" />
+          <Lock className="mx-auto mb-2 h-6 w-6 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
           <p className="font-semibold">Featured listings are paused</p>
-          <p className="mt-1 text-[13px] text-[#EBEBF5]/60">The home hero is showing top listings for now. Check back soon.</p>
+          <p className="mt-1 text-[13px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">The home hero is showing top listings for now. Check back soon.</p>
         </div>
       )}
 
@@ -135,13 +135,13 @@ export default function FeaturedDashboardPage() {
         <>
           <div className={cn(CARD, "mt-6 flex items-center justify-between")}>
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55">Bidding closes in</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">Bidding closes in</p>
               <p className="text-[22px] font-bold">{closesIn}</p>
-              <p className="text-[12px] text-[#EBEBF5]/55">
+              <p className="text-[12px] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">
                 Open {fmtDate(data.cycle.startsAt)} – {fmtDate(data.cycle.endsAt)}
               </p>
             </div>
-            <Link href="/checkout" className="flex items-center gap-1.5 rounded-full bg-[#2C2C2E] px-3 py-2 text-[14px] font-semibold">
+            <Link href="/checkout" className="flex items-center gap-1.5 rounded-full bg-[#2C2C2E] px-3 py-2 text-[14px] font-semibold light:bg-neutral-100">
               <Coins className="h-4 w-4 text-[#FFD60A]" /> {data.balance}
             </Link>
           </div>
@@ -152,7 +152,7 @@ export default function FeaturedDashboardPage() {
 
           <h2 className="mb-3 mt-8 text-[22px] font-bold tracking-[-0.02em]">Your posts</h2>
           {data.demands.length === 0 ? (
-            <div className={cn(CARD, "text-center text-[14px] text-[#EBEBF5]/60")}>
+            <div className={cn(CARD, "text-center text-[14px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60")}>
               You have no open posts.{" "}
               <Link href="/post" className="font-semibold text-brand-400">
                 Post a request
@@ -244,7 +244,7 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
           <img src={demand.cover} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
         )}
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">
             {demand.nicheName} · {niche?.mode === "AUCTION" ? "Sealed auction" : "Fixed price"}
           </p>
           <p className="line-clamp-2 text-[14px] font-medium leading-snug">{demand.summary}</p>
@@ -252,9 +252,9 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
       </div>
 
       {blocked ? (
-        <p className="mt-3 text-[13px] text-[#EBEBF5]/55">{blocked}</p>
+        <p className="mt-3 text-[13px] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">{blocked}</p>
       ) : nicheBid && !bidHere ? (
-        <p className="mt-3 text-[13px] text-[#EBEBF5]/55">
+        <p className="mt-3 text-[13px] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">
           You already have a bid in {demand.nicheName} on another post. Placing one here moves it.
         </p>
       ) : null}
@@ -277,7 +277,7 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
                 min={niche.reservePrice}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="h-11 min-w-0 flex-1 rounded-full bg-[#2C2C2E] px-4 text-[15px] outline-none"
+                className="h-11 min-w-0 flex-1 rounded-full bg-[#2C2C2E] px-4 text-[15px] outline-none light:bg-neutral-100"
                 placeholder={`Min ${niche.reservePrice}`}
               />
               <button
@@ -293,7 +293,7 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
               <button
                 disabled={busy || (niche.heroTaken && !bidHere?.wantsHero) || bidHere?.wantsHero}
                 onClick={() => submit({ wantsHero: true })}
-                className="flex h-14 flex-col items-center justify-center rounded-2xl bg-white text-black disabled:opacity-40"
+                className="flex h-14 flex-col items-center justify-center rounded-2xl bg-white text-black disabled:opacity-40 light:bg-neutral-900 light:text-white"
               >
                 <span className="flex items-center gap-1 text-[14px] font-semibold">
                   <Crown className="h-4 w-4" /> Hero
@@ -303,12 +303,12 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
               <button
                 disabled={busy || (niche.rankedLeft === 0 && !(bidHere && !bidHere.wantsHero)) || (bidHere != null && !bidHere.wantsHero)}
                 onClick={() => submit({ wantsHero: false })}
-                className="flex h-14 flex-col items-center justify-center rounded-2xl bg-[#2C2C2E] disabled:opacity-40"
+                className="flex h-14 flex-col items-center justify-center rounded-2xl bg-[#2C2C2E] disabled:opacity-40 light:bg-neutral-100"
               >
                 <span className="flex items-center gap-1 text-[14px] font-semibold">
                   <ListOrdered className="h-4 w-4" /> Ranked
                 </span>
-                <span className="text-[12px] text-[#EBEBF5]/70">
+                <span className="text-[12px] text-[#EBEBF5]/70 light:text-[#3C3C43]/70">
                   {niche.rankedLeft === 0 ? "Sold out" : `${niche.rankedPrice} credits · ${niche.rankedLeft} left`}
                 </span>
               </button>
@@ -316,7 +316,7 @@ function BidCard({ demand, data, onChange }: { demand: MyDemand; data: Dashboard
           )}
 
           {niche.mode === "AUCTION" && (
-            <p className="mt-2 text-[12px] leading-snug text-[#EBEBF5]/50">
+            <p className="mt-2 text-[12px] leading-snug text-[#EBEBF5]/50 light:text-[#3C3C43]/50">
               Bids are sealed. Winners pay just above the next bid (min {niche.reservePrice}), and the rest of the hold comes
               back when the auction closes. Ranking also weighs your rating and past click-through.
             </p>
@@ -365,7 +365,7 @@ function PlacementCard({ p }: { p: Placement }) {
     <div className={CARD}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">
             {p.niche.name} · {fmtDate(p.cycle.startsAt)} – {fmtDate(p.cycle.endsAt)}
           </p>
           <Link href={`/demands/${p.demand.id}`} className="line-clamp-1 text-[14px] font-medium">
@@ -375,7 +375,7 @@ function PlacementCard({ p }: { p: Placement }) {
         <span
           className={cn(
             "shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold",
-            p.status === "ACTIVE" ? "bg-[#30D158]/20 text-[#30D158]" : "bg-[#2C2C2E] text-[#EBEBF5]/60",
+            p.status === "ACTIVE" ? "bg-[#30D158]/20 text-[#30D158]" : "bg-[#2C2C2E] text-[#EBEBF5]/60 light:bg-neutral-100 light:text-[#3C3C43]/60",
           )}
         >
           {status}
@@ -388,13 +388,13 @@ function PlacementCard({ p }: { p: Placement }) {
           ["CTR", `${ctr}%`],
           ["Leads", p.leads],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-[#2C2C2E] py-2">
+          <div key={label} className="rounded-xl bg-[#2C2C2E] py-2 light:bg-neutral-100">
             <p className="text-[17px] font-bold">{value}</p>
-            <p className="text-[11px] text-[#EBEBF5]/55">{label}</p>
+            <p className="text-[11px] text-[#EBEBF5]/55 light:text-[#3C3C43]/55">{label}</p>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-[#EBEBF5]/50">Paid {p.pricePaid} credits</p>
+      <p className="mt-2 text-[12px] text-[#EBEBF5]/50 light:text-[#3C3C43]/50">Paid {p.pricePaid} credits</p>
     </div>
   );
 }

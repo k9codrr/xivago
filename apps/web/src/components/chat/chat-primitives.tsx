@@ -25,7 +25,7 @@ export function MessageTicks({
   /** Sits on top of a photo: use white for the unread states so it stays visible. */
   onMedia?: boolean;
 }) {
-  const grey = onMedia ? "text-white/90" : "text-white/55";
+  const grey = onMedia ? "text-white/90 light:text-black/90" : "text-white/55 light:text-black/55";
   if (pending) return <Clock3 aria-label="Sending" className={cn("h-3 w-3", grey, className)} strokeWidth={2.4} />;
   if (readAt) return <CheckCheck aria-label="Seen" className={cn("h-[15px] w-[15px] text-[#53BDEB]", className)} strokeWidth={2.4} />;
   if (deliveredAt) return <CheckCheck aria-label="Delivered" className={cn("h-[15px] w-[15px]", grey, className)} strokeWidth={2.4} />;
@@ -61,7 +61,7 @@ export function PresenceAvatar({
   src,
   size = 40,
   online = false,
-  ringClassName = "ring-black",
+  ringClassName = "ring-black light:ring-white",
   className,
 }: {
   id: string;
@@ -77,10 +77,10 @@ export function PresenceAvatar({
     <span className={cn("relative inline-flex shrink-0", className)} style={{ width: size, height: size }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={name} className="h-full w-full rounded-full bg-neutral-800 object-cover" draggable={false} />
+        <img src={src} alt={name} className="h-full w-full rounded-full bg-neutral-800 object-cover light:bg-neutral-100" draggable={false} />
       ) : (
         <span
-          className="flex h-full w-full items-center justify-center rounded-full font-semibold text-white"
+          className="flex h-full w-full items-center justify-center rounded-full font-semibold text-white light:text-neutral-900"
           style={{ background: hueFor(id), fontSize: size * 0.38 }}
         >
           {initials(name)}

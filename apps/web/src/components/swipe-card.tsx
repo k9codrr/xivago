@@ -42,7 +42,6 @@ export function SwipeCard({ demand, isTop, stackIndex, exitDirection, onSwipe, o
     setTransform(offX, 0, exitDirection === "right" ? 24 : -24, true);
     const t = setTimeout(onExited, EXIT_MS);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exitDirection, isTop, onExited]);
 
   const handleDown = (e: React.PointerEvent) => {
@@ -114,8 +113,8 @@ const handleUp = () => {
           {demand.summary}
         </p>
 
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
-          {budgetLabel && <span className="font-semibold text-neutral-200">{budgetLabel}</span>}
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400 light:text-neutral-500">
+          {budgetLabel && <span className="font-semibold text-neutral-200 light:text-neutral-800">{budgetLabel}</span>}
           {demand.author.location && (
             <span className="flex items-center gap-1">
               <MapPin className="h-3 w-3" aria-hidden /> {demand.author.location}

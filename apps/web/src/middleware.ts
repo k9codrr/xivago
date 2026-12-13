@@ -29,7 +29,11 @@ const PUBLIC_PREFIXES = [
 
 const ADMIN_PREFIX = "/admin";
 
+/** A profile's link-preview image (/u/<id>/preview): link crawlers fetch it signed out. */
+const PROFILE_PREVIEW = /^\/u\/[^/]+\/preview$/;
+
 function isPublic(pathname: string): boolean {
+  if (PROFILE_PREVIEW.test(pathname)) return true;
   return PUBLIC_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -55,7 +59,8 @@ function unauthenticated(isApi: boolean, req: AuthedRequest) {
     );
   }
   const url = new URL("/login", req.nextUrl.origin);
-  url.searchParams.set("callbackUrl", req.nextUrl.pathname);
+  // Keep the query too: a shared profile link carries its QR theme as ?qr=.
+  url.searchParams.set("callbackUrl", `${req.nextUrl.pathname}${req.nextUrl.search}`);
   return NextResponse.redirect(url);
 }
 

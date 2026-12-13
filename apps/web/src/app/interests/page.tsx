@@ -60,7 +60,7 @@ export default async function InterestsPage() {
       </div>
 
       {posts.length === 0 ? (
-        <p className="rounded-[20px] bg-white/[0.05] p-6 text-center text-[14px] text-white/55 ring-1 ring-white/10">
+        <p className="rounded-[20px] bg-white/[0.05] p-6 text-center text-[14px] text-white/55 ring-1 ring-white/10 light:bg-black/[0.03] light:text-black/55 light:ring-black/10">
           No one yet. When someone taps &ldquo;Show interest&rdquo; on one of your offers, they&apos;ll show up here and in your chats.
         </p>
       ) : (
@@ -68,7 +68,7 @@ export default async function InterestsPage() {
           {posts.map(({ demand, people }) => {
             const cover = demand.mediaUrls.find((u) => !isVideoUrl(u));
             return (
-              <section key={demand.id} className="rounded-[20px] bg-white/[0.05] px-4 pb-1 pt-3 ring-1 ring-white/10">
+              <section key={demand.id} className="rounded-[20px] bg-white/[0.05] px-4 pb-1 pt-3 ring-1 ring-white/10 light:bg-black/[0.03] light:ring-black/10">
                 <Link href={`/demands/${demand.id}`} className="flex items-center gap-3 pb-2">
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -79,14 +79,14 @@ export default async function InterestsPage() {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-1 text-[15px] font-semibold text-white">{demand.summary}</span>
-                    <span className="text-[12.5px] text-white/50">
+                    <span className="line-clamp-1 text-[15px] font-semibold text-white light:text-neutral-900">{demand.summary}</span>
+                    <span className="text-[12.5px] text-white/50 light:text-black/50">
                       {people.length} interested{demand.status !== "OPEN" ? " · closed" : ""}
                     </span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-white/35" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-white/35 light:text-black/35" />
                 </Link>
-                <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] light:divide-black/[0.06] light:border-black/[0.06]">
                   {people.map((p) => (
                     <InterestedPersonRow key={p.id} person={p} />
                   ))}

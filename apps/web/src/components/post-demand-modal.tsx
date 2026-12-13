@@ -1421,7 +1421,6 @@ import {
   FamilyDrawerClose,
   FamilyDrawerContent,
   FamilyDrawerDescription,
-  FamilyDrawerHandle,
   FamilyDrawerHeader,
   FamilyDrawerOverlay,
   FamilyDrawerPortal,
@@ -1430,7 +1429,6 @@ import {
   FamilyDrawerTitle,
   FamilyDrawerTrigger,
   FamilyDrawerViewContent,
-  LIQUID_GLASS_SHEET,
   useFamilyDrawer,
   type ViewsRegistry,
 } from "@/components/ui/family-drawer"
@@ -1892,39 +1890,39 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
       disabled={!canAffordBoost}
       className={cn(
         "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:opacity-50",
-        isPriority ? "border-amber-400/40 bg-amber-400/[0.10]" : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+        isPriority ? "border-amber-400/40 bg-amber-400/[0.10]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
       )}
     >
-      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", isPriority ? "bg-amber-400 text-black" : "bg-white/[0.08] text-neutral-500")}>
+      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", isPriority ? "bg-amber-400 text-black" : "bg-white/[0.08] text-neutral-500 light:bg-black/5")}>
         <Zap className="h-4 w-4" />
       </span>
       <span className="flex-1">
-        <span className="block text-sm font-semibold text-neutral-100">Featured</span>
+        <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">Featured</span>
         <span className="mt-0.5 block text-xs leading-5 text-neutral-500">
           Rotates at the top of the feed with a Featured badge. {boostConfig.pricePerDay} credits / day,{" "}
           {boostConfig.minDays}–{boostConfig.maxDays} days (from {minBoostCost} credits).
           {!canAffordBoost && " You don't have enough credits."}
         </span>
       </span>
-      <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", isPriority ? "bg-amber-400" : "bg-white/15")}>
-        <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow" style={{ left: isPriority ? 18 : 2 }} />
+      <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", isPriority ? "bg-amber-400" : "bg-white/15 light:bg-black/[0.09]")}>
+        <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow light:bg-neutral-900" style={{ left: isPriority ? 18 : 2 }} />
       </span>
     </button>
   );
 
   // Day-by-day bar: featured days in amber, then the normal days, up to the end of the post.
   const lifetimeBar = (
-    <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-3.5">
+    <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-3.5 light:border-black/5 light:bg-black/[0.02]">
       <div className="flex gap-1">
         {Array.from({ length: liveDays }).map((_, i) => (
           <motion.span
             key={i}
             layout
-            className={cn("h-2 flex-1 rounded-full", i < featuredDays ? "bg-amber-400" : "bg-white/25")}
+            className={cn("h-2 flex-1 rounded-full", i < featuredDays ? "bg-amber-400" : "bg-white/25 light:bg-black/15")}
           />
         ))}
       </div>
-      <p className="mt-2.5 text-xs leading-5 text-neutral-400">
+      <p className="mt-2.5 text-xs leading-5 text-neutral-400 light:text-neutral-500">
         {featuredDays === 0
           ? `Live for ${liveDays} days as a normal post, until ${dayFmt(liveEndMs)}.`
           : featuredDays >= liveDays
@@ -2012,14 +2010,14 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
         }]
       : []),
     ...(liveDays > featuredDays && featuredDays > 0
-      ? [{ title: "Then a normal post", detail: `For ${liveDays - featuredDays} more days.`, tone: "bg-white/60" }]
+      ? [{ title: "Then a normal post", detail: `For ${liveDays - featuredDays} more days.`, tone: "bg-white/60 light:bg-neutral-900/60" }]
       : []),
     {
       title: isRequirement ? "Providers respond" : "People connect with you",
       detail: "You'll get a notification for each one, and can chat in the app.",
       tone: "bg-sky-400",
     },
-    { title: `Closes ${dayFmt(liveEndMs)}`, detail: "You can feature it again any time from your posts.", tone: "bg-white/30" },
+    { title: `Closes ${dayFmt(liveEndMs)}`, detail: "You can feature it again any time from your posts.", tone: "bg-white/30 light:bg-black/[0.18]" },
   ];
 
   return (
@@ -2037,17 +2035,17 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   onClick={goBack}
                   disabled={submitting}
                   aria-label="Back"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-neutral-300 transition-colors hover:bg-white/10 active:scale-95 disabled:opacity-40"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-neutral-300 transition-colors hover:bg-white/10 active:scale-95 disabled:opacity-40 light:border-black/10 light:bg-black/5 light:text-neutral-700 light:hover:bg-black/[0.06]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
               ) : (
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.08]">
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.08] light:border-black/10 light:bg-black/5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/logo/xivago-transparent-favicon.png" alt="xivago" className="h-5 w-5 object-contain" />
                 </div>
               )}
-              <h2 className="min-w-0 flex-1 px-2 text-center text-base font-medium text-neutral-400">{stepIndex > 0 ? `${stepIndex}/${STEPS.length - 1} · ${STEP_TITLES[step]}` : STEP_TITLES[step]}</h2>
+              <h2 className="min-w-0 flex-1 px-2 text-center text-base font-medium text-neutral-400 light:text-neutral-500">{stepIndex > 0 ? `${stepIndex}/${STEPS.length - 1} · ${STEP_TITLES[step]}` : STEP_TITLES[step]}</h2>
               <div className="flex shrink-0 items-center gap-2">
                 {/* {creditBalance != null && (
                   <span className="flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-400">
@@ -2069,7 +2067,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               key={s}
               className={cn(
                 "h-1 flex-1 rounded-full transition-colors",
-                i <= stepIndex ? "bg-white" : "bg-white/10"
+                i <= stepIndex ? "bg-white light:bg-neutral-900" : "bg-white/10 light:bg-black/[0.06]"
               )}
             />
           ))}
@@ -2091,15 +2089,15 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   aria-pressed={postType === type}
                   className={cn(
                     "flex w-full items-center gap-4 rounded-3xl border p-5 text-left transition-all active:scale-[0.98]",
-                    postType === type ? "border-white/25 bg-white/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+                    postType === type ? "border-white/25 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
                   )}
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[0.08] text-white">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[0.08] text-white light:bg-black/5 light:text-neutral-900">
                     <Icon className="h-6 w-6" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-lg font-semibold text-neutral-100">{title}</span>
-                    <span className="mt-0.5 block text-sm leading-5 text-neutral-400">{body}</span>
+                    <span className="block text-lg font-semibold text-neutral-100 light:text-neutral-900">{title}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-neutral-400 light:text-neutral-500">{body}</span>
                   </span>
                 </button>
               ))}
@@ -2110,9 +2108,9 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {step === "role" && (
             <div className="space-y-3">
               {roles === null ? (
-                <Loader2 className="mx-auto h-5 w-5 animate-spin text-neutral-400" aria-label="Loading roles" />
+                <Loader2 className="mx-auto h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" aria-label="Loading roles" />
               ) : roles.length === 0 ? (
-                <p className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 text-center text-sm text-neutral-400">
+                <p className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 text-center text-sm text-neutral-400 light:border-black/5 light:bg-black/[0.04] light:text-neutral-500">
                   No roles are available right now. Please try again later.
                 </p>
               ) : (
@@ -2127,12 +2125,12 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                         aria-pressed={active}
                         className={cn(
                           "flex flex-col gap-1 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.97]",
-                          active ? "border-white/25 bg-white/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+                          active ? "border-white/25 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
                         )}
                       >
-                        <span className="flex items-center justify-between gap-2 text-sm font-semibold text-neutral-100">
+                        <span className="flex items-center justify-between gap-2 text-sm font-semibold text-neutral-100 light:text-neutral-900">
                           {role.name}
-                          {active && <Check className="h-4 w-4 shrink-0 text-white" />}
+                          {active && <Check className="h-4 w-4 shrink-0 text-white light:text-neutral-900" />}
                         </span>
                         {role.description && <span className="text-xs leading-4 text-neutral-500">{role.description}</span>}
                       </button>
@@ -2146,7 +2144,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {/* STEP 1 — the image design */}
           {step === "category" && (
             <div className="space-y-6">
-              <h1 className="text-center text-[26px] font-semibold tracking-tight text-white">
+              <h1 className="text-center text-[26px] font-semibold tracking-tight text-white light:text-neutral-900">
                 Which category fits best?
               </h1>
 
@@ -2166,8 +2164,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       className={cn(
                         "flex flex-col items-center justify-center gap-2.5 rounded-3xl border-l border-bs py-3.5 transition-all active:scale-[0.97]",
                         active
-                          ? "border-[#222222] bg-white/[0.16]"
-                          : "border-white/20 bg-white/[0.05] hover:bg-white/10"
+                          ? "border-[#222222] bg-white/[0.16] light:border-neutral-200 light:bg-black/10"
+                          : "border-white/20 bg-white/[0.05] hover:bg-white/10 light:border-black/20 light:bg-black/[0.03] light:hover:bg-black/[0.06]"
                       )}
                     >
                       
@@ -2178,7 +2176,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                           className={cn(meta.color, active && "scale-110")}
                         />
                       
-                      <span className="text-sm font-semibold w-32 text-center text-neutral-100">{cat.name}</span>
+                      <span className="text-sm font-semibold w-32 text-center text-neutral-100 light:text-neutral-900">{cat.name}</span>
                     </button>
                   );
                 })}
@@ -2186,21 +2184,21 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {/* Divider */}
               <div className="flex items-center gap-3 text-neutral-500">
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/10 light:bg-black/[0.06]" />
                 <span className="text-xs">Can’t find it?</span>
-                <div className="h-px flex-1 bg-white/10" />
+                <div className="h-px flex-1 bg-white/10 light:bg-black/[0.06]" />
               </div>
 
               {/* Custom card */}
               <button
                 type="button"
                 onClick={startCustom}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.06] p-4 text-left transition-colors hover:bg-white/10 active:scale-[0.99]"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.06] p-4 text-left transition-colors hover:bg-white/10 active:scale-[0.99] light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
               >
                 <div className="flex items-center gap-3">
-                  <SlidersHorizontalIcon size={28} className="text-neutral-400" />
+                  <SlidersHorizontalIcon size={28} className="text-neutral-400 light:text-neutral-500" />
                   <div>
-                    <p className="text-base font-semibold text-neutral-100">Custom</p>
+                    <p className="text-base font-semibold text-neutral-100 light:text-neutral-900">Custom</p>
                     <p className="text-xs text-neutral-500">Describe what you need</p>
                   </div>
                 </div>
@@ -2218,14 +2216,14 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {/* STEP 2: SUB-CATEGORY */}
           {step === "sub" && selectedSub && selectedParent && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4">
-                <span className="text-xs font-semibold text-neutral-400">
+              <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 light:border-black/5 light:bg-black/[0.04]">
+                <span className="text-xs font-semibold text-neutral-400 light:text-neutral-500">
                   {selectedParent.name} › {selectedSub.name}
                 </span>
                 <p className="mt-1 text-xs text-neutral-500">{selectedSub.subtitle}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {selectedSub.topSkills.map((skill) => (
-                    <span key={skill} className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-semibold text-neutral-300">
+                    <span key={skill} className="rounded-full border border-white/10 bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-semibold text-neutral-300 light:border-black/10 light:bg-black/5 light:text-neutral-700">
                       ★ {skill}
                     </span>
                   ))}
@@ -2243,13 +2241,13 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       className={cn(
                         "flex w-full flex-col rounded-2xl border p-4 text-left transition-all",
                         active
-                          ? "border-white/25 bg-white/[0.14]"
-                          : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+                          ? "border-white/25 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]"
+                          : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-neutral-100">{sub.name}</span>
-                        {active && <Check className="h-4 w-4 text-white" />}
+                        <span className="text-sm font-semibold text-neutral-100 light:text-neutral-900">{sub.name}</span>
+                        {active && <Check className="h-4 w-4 text-white light:text-neutral-900" />}
                       </div>
                       <p className="mt-1 text-xs text-neutral-500">{sub.subtitle}</p>
                       <IndustryBadges industries={sub.industries} tone="dark" className="mt-2.5" />
@@ -2263,12 +2261,12 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {/* STEP 3: PROVIDER + PROBLEMS + INPUTS */}
           {step === "provider" && selectedSub && selectedParent && (
             <div className="space-y-5">
-              <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300">
+              <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300 light:border-black/10 light:bg-black/5 light:text-neutral-700">
                 {selectedParent.name} › {selectedSub.name}
               </span>
 
               <div className="space-y-2">
-                <Label className="text-xs font-semibold text-neutral-300">
+                <Label className="text-xs font-semibold text-neutral-300 light:text-neutral-700">
                   {isRequirement ? "Who should solve it? (optional)" : "Who you are (optional)"}
                 </Label>
                 <div className="flex flex-wrap gap-1.5">
@@ -2283,8 +2281,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                         className={cn(
                           "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
                           active
-                            ? "border-white bg-white text-black"
-                            : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10"
+                            ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white"
+                            : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]"
                         )}
                       >
                         {active && "✓ "}
@@ -2306,8 +2304,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                     className={cn(
                       "flex items-center gap-1 rounded-lg border border-dashed px-3 py-1.5 text-xs font-semibold transition-colors",
                       customProviderOpen
-                        ? "border-white bg-white text-black"
-                        : "border-white/25 bg-transparent text-neutral-300 hover:bg-white/10"
+                        ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white"
+                        : "border-white/25 bg-transparent text-neutral-300 hover:bg-white/10 light:border-black/20 light:text-neutral-700 light:hover:bg-black/[0.06]"
                     )}
                   >
                     <Plus className="h-3.5 w-3.5" /> Custom
@@ -2322,7 +2320,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       maxLength={40}
                       placeholder={isRequirement ? "e.g. Wedding photographer" : "e.g. Certified yoga trainer"}
                       aria-label={isRequirement ? "Who should solve it" : "Who you are"}
-                      className="h-11 rounded-xl border-white/10 bg-white/[0.06] text-sm text-neutral-100 placeholder:text-neutral-600"
+                      className="h-11 rounded-xl border-white/10 bg-white/[0.06] text-sm text-neutral-100 placeholder:text-neutral-600 light:border-black/10 light:bg-black/[0.04] light:text-neutral-900 light:placeholder:text-neutral-400"
                     />
                     <p className={cn("text-[11px]", customProviderError ? "text-red-400" : "text-neutral-500")}>
                       {customProviderError
@@ -2335,7 +2333,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {selectedProvider && !customProviderOpen && (
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold text-neutral-300">
+                  <Label className="text-xs font-semibold text-neutral-300 light:text-neutral-700">
                     What problem are you solving? <span className="font-normal text-neutral-500">(pick any)</span>
                   </Label>
                   <div className="grid grid-cols-1 gap-2">
@@ -2349,12 +2347,12 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                           aria-pressed={active}
                           className={cn(
                             "flex w-full flex-col gap-2 rounded-2xl border p-3.5 text-left transition-all",
-                            active ? "border-white/25 bg-white/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+                            active ? "border-white/25 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
                           )}
                         >
-                          <span className="flex items-start justify-between gap-2 text-sm font-medium text-neutral-100">
+                          <span className="flex items-start justify-between gap-2 text-sm font-medium text-neutral-100 light:text-neutral-900">
                             {problem.title}
-                            {active && <Check className="h-4 w-4 shrink-0 text-white" />}
+                            {active && <Check className="h-4 w-4 shrink-0 text-white light:text-neutral-900" />}
                           </span>
                           <TagChips tags={problem.tags} tone="dark" />
                         </button>
@@ -2366,7 +2364,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
               {selectedSub.requiredInputs.map((reqInput) => (
                 <div key={reqInput.label} className="space-y-2">
-                  <Label className="text-xs font-semibold text-neutral-300">{reqInput.label}</Label>
+                  <Label className="text-xs font-semibold text-neutral-300 light:text-neutral-700">{reqInput.label}</Label>
                   <div className="flex flex-wrap gap-1.5">
                     {reqInput.options.map((opt) => {
                       const selected = (selectedInputs[reqInput.label] ?? []).includes(opt);
@@ -2378,8 +2376,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                           className={cn(
                             "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
                             selected
-                              ? "border-white bg-white text-black"
-                              : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10"
+                              ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white"
+                              : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]"
                           )}
                         >
                           {selected && "✓ "}
@@ -2398,13 +2396,13 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
             <div className="space-y-6">
             <div className="space-y-4">
               {selectedParent && selectedSub && (
-                <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300">
+                <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300 light:border-black/10 light:bg-black/5 light:text-neutral-700">
                   {selectedParent.name} › {selectedSub.name}
                   {providerLabel && ` › ${providerLabel}`}
                 </span>
               )}
               {selectedRole && (
-                <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300">
+                <span className="inline-block rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-neutral-300 light:border-black/10 light:bg-black/5 light:text-neutral-700">
                   Seeking {selectedRole.name}
                 </span>
               )}
@@ -2416,34 +2414,34 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder={isRequirement ? "What do you need?" : "What are you offering?"}
                 className={cn(
-                  "w-full resize-none rounded-2xl border bg-white/[0.06] px-4 py-3 text-sm leading-6 text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30",
-                  overWordLimit ? "border-red-500/60" : "border-white/10"
+                  "w-full resize-none rounded-2xl border bg-white/[0.06] px-4 py-3 text-sm leading-6 text-neutral-100 placeholder:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 light:bg-black/[0.04] light:text-neutral-900 light:placeholder:text-neutral-400 light:focus-visible:ring-black/20",
+                  overWordLimit ? "border-red-500/60" : "border-white/10 light:border-black/10"
                 )}
               />
-              <p className={cn("-mt-2 text-right text-xs", overWordLimit ? "font-semibold text-red-400" : "text-neutral-600")}>
+              <p className={cn("-mt-2 text-right text-xs", overWordLimit ? "font-semibold text-red-400" : "text-neutral-600 light:text-neutral-400")}>
                 {wordCount}/{MAX_SUMMARY_WORDS} words
               </p>
 
-              <div className="space-y-2 border-t border-white/5 pt-3">
-                <Label className="text-xs font-semibold text-neutral-300">
+              <div className="space-y-2 border-t border-white/5 pt-3 light:border-black/5">
+                <Label className="text-xs font-semibold text-neutral-300 light:text-neutral-700">
                   Tags <span className="font-normal text-neutral-500">(up to 5)</span>
                 </Label>
                 <TagPicker value={selectedTags} onChange={setSelectedTags} subId={selectedSub?.id} allowCustom />
               </div>
 
-              <div className="space-y-2 border-t border-white/5 pt-3">
-                <Label className="text-xs font-semibold text-neutral-300">Photos & Videos</Label>
+              <div className="space-y-2 border-t border-white/5 pt-3 light:border-black/5">
+                <Label className="text-xs font-semibold text-neutral-300 light:text-neutral-700">Photos & Videos</Label>
                 <MediaUploadField value={mediaUrls} onChange={setMediaUrls} maxFiles={5} />
               </div>
             </div>
 
             {/* Budget / price: required */}
-            <div className="space-y-1.5 border-t border-white/5 pt-4">
-              <Label htmlFor="budget" className="text-sm font-semibold text-neutral-200">
+            <div className="space-y-1.5 border-t border-white/5 pt-4 light:border-black/5">
+              <Label htmlFor="budget" className="text-sm font-semibold text-neutral-200 light:text-neutral-800">
                 {isRequirement ? "Budget (₹)" : "Price (₹)"} <span className="text-red-400">*</span>
               </Label>
               <Input id="budget" type="number" inputMode="numeric" min={1} required value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="25000"
-                className="border-white/10 bg-white/[0.06] text-neutral-100 placeholder:text-neutral-600" />
+                className="border-white/10 bg-white/[0.06] text-neutral-100 placeholder:text-neutral-600 light:border-black/10 light:bg-black/[0.04] light:text-neutral-900 light:placeholder:text-neutral-400" />
               <p className="text-xs text-neutral-500">
                 {isRequirement ? "What you're ready to spend. Providers see this before they connect." : "What you charge for this service."}
               </p>
@@ -2453,7 +2451,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
             {!isRequirement && (
               <div className="space-y-2.5">
                 <div>
-                  <p className="text-sm font-semibold text-neutral-200">
+                  <p className="text-sm font-semibold text-neutral-200 light:text-neutral-800">
                     How do you charge? <span className="text-red-400">*</span>
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-500">
@@ -2474,7 +2472,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                         onClick={() => { void haptic("selection"); setPriceUnit(code); }}
                         className={cn(
                           "rounded-xl border px-3 py-2.5 text-left transition-colors",
-                          active ? "border-white bg-white text-black" : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10"
+                          active ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white" : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]"
                         )}
                       >
                         <span className="block text-sm font-semibold">{PRICE_UNIT_INFO[code].label}</span>
@@ -2490,8 +2488,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
             {/* Requests only — Connect within: how long the post stays open (timelineEnd), up to 7 days */}
             {isRequirement && (
-            <div className="space-y-4 border-t border-white/5 pt-4">
-              <p className="text-sm font-semibold text-neutral-200">Connect within</p>
+            <div className="space-y-4 border-t border-white/5 pt-4 light:border-black/5">
+              <p className="text-sm font-semibold text-neutral-200 light:text-neutral-800">Connect within</p>
               <p className="-mt-2 text-xs text-neutral-500">
                 How long providers have to respond and connect with you (up to {MAX_TIMELINE_DAYS} days).
               </p>
@@ -2507,8 +2505,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       className={cn(
                         "rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors",
                         active
-                          ? "border-white bg-white text-black"
-                          : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10"
+                          ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white"
+                          : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]"
                       )}
                     >
                       {chip.label}
@@ -2517,7 +2515,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                 })}
               </div>
               <div className="space-y-1.5 w-[92%]">
-                <Label htmlFor="timelineCustom" className="text-neutral-400">Custom date/time</Label>
+                <Label htmlFor="timelineCustom" className="text-neutral-400 light:text-neutral-500">Custom date/time</Label>
                 <Input
                   id="timelineCustom"
                   type="datetime-local"
@@ -2528,7 +2526,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                     const next = new Date(e.target.value);
                     if (!Number.isNaN(next.getTime())) setTimelineEnd(next);
                   }}
-                  className="border-white/10 bg-white/[0.06] text-neutral-100 [color-scheme:dark]"
+                  className="border-white/10 bg-white/[0.06] text-neutral-100 [color-scheme:dark] light:border-black/10 light:bg-black/[0.04] light:text-neutral-900"
                 />
               </div>
             </div>
@@ -2536,9 +2534,9 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
             {/* Requests only — Completion: when the work itself should be done; options depend on the category */}
             {isRequirement && (
-            <div className="space-y-3 border-t border-white/5 pt-4">
+            <div className="space-y-3 border-t border-white/5 pt-4 light:border-black/5">
               <div>
-                <p className="text-sm font-semibold text-neutral-200">
+                <p className="text-sm font-semibold text-neutral-200 light:text-neutral-800">
                   {isRequirement ? "Completion timeline" : "Delivery timeline"} <span className="text-red-400">*</span>
                 </p>
                 <p className="mt-0.5 text-xs text-neutral-500">
@@ -2555,8 +2553,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                     className={cn(
                       "rounded-xl border px-3 py-2 text-sm font-semibold transition-colors",
                       completionPick === code
-                        ? "border-white bg-white text-black"
-                        : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10"
+                        ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white"
+                        : "border-white/10 bg-white/[0.06] text-neutral-300 hover:bg-white/10 light:border-black/10 light:bg-black/[0.04] light:text-neutral-700 light:hover:bg-black/[0.06]"
                     )}
                   >
                     {COMPLETION_LABELS[code]}
@@ -2565,7 +2563,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               </div>
               {completionPick === "DATE" && (
                 <div className="space-y-1.5 w-[92%]">
-                  <Label htmlFor="completionDate" className="text-neutral-400">Date</Label>
+                  <Label htmlFor="completionDate" className="text-neutral-400 light:text-neutral-500">Date</Label>
                   <Input
                     id="completionDate"
                     type="date"
@@ -2573,7 +2571,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                     min={toLocalDatetimeInputValue(addHours(0)).slice(0, 10)}
                     max={toLocalDatetimeInputValue(addHours(730 * 24)).slice(0, 10)}
                     onChange={(e) => setCompletionDate(e.target.value)}
-                    className="border-white/10 bg-white/[0.06] text-neutral-100 [color-scheme:dark]"
+                    className="border-white/10 bg-white/[0.06] text-neutral-100 [color-scheme:dark] light:border-black/10 light:bg-black/[0.04] light:text-neutral-900"
                   />
                 </div>
               )}
@@ -2586,7 +2584,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {step === "reach" && (
             <div className="space-y-5">
               <div>
-                <p className="text-sm font-semibold text-neutral-200">
+                <p className="text-sm font-semibold text-neutral-200 light:text-neutral-800">
                   Where do you offer this? <span className="text-red-400">*</span>
                 </p>
                 <p className="mt-0.5 text-xs text-neutral-500">People searching in these places will find your offer.</p>
@@ -2597,9 +2595,9 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                 place={place}
                 onPlaceChange={(p) => { void haptic("light"); setPlace(p); }}
               />
-              <div className="space-y-3 border-t border-white/5 pt-4">
+              <div className="space-y-3 border-t border-white/5 pt-4 light:border-black/5">
                 <div>
-                  <p className="text-sm font-semibold text-neutral-200">Get featured</p>
+                  <p className="text-sm font-semibold text-neutral-200 light:text-neutral-800">Get featured</p>
                   <p className="mt-0.5 text-xs text-neutral-500">Optional. Featured offers rotate at the top of the feed.</p>
                 </div>
                 {featuredToggle}
@@ -2615,15 +2613,15 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               {isRequirement && (
                 <div className="space-y-3">
                   {/* Response spots: 3 to 100 */}
-                  <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4">
+                  <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 light:border-black/5 light:bg-black/[0.04]">
                     <div className="mb-3 flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <span className="grid h-9 w-9 place-items-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-400">
                           <Users className="h-4 w-4" />
                         </span>
                         <div>
-                          <span className="block text-sm font-semibold text-neutral-100">Response spots</span>
-                          <span className="block text-xs text-neutral-400">How many providers can respond (3–100)</span>
+                          <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">Response spots</span>
+                          <span className="block text-xs text-neutral-400 light:text-neutral-500">How many providers can respond (3–100)</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -2631,7 +2629,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                           type="button"
                           onClick={() => { void haptic("selection"); setMaxSlots((s) => Math.max(MIN_BID_SLOTS, s - 1)); }}
                           disabled={maxSlots <= MIN_BID_SLOTS}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.14] text-white hover:bg-neutral-700 disabled:opacity-30"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.14] text-white hover:bg-neutral-700 disabled:opacity-30 light:bg-black/[0.08] light:text-neutral-900 light:hover:bg-neutral-200"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
@@ -2644,13 +2642,13 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                             const val = parseInt(e.target.value, 10);
                             if (!Number.isNaN(val)) setMaxSlots(Math.min(MAX_BID_SLOTS, Math.max(MIN_BID_SLOTS, val)));
                           }}
-                          className="w-14 rounded-lg bg-black px-2 py-1 text-center text-sm font-bold text-amber-400 outline-none ring-1 ring-white/10"
+                          className="w-14 rounded-lg bg-black px-2 py-1 text-center text-sm font-bold text-amber-400 outline-none ring-1 ring-white/10 light:bg-neutral-50 light:ring-black/10"
                         />
                         <button
                           type="button"
                           onClick={() => { void haptic("selection"); setMaxSlots((s) => Math.min(MAX_BID_SLOTS, s + 1)); }}
                           disabled={maxSlots >= MAX_BID_SLOTS}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.14] text-white hover:bg-neutral-700 disabled:opacity-30"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.14] text-white hover:bg-neutral-700 disabled:opacity-30 light:bg-black/[0.08] light:text-neutral-900 light:hover:bg-neutral-200"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -2682,20 +2680,20 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                 onClick={() => { void haptic("light"); setShareContact((v) => !v); }}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors",
-                  shareContact ? "border-white/25 bg-white/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10"
+                  shareContact ? "border-white/25 bg-white/[0.14] light:border-black/20 light:bg-black/[0.08]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
                 )}
               >
-                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", shareContact ? "bg-white text-black" : "bg-white/[0.08] text-neutral-500")}>
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", shareContact ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.08] text-neutral-500 light:bg-black/5")}>
                   <MessageCircle className="h-4 w-4" />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-sm font-semibold text-neutral-100">
+                  <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">
                     {isRequirement ? "Allow bidders to reach me on WhatsApp" : "Allow people to reach me on WhatsApp"}
                   </span>
                   <span className="mt-0.5 block text-xs leading-5 text-neutral-500">Off by default. In-app chat always works either way.</span>
                 </span>
-                <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", shareContact ? "bg-emerald-400" : "bg-white/15")}>
-                  <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow" style={{ left: shareContact ? 18 : 2 }} />
+                <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", shareContact ? "bg-emerald-400" : "bg-white/15 light:bg-black/[0.09]")}>
+                  <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow light:bg-neutral-900" style={{ left: shareContact ? 18 : 2 }} />
                 </span>
               </button>
 
@@ -2708,11 +2706,11 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   animate={{ opacity: 1, y: 0 }}
                   className={cn(
                     "relative overflow-hidden rounded-2xl border p-4",
-                    isPriority ? "border-amber-400/40 bg-gradient-to-br from-amber-400/[0.12] to-white/[0.04]" : "border-white/10 bg-white/[0.06]"
+                    isPriority ? "border-amber-400/40 bg-gradient-to-br from-amber-400/[0.12] to-white/[0.04]" : "border-white/10 bg-white/[0.06] light:border-black/10 light:bg-black/[0.04]"
                   )}
                 >
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-black">
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-black light:bg-neutral-900 light:text-white">
                       {isRequirement ? "Request" : "Offer"}
                     </span>
                     {isPriority && (
@@ -2721,16 +2719,16 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       </span>
                     )}
                     {selectedParent && selectedSub && (
-                      <span className="truncate text-[11px] font-semibold text-neutral-400">
+                      <span className="truncate text-[11px] font-semibold text-neutral-400 light:text-neutral-500">
                         {selectedParent.name} › {selectedSub.name}
                       </span>
                     )}
                   </div>
-                  <p className="line-clamp-4 text-sm font-medium leading-6 text-neutral-100">{summary || "Your description shows here"}</p>
+                  <p className="line-clamp-4 text-sm font-medium leading-6 text-neutral-100 light:text-neutral-900">{summary || "Your description shows here"}</p>
                   <TagChips tags={selectedTags} tone="dark" />
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400 light:text-neutral-500">
                     {budgetValue != null && (
-                      <span className="text-sm font-bold text-white">
+                      <span className="text-sm font-bold text-white light:text-neutral-900">
                         {isRequirement ? formatBudgetRange(budgetValue, budgetValue) : withPriceUnit(formatBudgetRange(budgetValue, budgetValue), priceUnitPick)}
                       </span>
                     )}
@@ -2748,7 +2746,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               {/* Checklist — tap a row to go back and change it */}
               <div>
                 <p className="mb-2 text-xs font-semibold text-neutral-500">Check everything · tap to change</p>
-                <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-white/[0.04]">
+                <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-white/[0.04] light:divide-black/5 light:border-black/5 light:bg-black/[0.02]">
                   {reviewRows.map((row, i) => (
                     <motion.button
                       key={row.label}
@@ -2761,14 +2759,14 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                         void haptic("light");
                         setStep(row.step);
                       }}
-                      className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-white/5"
+                      className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-white/5 light:active:bg-black/[0.03]"
                     >
                       <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", row.done ? "bg-emerald-400/15 text-emerald-400" : "bg-red-500/15 text-red-400")}>
                         {row.done ? <Check className="h-4 w-4" strokeWidth={3} /> : <row.icon className="h-4 w-4" />}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11px] font-semibold text-neutral-500">{row.label}</span>
-                        <span className="block truncate text-sm text-neutral-100">{row.value}</span>
+                        <span className="block truncate text-sm text-neutral-100 light:text-neutral-900">{row.value}</span>
                       </span>
                       {row.step && <Pencil className="h-3.5 w-3.5 shrink-0 text-neutral-500" />}
                     </motion.button>
@@ -2793,9 +2791,9 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               )}
 
               {/* What happens next */}
-              <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-4">
+              <div className="rounded-2xl border border-white/5 bg-white/[0.04] p-4 light:border-black/5 light:bg-black/[0.02]">
                 <p className="mb-3 text-xs font-semibold text-neutral-500">What happens next</p>
-                <ol className="relative space-y-3 border-l border-white/10 pl-5">
+                <ol className="relative space-y-3 border-l border-white/10 pl-5 light:border-black/10">
                   {nextSteps.map((n, i) => (
                     <motion.li
                       key={n.title}
@@ -2804,8 +2802,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                       transition={{ delay: 0.1 + i * 0.06 }}
                       className="relative"
                     >
-                      <span className={cn("absolute -left-[27px] top-0.5 grid h-3.5 w-3.5 place-items-center rounded-full ring-4 ring-black", n.tone)} />
-                      <p className="text-sm font-semibold text-neutral-100">{n.title}</p>
+                      <span className={cn("absolute -left-[27px] top-0.5 grid h-3.5 w-3.5 place-items-center rounded-full ring-4 ring-black light:ring-white", n.tone)} />
+                      <p className="text-sm font-semibold text-neutral-100 light:text-neutral-900">{n.title}</p>
                       <p className="text-xs text-neutral-500">{n.detail}</p>
                     </motion.li>
                   ))}
@@ -2813,14 +2811,14 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
               </div>
 
               {/* Posting fee & Credit Summary */}
-              <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <div className="space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.05] p-4 light:border-black/10 light:bg-black/[0.03]">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-neutral-400">Posting fee · live {POST_LIFETIME_DAYS} days</span>
-                  <span className="font-semibold text-white">{DEMAND_POST_CREDIT_COST} Credits</span>
+                  <span className="text-neutral-400 light:text-neutral-500">Posting fee · live {POST_LIFETIME_DAYS} days</span>
+                  <span className="font-semibold text-white light:text-neutral-900">{DEMAND_POST_CREDIT_COST} Credits</span>
                 </div>
                 {isPriority && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-400">
+                    <span className="text-neutral-400 light:text-neutral-500">
                       Featured boost ({boostConfig.pricePerDay} × {boostPick} days)
                     </span>
                     <span className="font-semibold text-amber-400">+{boostCost} Credits</span>
@@ -2828,21 +2826,21 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                 )}
                 {isRequirement && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-400">Price per response spot</span>
+                    <span className="text-neutral-400 light:text-neutral-500">Price per response spot</span>
                     <span className="font-semibold text-emerald-400">
                       ₹{calculateSlotPrice(budgetValue).rupees} / slot
                     </span>
                   </div>
                 )}
-                <div className="my-1 h-px bg-white/[0.14]" />
+                <div className="my-1 h-px bg-white/[0.14] light:bg-black/[0.08]" />
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-neutral-300">Total Required</span>
+                  <span className="text-neutral-300 light:text-neutral-700">Total Required</span>
                   <motion.span key={totalCreditCost} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="text-sm text-amber-400">
                     {totalCreditCost} Credits
                   </motion.span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-neutral-400">Your Balance</span>
+                  <span className="text-neutral-400 light:text-neutral-500">Your Balance</span>
                   <span className={cn("font-bold", canAffordPost ? "text-emerald-400" : "text-red-400")}>
                     {creditBalance ?? 0} Credits
                   </span>
@@ -2869,7 +2867,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
 
         {/* Footer — iOS white pill. The first step advances when a card is tapped. */}
         {step !== "intent" && (
-        <div className="border-t border-white/5 px-5 py-4" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+        <div className="border-t border-white/5 px-5 py-4 light:border-black/5" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
           {isLastStep && !canAffordPost ? (
             <button
               type="button"

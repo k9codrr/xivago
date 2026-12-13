@@ -85,7 +85,7 @@ export function MessageActions({ open, rect, isMine, myReaction, actions, previe
 
           {/* Reaction bar */}
           <motion.div
-            className="absolute flex items-center gap-0.5 rounded-full bg-[#2a2a2e]/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.55)] ring-1 ring-white/10"
+            className="absolute flex items-center gap-0.5 rounded-full bg-[#2a2a2e]/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.55)] ring-1 ring-white/10 light:bg-neutral-100/95 light:ring-black/10"
             style={{ top: top - BAR_H - GAP + 4, ...side }}
             initial={{ opacity: 0, scale: 0.6, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -104,7 +104,7 @@ export function MessageActions({ open, rect, isMine, myReaction, actions, previe
                 whileTap={{ scale: 1.45 }}
                 className={cn(
                   "flex h-10 w-10 items-center justify-center rounded-full text-[25px] leading-none transition-colors",
-                  myReaction === emoji ? "bg-white/20" : "hover:bg-white/10",
+                  myReaction === emoji ? "bg-white/20 light:bg-black/[0.12]" : "hover:bg-white/10 light:hover:bg-black/[0.06]",
                 )}
               >
                 {emoji}
@@ -118,7 +118,7 @@ export function MessageActions({ open, rect, isMine, myReaction, actions, previe
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 600, damping: 20, delay: 0.2 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/80"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/80 light:bg-black/[0.06] light:text-black/80"
               >
                 <Plus className="h-5 w-5" />
               </motion.button>
@@ -163,7 +163,7 @@ export function MessageActions({ open, rect, isMine, myReaction, actions, previe
 
           {/* Actions */}
           <motion.div
-            className="absolute w-[230px] overflow-hidden rounded-2xl bg-[#2a2a2e]/95 py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] ring-1 ring-white/10"
+            className="absolute w-[230px] overflow-hidden rounded-2xl bg-[#2a2a2e]/95 py-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.55)] ring-1 ring-white/10 light:bg-neutral-100/95 light:ring-black/10"
             style={{ top: top + previewH + GAP + 6, ...side, transformOrigin: isMine ? "top right" : "top left" }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -181,8 +181,8 @@ export function MessageActions({ open, rect, isMine, myReaction, actions, previe
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 + i * 0.03 }}
                   className={cn(
-                    "flex w-full items-center justify-between px-4 text-left text-[15px] active:bg-white/10",
-                    danger ? "text-[#FF453A]" : "text-white",
+                    "flex w-full items-center justify-between px-4 text-left text-[15px] active:bg-white/10 light:active:bg-black/[0.06]",
+                    danger ? "text-[#FF453A]" : "text-white light:text-neutral-900",
                   )}
                   style={{ height: MENU_ROW_H }}
                 >

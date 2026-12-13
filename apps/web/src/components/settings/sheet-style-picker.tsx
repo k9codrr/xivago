@@ -14,20 +14,20 @@ export const SHEET_STYLE_LABELS: Record<SheetStyle, { title: string; hint: strin
 /* Miniature sketch: a page with a half-open sheet floating over it */
 function Preview({ style }: { style: SheetStyle }) {
   const sheet: Record<SheetStyle, string> = {
-    default: "rounded-[10px] border border-white/15 bg-neutral-800/80 backdrop-blur",
-    spotify: "rounded-[6px] bg-gradient-to-b from-[#2b2b2b] to-[#181818]",
+    default: "rounded-[10px] border border-white/15 bg-neutral-800/80 backdrop-blur light:border-black/15 light:bg-neutral-100/80",
+    spotify: "rounded-[6px] bg-gradient-to-b from-[#2b2b2b] to-[#181818] light:from-white light:to-white",
     glass:
-      "rounded-[12px] border border-white/40 bg-white/15 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]",
+      "rounded-[12px] border border-white/40 bg-white/15 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] light:border-black/20 light:bg-black/[0.09]",
   };
   return (
     <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-brand-500 via-[#BF5AF2] to-[#FF9F0A]">
       <div className="absolute inset-0 bg-black/30" />
       <div className={cn("absolute inset-x-1.5 bottom-1.5 h-[52%] p-1.5", sheet[style])}>
-        <div className="mx-auto h-1 w-5 rounded-full bg-white/50" />
+        <div className="mx-auto h-1 w-5 rounded-full bg-white/50 light:bg-neutral-900/50" />
         <div className="mt-1.5 space-y-1">
-          <div className="h-2.5 w-full rounded-[4px] bg-white/15" />
-          <div className="h-2.5 w-full rounded-[4px] bg-white/15" />
-          <div className={cn("h-2.5 w-full", style === "spotify" ? "rounded-full bg-[#1DB954]" : "rounded-full bg-white/85")} />
+          <div className="h-2.5 w-full rounded-[4px] bg-white/15 light:bg-black/[0.09]" />
+          <div className="h-2.5 w-full rounded-[4px] bg-white/15 light:bg-black/[0.09]" />
+          <div className={cn("h-2.5 w-full", style === "spotify" ? "rounded-full bg-[#1DB954]" : "rounded-full bg-white/85 light:bg-neutral-900/85")} />
         </div>
       </div>
     </div>

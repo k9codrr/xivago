@@ -149,7 +149,7 @@ function EntryImage({ entry, size = 44 }: { entry: HistoryEntry; size?: number }
 
   return (
     <span
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-sm font-bold text-white"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-900 text-sm font-bold text-white light:bg-white light:text-neutral-900"
       style={{ width: size, height: size }}
     >
       {src ? (
@@ -208,15 +208,15 @@ export default function CreditsWalletPage() {
   const balance = history?.profile.creditBalance ?? 0;
 
   return (
-    <main className="min-h-dvh bg-white pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-black">
+    <main className="min-h-dvh bg-white pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] text-black light:bg-neutral-900 light:text-white">
       {/* ── Balance card ── */}
-      <section className="mx-3 rounded-[36px] bg-neutral-900 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)] px-5 pb-6 pt-5 text-white ring-1 ring-inset ring-white/[0.06]">
+      <section className="mx-3 rounded-[36px] bg-neutral-900 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)] px-5 pb-6 pt-5 text-white ring-1 ring-inset ring-white/[0.06] light:bg-white light:text-neutral-900 light:ring-black/[0.06]">
         <div className="flex items-center justify-between">
           <button
             type="button"
             aria-label="Back"
             onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 light:border-black/15 light:bg-black/[0.03]"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -242,10 +242,10 @@ export default function CreditsWalletPage() {
           >
             Credits wallet <ChevronDown className={cn("h-4 w-4 transition-transform", hideBalance && "rotate-180")} />
           </button>
-          <p className="mt-1 text-[64px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums">
+          <p className="mt-1 text-[64px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums light:text-neutral-900">
             {history ? (hideBalance ? "••••" : balance.toLocaleString("en-IN")) : "—"}
           </p>
-          <p className="mt-2 flex items-center gap-2 text-[17px] text-white/55 tabular-nums">
+          <p className="mt-2 flex items-center gap-2 text-[17px] text-white/55 tabular-nums light:text-black/55">
             {hideBalance ? "••••" : `₹${balance.toLocaleString("en-IN")} INR`}
             <button type="button" aria-label="Refresh" onClick={() => void loadHistory()} disabled={syncing}>
               <RefreshCw className={cn("h-4 w-4 text-neutral-500", syncing && "animate-spin")} />
@@ -264,14 +264,14 @@ export default function CreditsWalletPage() {
         </div>
 
         <div className="mt-10 flex justify-center">
-          <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px]">
+          <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[13px] light:border-black/15 light:bg-black/[0.03]">
             <span className={cn("h-1.5 w-1.5 rounded-full", syncing ? "bg-amber-400" : "bg-mint")} />
             {syncing ? "Syncing…" : "Synchronized"}
           </span>
         </div>
 
         <div className="mt-4 flex justify-center">
-          <Link href="/credits/refunds" className="text-[13px] text-neutral-400 underline underline-offset-4">
+          <Link href="/credits/refunds" className="text-[13px] text-neutral-400 underline underline-offset-4 light:text-neutral-500">
             Top-ups & withdrawals
           </Link>
         </div>
@@ -294,7 +294,7 @@ export default function CreditsWalletPage() {
         </div>
 
         {!history ? (
-          <div className="flex justify-center py-10 text-neutral-400">
+          <div className="flex justify-center py-10 text-neutral-400 light:text-neutral-500">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
         ) : months.length === 0 ? (
@@ -305,10 +305,10 @@ export default function CreditsWalletPage() {
               <div key={m.key} className="space-y-3">
                 {/* Month summary -- the dark "swiped" row in the design */}
                 <div className="flex overflow-hidden rounded-xl bg-[#f1f1f1]">
-                  <div className="flex w-[104px] shrink-0 flex-col justify-end bg-gradient-to-b from-[#1c1c1c] to-black px-3 pb-2.5 pt-1 text-white">
+                  <div className="flex w-[104px] shrink-0 flex-col justify-end bg-gradient-to-b from-[#1c1c1c] to-black px-3 pb-2.5 pt-1 text-white light:from-white light:to-neutral-50">
                     <Sparkline values={m.dailySpend} />
                     <p className="mt-1 text-lg font-medium leading-tight">−{m.spent.toLocaleString("en-IN")}</p>
-                    <p className="text-xs text-neutral-400">credits spent</p>
+                    <p className="text-xs text-neutral-400 light:text-neutral-500">credits spent</p>
                   </div>
                   <div className="flex flex-1 items-center justify-between gap-2 px-4 py-4">
                     <div className="min-w-0">
@@ -345,7 +345,7 @@ export default function CreditsWalletPage() {
 
       {/* ── Entry detail ── */}
       <Drawer open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
-        <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-200 bg-white p-5 text-black">
+        <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-200 bg-white p-5 text-black light:bg-neutral-900 light:text-white">
           {selected && <EntryDetail entry={selected} />}
         </DrawerContent>
       </Drawer>
@@ -432,7 +432,7 @@ function EntryDetail({ entry }: { entry: HistoryEntry }) {
       {d && (
         <Link
           href={`/demands/${d.id}`}
-          className="mt-5 flex w-full items-center justify-center rounded-full bg-black py-3 text-sm font-semibold text-white"
+          className="mt-5 flex w-full items-center justify-center rounded-full bg-black py-3 text-sm font-semibold text-white light:bg-neutral-50 light:text-neutral-900"
         >
           View request
         </Link>

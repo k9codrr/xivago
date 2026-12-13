@@ -118,8 +118,8 @@ export default function ChatsListPage() {
   }, [conversations, activeTab, query]);
 
   return (
-    <main className="flex min-h-dvh flex-col bg-black pb-28 text-white">
-      <header className="sticky top-0 z-20 bg-black/85 px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
+    <main className="flex min-h-dvh flex-col bg-black pb-28 text-white light:bg-neutral-50 light:text-neutral-900">
+      <header className="sticky top-0 z-20 bg-black/85 light:bg-neutral-50/85 px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
         <div className="flex items-center justify-between">
           <h1 className="text-[32px] font-bold tracking-tight">Chats</h1>
           <motion.button
@@ -127,22 +127,22 @@ export default function ChatsListPage() {
             onClick={() => setComposeOpen(true)}
             aria-label="New message"
             whileTap={{ scale: 0.88 }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1c1c1e] text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1c1c1e] text-white light:bg-white light:text-neutral-900"
           >
             <SquarePen className="h-[19px] w-[19px]" />
           </motion.button>
         </div>
 
-        <div className="mt-2 flex h-10 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3">
-          <Search className="h-4 w-4 text-white/40" />
+        <div className="mt-2 flex h-10 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3 light:bg-white">
+          <Search className="h-4 w-4 text-white/40 light:text-black/40" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search"
-            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/35"
+            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/35 light:placeholder:text-black/35"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-white/50">
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-white/50 light:text-black/50">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -159,11 +159,11 @@ export default function ChatsListPage() {
               {activeTab === t.key && (
                 <motion.span
                   layoutId="chats-tab"
-                  className="absolute inset-0 rounded-full bg-white"
+                  className="absolute inset-0 rounded-full bg-white light:bg-neutral-900"
                   transition={{ type: "spring", stiffness: 500, damping: 38 }}
                 />
               )}
-              <span className={cn("relative", activeTab === t.key ? "text-black" : "text-white/60")}>{t.label}</span>
+              <span className={cn("relative", activeTab === t.key ? "text-black" : "text-white/60 light:text-black/60")}>{t.label}</span>
             </button>
           ))}
         </div>
@@ -174,10 +174,10 @@ export default function ChatsListPage() {
           <ul className="mt-2 space-y-1 px-4">
             {Array.from({ length: 7 }).map((_, i) => (
               <li key={i} className="flex items-center gap-3 py-2.5">
-                <span className="h-14 w-14 animate-pulse rounded-full bg-white/[0.07]" />
+                <span className="h-14 w-14 animate-pulse rounded-full bg-white/[0.07] light:bg-black/[0.04]" />
                 <span className="flex-1 space-y-2">
-                  <span className="block h-3 w-1/3 animate-pulse rounded-full bg-white/[0.07]" />
-                  <span className="block h-3 w-2/3 animate-pulse rounded-full bg-white/[0.05]" />
+                  <span className="block h-3 w-1/3 animate-pulse rounded-full bg-white/[0.07] light:bg-black/[0.04]" />
+                  <span className="block h-3 w-2/3 animate-pulse rounded-full bg-white/[0.05] light:bg-black/[0.03]" />
                 </span>
               </li>
             ))}
@@ -186,11 +186,11 @@ export default function ChatsListPage() {
 
         {filtered !== null && filtered.length === 0 && (
           <motion.div className="flex flex-col items-center px-8 py-16 text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.06]">
-              <MessageCirclePlus className="h-7 w-7 text-white/60" />
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.06] light:bg-black/[0.04]">
+              <MessageCirclePlus className="h-7 w-7 text-white/60 light:text-black/60" />
             </span>
             <p className="mt-4 text-[17px] font-semibold">{query ? "No matches" : "No chats yet"}</p>
-            <p className="mt-1 text-[14px] text-white/50">
+            <p className="mt-1 text-[14px] text-white/50 light:text-black/50">
               {query
                 ? "Try a different name."
                 : activeTab === "request"
@@ -201,7 +201,7 @@ export default function ChatsListPage() {
               <button
                 type="button"
                 onClick={() => setComposeOpen(true)}
-                className="mt-5 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black active:scale-95"
+                className="mt-5 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black active:scale-95 light:bg-neutral-900 light:text-white"
               >
                 New message
               </button>
@@ -210,7 +210,7 @@ export default function ChatsListPage() {
         )}
 
         {activeTab === "request" && filtered !== null && filtered.length > 0 && (
-          <p className="px-4 pt-2 text-xs text-white/45">
+          <p className="px-4 pt-2 text-xs text-white/45 light:text-black/45">
             People you aren&apos;t connected with yet. They won&apos;t know you&apos;ve seen their message until you accept.
           </p>
         )}
@@ -231,27 +231,27 @@ export default function ChatsListPage() {
                   exit={{ opacity: 0 }}
                   transition={{ delay: Math.min(i, 12) * 0.02 }}
                 >
-                  <Link href={`/chats/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors active:bg-white/[0.04]">
+                  <Link href={`/chats/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors active:bg-white/[0.04] light:active:bg-black/[0.02]">
                     <PresenceAvatar id={c.otherParty.id} name={name} src={c.otherParty.avatarUrl} size={56} online={online} />
-                    <div className="min-w-0 flex-1 border-b border-white/[0.05] pb-2.5 pt-0.5">
+                    <div className="min-w-0 flex-1 border-b border-white/[0.05] pb-2.5 pt-0.5 light:border-black/5">
                       <div className="flex items-center justify-between gap-2">
                         <p className="flex min-w-0 items-center gap-1 text-[16px] font-semibold">
                           <span className="truncate">{name}</span>
                           {c.otherParty.isVerified && <BadgeCheck className="h-4 w-4 shrink-0 fill-brand-500 text-black" />}
                           {c.requestedByMe && c.status !== "ACTIVE" && (
-                            <span className="ml-1 shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
+                            <span className="ml-1 shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60 light:bg-black/[0.06] light:text-black/60">
                               {c.status === "DECLINED" ? "Declined" : "Request sent"}
                             </span>
                           )}
                         </p>
                         {c.lastMessage && (
-                          <span className={cn("shrink-0 text-[12px]", unread ? "font-semibold text-brand-400" : "text-white/40")}>
+                          <span className={cn("shrink-0 text-[12px]", unread ? "font-semibold text-brand-400" : "text-white/40 light:text-black/40")}>
                             {timeAgo(c.lastMessage.createdAt)}
                           </span>
                         )}
                       </div>
                       <div className="mt-0.5 flex items-center justify-between gap-2">
-                        <p className={cn("flex min-w-0 items-center gap-1 text-[14px]", unread ? "text-white" : "text-white/50")}>
+                        <p className={cn("flex min-w-0 items-center gap-1 text-[14px]", unread ? "text-white light:text-neutral-900" : "text-white/50 light:text-black/50")}>
                           {mineLast && c.lastMessage && !c.lastMessage.deletedAt && (
                             <MessageTicks deliveredAt={c.lastMessage.deliveredAt} readAt={c.lastMessage.readAt} className="shrink-0" />
                           )}

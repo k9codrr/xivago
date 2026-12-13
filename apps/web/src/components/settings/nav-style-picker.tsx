@@ -13,13 +13,13 @@ export const NAV_STYLE_LABELS: Record<NavStyle, { title: string; hint: string }>
 /* Miniature, non-interactive sketches of each nav design */
 function GlassPreview() {
   return (
-    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#30D158] via-brand-500 to-[#1C1C1E]">
-      <div className="absolute inset-x-1.5 bottom-1.5 flex h-5 items-center justify-between rounded-full bg-[#1C1C1E]/60 px-[3px] ring-1 ring-white/20 backdrop-blur-sm">
-        <div className="flex h-[14px] w-[14px] items-center justify-center rounded-full bg-white/25">
-          <div className="h-1.5 w-1.5 rounded-[2px] bg-white" />
+    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#30D158] via-brand-500 to-[#1C1C1E] light:to-white">
+      <div className="absolute inset-x-1.5 bottom-1.5 flex h-5 items-center justify-between rounded-full bg-[#1C1C1E]/60 px-[3px] ring-1 ring-white/20 backdrop-blur-sm light:bg-white/60 light:ring-black/20">
+        <div className="flex h-[14px] w-[14px] items-center justify-center rounded-full bg-white/25 light:bg-black/15">
+          <div className="h-1.5 w-1.5 rounded-[2px] bg-white light:bg-neutral-900" />
         </div>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="mx-auto h-1.5 w-1.5 rounded-[2px] bg-white/75" />
+          <div key={i} className="mx-auto h-1.5 w-1.5 rounded-[2px] bg-white/75 light:bg-neutral-900/75" />
         ))}
       </div>
     </div>
@@ -28,13 +28,13 @@ function GlassPreview() {
 
 function ModernPreview() {
   return (
-    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#BF5AF2] via-[#5E5CE6] to-[#1C1C1E]">
-      <div className="absolute inset-x-0 bottom-0 flex h-7 items-center justify-center gap-1.5 bg-neutral-950/95">
-        <div className="h-3 w-3 rounded-full bg-[#222]" />
-        <div className="h-3 w-3 rounded-full bg-[#222]" />
-        <div className="h-[18px] w-[18px] rounded-full bg-white" />
-        <div className="h-3 w-3 rounded-full bg-[#222]" />
-        <div className="h-3 w-3 rounded-full bg-[#222]" />
+    <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-[12px] bg-gradient-to-br from-[#BF5AF2] via-[#5E5CE6] to-[#1C1C1E] light:to-white">
+      <div className="absolute inset-x-0 bottom-0 flex h-7 items-center justify-center gap-1.5 bg-neutral-950/95 light:bg-neutral-50/95">
+        <div className="h-3 w-3 rounded-full bg-[#222] light:bg-neutral-100" />
+        <div className="h-3 w-3 rounded-full bg-[#222] light:bg-neutral-100" />
+        <div className="h-[18px] w-[18px] rounded-full bg-white light:bg-neutral-900" />
+        <div className="h-3 w-3 rounded-full bg-[#222] light:bg-neutral-100" />
+        <div className="h-3 w-3 rounded-full bg-[#222] light:bg-neutral-100" />
       </div>
     </div>
   );

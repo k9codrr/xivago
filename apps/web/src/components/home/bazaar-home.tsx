@@ -1,14 +1,14 @@
 "use client";
 
+import type { HomePersonal } from "@/lib/home-personal";
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ChevronRight, MapPin, Pause, Play, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, MapPin, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { formatBudgetRange } from "@/lib/money";
 import { formatCount } from "@/lib/format-count";
-import { useSearchDrawer } from "@/components/fast-scroll-search";
 import { usePostModal } from "@/components/post-modal-provider";
 import { trackFeatured } from "@/components/featured/track";
 import { FeedInteractiveSection, type CategoryCardItem } from "@/components/feed-interactive-section";
@@ -20,7 +20,6 @@ import {
   CITY_SPOTLIGHT,
   FEATURE_ICON,
   type FeatureIconName,
-  SEARCH_HINTS,
   alpha,
   tintFor,
 } from "@/components/home/home-theme";
@@ -31,12 +30,9 @@ import {
   GridPostTile,
   LiveCount,
   LocationBar,
-  QrButton,
-  RotatingHint,
   SectionTitle,
   TabImage,
   useLocationPicker,
-  useScrollState,
 } from "@/components/home/shared";
 
 export interface StorefrontHomeProps {
@@ -51,6 +47,8 @@ export interface StorefrontHomeProps {
   conciergeEnabled: boolean;
   /** "Ask xivago" entry, shown above the posts when the assistant is on. */
   concierge?: React.ReactNode;
+  /** The user's own saves and activity; loaded only for the Dusk design. */
+  personal?: HomePersonal | null;
 }
 
 /* Row of app shortcuts at the very top, each a real 3D image in a soft tile. */
@@ -85,8 +83,6 @@ const AUTOPLAY_MS = 5200;
 export function BazaarHome(props: StorefrontHomeProps) {
   const { header, slides, storefront, categories, conciergeEnabled, concierge } = props;
   const rootRef = React.useRef<HTMLElement>(null);
-  const search = useSearchDrawer(rootRef);
-  const scroll = useScrollState(rootRef, 120);
   const postModal = usePostModal();
 
   const [category, setCategory] = React.useState<string | null>(null);
@@ -120,7 +116,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
   const scrollToPosts = () => document.getElementById("bazaar-posts")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <main ref={rootRef} className="relative min-h-dvh bg-[#0b0b0c] pb-8 text-white antialiased">
+    <main ref={rootRef} className="relative min-h-dvh bg-[#0b0b0c] pb-8 text-white antialiased light:bg-neutral-50 light:text-neutral-900">
       {/* Page wash: the active slide's colour, fading into black. Colour change animates. */}
       <div
         aria-hidden
@@ -137,8 +133,12 @@ export function BazaarHome(props: StorefrontHomeProps) {
         className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-gradient-to-b from-white/[0.06] to-transparent"
       />
 
-      {/* Header: menu + logo */}
+      {/* Shared top bar (same as the feed): avatar · logo · wallet · search, which docks under the notch on scroll */}
       <header className="relative z-20 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">{header}</header>
+
+      <div className="relative z-10 mt-3 px-4">
+        <LocationBar tint={wash} />
+      </div>
 
       {/* Shortcut tiles */}
       <nav aria-label="Shortcuts" data-swipe-zone className="no-scrollbar relative z-10 mt-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -153,41 +153,14 @@ export function BazaarHome(props: StorefrontHomeProps) {
               }
             }}
             style={{ ["--i" as string]: Math.min(i, 6) }}
-            className="press rise flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-[16px] bg-black/20 pb-2 pt-2.5 ring-1 ring-inset ring-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md transition-colors hover:bg-black/30"
+            className="press rise flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-[16px] bg-black/20 pb-2 pt-2.5 ring-1 ring-inset ring-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md transition-colors hover:bg-black/30 light:bg-white/70 light:ring-black/[0.06] light:shadow-[0_1px_2px_rgb(0_0_0/0.04)] light:hover:bg-white"
           >
             <FeatureIcon name={s.icon} className="h-9 w-9" />
-            <span className="text-[12px] font-medium leading-4 text-white/85">{s.label}</span>
+            <span className="text-[12px] font-medium leading-4 text-white/85 light:text-black/85">{s.label}</span>
           </Link>
         ))}
       </nav>
 
-      {/* Search: pins to the top on scroll and picks up the wash colour */}
-      <div
-        className={cn(
-          "sticky top-0 z-40 px-4 pb-3 pt-3 transition-[background-color,box-shadow] duration-500 ease-[var(--ease-out-quint)]",
-          scroll.past ? "pt-[max(env(safe-area-inset-top),0.75rem)] shadow-[0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-20px_rgb(0_0_0/0.9)] backdrop-blur-2xl" : "",
-        )}
-        style={scroll.past ? { backgroundColor: `color-mix(in srgb, ${alpha(wash, 0.22)}, rgb(11 11 12 / 0.86))` } : undefined}
-      >
-        <div className="flex h-12 items-center gap-2 rounded-[12px] bg-[#f6f6f7] pl-4 pr-1.5 text-neutral-900 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_10px_24px_-12px_rgb(0_0_0/0.7)]">
-          <button
-            type="button"
-            onClick={search.open}
-            data-search-origin="header"
-            aria-label="Search"
-            className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch text-left"
-          >
-            <Search className="h-[18px] w-[18px] shrink-0 text-neutral-500" strokeWidth={2} />
-            <RotatingHint hints={SEARCH_HINTS} prefix="Search" className="text-[15px] text-neutral-500" />
-          </button>
-          <span className="h-5 w-px bg-neutral-300" />
-          <QrButton className="h-9 w-9 rounded-[8px] text-neutral-600 hover:bg-neutral-200/70" iconClassName="h-[18px] w-[18px]" />
-        </div>
-      </div>
-
-      <div className="relative z-10 px-4">
-        <LocationBar tint={wash} />
-      </div>
 
       {/* Category tabs: a real image over each label; the active one gets the underline */}
       <div data-swipe-zone className="no-scrollbar relative z-10 mt-4 flex gap-1 overflow-x-auto px-2">
@@ -207,7 +180,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
               <span
                 className={cn(
                   "max-w-full truncate text-[11px] leading-4 transition-colors",
-                  active ? "font-semibold text-white" : "font-medium text-white/55",
+                  active ? "font-semibold text-white light:text-neutral-900" : "font-medium text-white/55 light:text-black/55",
                 )}
               >
                 {c.name}
@@ -216,7 +189,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
                 <motion.span
                   layoutId="bazaar-tab-underline"
                   transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                  className="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-white"
+                  className="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-white light:bg-neutral-900"
                 />
               )}
             </button>
@@ -242,12 +215,12 @@ export function BazaarHome(props: StorefrontHomeProps) {
               <Link
                 key={sub.id}
                 href={`/niche/${selectedParent.id}/${sub.id}`}
-                className="press flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-white/[0.06] px-3.5 text-[13px] font-medium text-white ring-1 ring-inset ring-white/[0.08] transition-colors hover:bg-white/[0.1]"
+                className="press flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-white/[0.06] px-3.5 text-[13px] font-medium text-white ring-1 ring-inset ring-white/[0.08] transition-colors hover:bg-white/[0.1] light:bg-black/[0.04] light:text-neutral-900 light:ring-black/[0.08] light:hover:bg-black/[0.06]"
               >
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tintFor(selectedParent.id) }} />
                 {sub.name}
                 {storefront.openBySub[sub.id] ? (
-                  <span className="tabular-nums text-white/45">{formatCount(storefront.openBySub[sub.id]!)}</span>
+                  <span className="tabular-nums text-white/45 light:text-black/45">{formatCount(storefront.openBySub[sub.id]!)}</span>
                 ) : null}
               </Link>
             ))}
@@ -256,7 +229,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
       )}
 
       {/* "For you" rail: titled cards, each with a real picture */}
-      <section className="relative z-10 mt-8">
+      {/* <section className="relative z-10 mt-8">
         <div data-swipe-zone className="no-scrollbar flex snap-x snap-mandatory scroll-pl-4 gap-2 overflow-x-auto px-4 pb-1">
           <RailCard
             title={storefront.newToday > 0 ? "New today" : "Newest posts"}
@@ -278,22 +251,22 @@ export function BazaarHome(props: StorefrontHomeProps) {
           <RailCard title="Get seen first" caption="Feature your post" icon={<FeatureIcon name={FEATURE_ICON.featured} className="h-[64%] w-[64%]" />} tint="#F5B83D" href="/featured" />
           <RailCard title="Your posts" caption="Replies & slots" icon={<FeatureIcon name={FEATURE_ICON.pkg} className="h-[64%] w-[64%]" />} tint="#8E7CF0" href="/my-demands" />
         </div>
-      </section>
+      </section> */}
 
       {/* Round quick links */}
-      <nav aria-label="Quick links" data-swipe-zone className="no-scrollbar relative z-10 mt-8 flex gap-3 overflow-x-auto px-4">
+      {/* <nav aria-label="Quick links" data-swipe-zone className="no-scrollbar relative z-10 mt-8 flex gap-3 overflow-x-auto px-4">
         {QUICK_LINKS.map((q) => (
           <Link key={q.href} href={q.href} className="press group flex w-[60px] shrink-0 flex-col items-center gap-2">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#161618] ring-1 ring-inset ring-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors group-hover:bg-[#1f1f22]">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#161618] ring-1 ring-inset ring-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] transition-colors group-hover:bg-[#1f1f22] light:bg-white light:ring-black/[0.08] light:group-hover:bg-neutral-100">
               <FeatureIcon name={q.icon} className="h-8 w-8" />
             </span>
-            <span className="text-[12px] leading-4 text-white/65">{q.label}</span>
+            <span className="text-[12px] leading-4 text-white/65 light:text-black/65">{q.label}</span>
           </Link>
         ))}
-      </nav>
+      </nav> */}
 
       {/* Busiest categories: 2×2 tiles on a radial wash */}
-      <section className="relative z-10 mt-8">
+      {/* <section className="relative z-10 mt-8">
         <SectionTitle
           title="Busiest categories"
           subtitle={<LiveCount value={formatCount(totalOpen)} label="open across xivago" />}
@@ -308,8 +281,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
                   className="relative grid aspect-square place-items-center overflow-hidden rounded-[16px] ring-1 ring-inset ring-white/[0.08]"
                   style={{ background: `linear-gradient(180deg, ${alpha(tint, 0.3)}, ${alpha(tint, 0.08)})` }}
                 >
-                  {/* Floor shadow so the object stands on the tile instead of floating */}
-                  <span aria-hidden className="absolute bottom-[14%] left-1/2 h-3 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/35 blur-md" />
+                  <span aria-hidden className="absolute bottom-[14%] left-1/2 h-3 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/35 blur-md light:bg-black/15" />
                   <span className="relative h-[62%] w-[62%] transition-transform duration-500 ease-[var(--ease-out-quint)] group-hover:-translate-y-1">
                     <CatIcon id={c.id} className="h-full w-full" />
                   </span>
@@ -322,7 +294,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
             );
           })}
         </div>
-      </section>
+      </section> */}
 
       {/* Ask / post banner */}
       <section className="relative z-10 mt-8 px-4">
@@ -346,7 +318,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
               <br />
               We find who fits.
             </span>
-            <span className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#1a1206] px-3.5 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]">
+            <span className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#1a1206] px-3.5 text-[13px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] light:bg-white light:text-neutral-900">
               {conciergeEnabled ? "Start a chat" : "Post in 30 seconds"} <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </span>
           </span>
@@ -355,7 +327,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
       </section>
 
       {/* Earn credits */}
-      <section className="relative z-10 mt-8">
+      {/* <section className="relative z-10 mt-8">
         <SectionTitle title="Earn credits on every step" href="/credits" />
         <div className="mt-3 grid grid-cols-3 gap-2 px-4">
           {[
@@ -374,10 +346,10 @@ export function BazaarHome(props: StorefrontHomeProps) {
             </Link>
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* Fresh posts with photos: 2×2 grid */}
-      {storefront.fresh.length >= 2 && (
+      {/* {storefront.fresh.length >= 2 && (
         <section className="relative z-10 mt-8">
           <SectionTitle title="Fresh with photos" subtitle="Newest open posts" />
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 px-4">
@@ -386,9 +358,9 @@ export function BazaarHome(props: StorefrontHomeProps) {
             ))}
           </div>
         </section>
-      )}
+      )} */}
 
-      {concierge && <div className="relative z-10 mt-8 px-4">{concierge}</div>}
+      {/* {concierge && <div className="relative z-10 mt-8 px-4">{concierge}</div>} */}
 
       {/* Posts */}
       <div id="bazaar-posts" className="relative z-10 mt-8 scroll-mt-20">
@@ -401,7 +373,6 @@ export function BazaarHome(props: StorefrontHomeProps) {
         />
       </div>
 
-      {search.drawer}
     </main>
   );
 }
@@ -519,7 +490,7 @@ function HeroCarousel({ slides, onActive }: { slides: HeroSlideData[]; onActive:
                 />
               </svg>
             )}
-            {playing ? <Pause className="h-3 w-3 fill-white" strokeWidth={0} /> : <Play className="ml-0.5 h-3 w-3 fill-white" strokeWidth={0} />}
+            {playing ? <Pause className="h-3 w-3 fill-white light:fill-neutral-900" strokeWidth={0} /> : <Play className="ml-0.5 h-3 w-3 fill-white light:fill-neutral-900" strokeWidth={0} />}
           </button>
           {/* Segment dots: the current one stretches */}
           <span className="flex h-9 items-center gap-1 rounded-full bg-black/45 px-3 ring-1 ring-inset ring-white/10 backdrop-blur-md" aria-label={`Slide ${active + 1} of ${slides.length}`}>
@@ -528,7 +499,7 @@ function HeroCarousel({ slides, onActive }: { slides: HeroSlideData[]; onActive:
                 key={i}
                 className={cn(
                   "h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[var(--ease-out-quint)]",
-                  i === Math.min(active, 7) ? "w-4 bg-white" : "w-1.5 bg-white/35",
+                  i === Math.min(active, 7) ? "w-4 bg-white light:bg-neutral-900" : "w-1.5 bg-white/35 light:bg-black/[0.21]",
                 )}
               />
             ))}
@@ -542,7 +513,7 @@ function HeroCarousel({ slides, onActive }: { slides: HeroSlideData[]; onActive:
 
 function HeroCard({ slide, active }: { slide: HeroSlideData; active: boolean }) {
   const base =
-    "relative flex aspect-[4/5] w-[calc(100%-48px)] shrink-0 snap-start flex-col overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.8)] transition-[transform,opacity] duration-500 ease-[var(--ease-out-quint)]";
+    "relative flex aspect-[4/5] w-[calc(100%-48px)] shrink-0 snap-start flex-col overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.8)] transition-[transform,opacity] duration-500 ease-[var(--ease-out-quint)] light:ring-black/10";
   const state = active ? "scale-100 opacity-100" : "scale-[0.96] opacity-60";
 
   if (slide.kind === "promo") {
@@ -564,7 +535,7 @@ function HeroCard({ slide, active }: { slide: HeroSlideData; active: boolean }) 
           name={FEATURE_ICON.featured}
           className="absolute -bottom-2 right-2 aspect-square h-[52%] w-auto drop-shadow-[0_18px_24px_rgb(90_50_0/0.4)]"
         />
-        <span className="relative mt-auto inline-flex h-11 w-fit items-center gap-1.5 rounded-[12px] bg-[#1a1206] px-4 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]">
+        <span className="relative mt-auto inline-flex h-11 w-fit items-center gap-1.5 rounded-[12px] bg-[#1a1206] px-4 text-[14px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] light:bg-white light:text-neutral-900">
           Get featured <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </span>
       </Link>
@@ -584,7 +555,7 @@ function HeroCard({ slide, active }: { slide: HeroSlideData; active: boolean }) 
       ) : (
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${alpha(tint, 0.2)}, ${alpha(tint, 0.55)})` }}>
           {/* Floor shadow under the object */}
-          <span aria-hidden className="absolute bottom-[12%] left-1/2 h-6 w-[44%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl" />
+          <span aria-hidden className="absolute bottom-[12%] left-1/2 h-6 w-[44%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-xl light:bg-black/15" />
           <span className="absolute bottom-[16%] left-1/2 aspect-square h-[46%] -translate-x-1/2">
             {slide.nicheId ? (
               <CatIcon id={slide.nicheId} className="h-full w-full" />
@@ -599,7 +570,7 @@ function HeroCard({ slide, active }: { slide: HeroSlideData; active: boolean }) 
       <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/50 to-transparent" />
 
       <div className="relative p-6">
-        <p className="flex items-center gap-2 text-[12px] font-medium leading-4 text-white/70">
+        <p className="flex items-center gap-2 text-[12px] font-medium leading-4 text-white/70 light:text-black/70">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tint }} />
           <span className="truncate">
             {slide.kind === "sponsored" ? "Paid placement · " : ""}
@@ -607,12 +578,12 @@ function HeroCard({ slide, active }: { slide: HeroSlideData; active: boolean }) 
             {d.subCategoryName ? ` · ${d.subCategoryName}` : ""}
           </span>
         </p>
-        <h3 className="mt-2 line-clamp-3 text-[26px] font-semibold leading-[30px] tracking-[-0.025em] text-white [text-wrap:balance]">
+        <h3 className="mt-2 line-clamp-3 text-[26px] font-semibold leading-[30px] tracking-[-0.025em] text-white [text-wrap:balance] light:text-neutral-900">
           {d.summary}
         </h3>
         {(budget || d.author.location) && (
-          <p className="mt-3 flex items-center gap-3 text-[13px] leading-5 text-white/70">
-            {budget && <span className="font-semibold tabular-nums text-white">{budget}</span>}
+          <p className="mt-3 flex items-center gap-3 text-[13px] leading-5 text-white/70 light:text-black/70">
+            {budget && <span className="font-semibold tabular-nums text-white light:text-neutral-900">{budget}</span>}
             {d.author.location && (
               <span className="flex min-w-0 items-center gap-1">
                 <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
@@ -648,21 +619,21 @@ function RailCard({
 }) {
   const body = (
     <>
-      <p className="line-clamp-2 min-h-10 px-1 pt-1 text-[14px] font-medium leading-5 tracking-[-0.01em] text-white">{title}</p>
+      <p className="line-clamp-2 min-h-10 px-1 pt-1 text-[14px] font-medium leading-5 tracking-[-0.01em] text-white light:text-neutral-900">{title}</p>
       <div
         className="relative mt-2 grid aspect-square place-items-center overflow-hidden rounded-[8px]"
         style={{ background: photo ? alpha(tint ?? BRAND_TINT, 0.1) : `linear-gradient(180deg, ${alpha(tint ?? BRAND_TINT, 0.26)}, ${alpha(tint ?? BRAND_TINT, 0.08)})` }}
       >
         {photo ? <FadeImg src={photo} className="absolute inset-0 h-full w-full object-cover" /> : icon}
       </div>
-      <p className="mt-2 flex items-center justify-between gap-1 px-1 text-[12px] leading-4 text-white/55">
+      <p className="mt-2 flex items-center justify-between gap-1 px-1 text-[12px] leading-4 text-white/55 light:text-black/55">
         <span className="truncate tabular-nums">{caption}</span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-white/40" strokeWidth={2} />
+        <ChevronRight className="h-4 w-4 shrink-0 text-white/40 light:text-black/40" strokeWidth={2} />
       </p>
     </>
   );
   const cls =
-    "press block w-[148px] shrink-0 snap-start rounded-[16px] bg-[#161618]/90 p-2 pb-2.5 text-left ring-1 ring-inset ring-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] backdrop-blur-md transition-colors hover:bg-[#1c1c1f]";
+    "press block w-[148px] shrink-0 snap-start rounded-[16px] bg-[#161618]/90 p-2 pb-2.5 text-left ring-1 ring-inset ring-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] backdrop-blur-md transition-colors hover:bg-[#1c1c1f] light:bg-white/90 light:ring-black/[0.08] light:hover:bg-white";
   return href ? (
     <Link href={href} className={cls}>
       {body}

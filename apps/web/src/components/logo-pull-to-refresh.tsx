@@ -311,7 +311,6 @@ export function LogoPullToRefresh({
       content.style.transition = "";
       releaseAnchor();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disabled]);
 
   return (

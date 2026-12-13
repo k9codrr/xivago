@@ -190,7 +190,7 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
       {attachments.length > 0 && (
         <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
           {attachments.map((item, idx) => (
-            <div key={idx} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-neutral-900">
+            <div key={idx} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-neutral-900 light:border-black/15 light:bg-white">
               {item.contentType.startsWith("video/") ? (
                 <video src={item.preview} className="h-full w-full object-cover" muted />
               ) : (
@@ -215,7 +215,7 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
         <img
           src={session.user.image ?? "/icons/avatar-placeholder.svg"}
           alt=""
-          className="h-9 w-9 shrink-0 rounded-full bg-neutral-800 object-cover"
+          className="h-9 w-9 shrink-0 rounded-full bg-neutral-800 object-cover light:bg-neutral-100"
         />
 
         <input
@@ -230,14 +230,14 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
           }}
         />
 
-        <div className="relative flex min-w-0 flex-1 items-end rounded-[22px] bg-white/10 pr-1.5 focus-within:ring-2 focus-within:ring-white/25">
+        <div className="relative flex min-w-0 flex-1 items-end rounded-[22px] bg-white/10 pr-1.5 focus-within:ring-2 focus-within:ring-white/25 light:bg-black/[0.06] light:focus-within:ring-black/20">
           <ComposerTextarea
             value={draft}
             onValueChange={(v) => setDraft(v.slice(0, MAX_FORUM_TEXT))}
             onSubmit={submit}
             placeholder={placeholder}
             aria-label="Reply"
-            className="min-h-11 min-w-0 flex-1 bg-transparent py-2.5 pl-4 pr-2 text-[15px] leading-6 text-white outline-none placeholder:text-neutral-400"
+            className="min-h-11 min-w-0 flex-1 bg-transparent py-2.5 pl-4 pr-2 text-[15px] leading-6 text-white outline-none placeholder:text-neutral-400 light:text-neutral-900 light:placeholder:text-neutral-500"
           />
 
           <div className="flex shrink-0 items-center gap-1 pb-1.5">
@@ -246,7 +246,7 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
               onClick={() => fileInputRef.current?.click()}
               disabled={submitting || attachments.length >= MAX_FORUM_MEDIA}
               aria-label="Add attachment"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35 light:text-neutral-700 light:hover:bg-black/[0.06] light:hover:text-neutral-900"
             >
               <ImageIcon className="h-4 w-4" />
             </button>
@@ -257,7 +257,7 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
               aria-label="Add GIF"
               className={cn(
                 "flex h-8 items-center justify-center rounded-full px-2 text-[11px] font-bold tracking-wide transition-colors disabled:opacity-35",
-                gifOpen ? "bg-white text-black" : "text-neutral-300 hover:bg-white/10 hover:text-white",
+                gifOpen ? "bg-white text-black light:bg-neutral-900 light:text-white" : "text-neutral-300 hover:bg-white/10 hover:text-white light:text-neutral-700 light:hover:bg-black/[0.06] light:hover:text-neutral-900",
               )}
             >
               GIF

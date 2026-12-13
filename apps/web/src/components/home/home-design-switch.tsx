@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useHomeDesign, writeHomeDesignCookie, type HomeDesign } from "@/lib/home-design";
 import { BazaarHome, type StorefrontHomeProps } from "@/components/home/bazaar-home";
 import { AisleHome } from "@/components/home/aisle-home";
+import { DuskHome } from "@/components/home/dusk-home";
 import type { Storefront } from "@/lib/home-storefront";
 
 type Props = Omit<StorefrontHomeProps, "storefront"> & {
@@ -22,7 +23,8 @@ export function HomeDesignSwitch({ initial, classic, storefront, ...rest }: Prop
   const design = useHomeDesign(initial);
   const router = useRouter();
   const onHome = usePathname() === "/";
-  const needsData = design !== "classic" && !storefront;
+  // Dusk also needs the personal rows, which the server loads only for Dusk.
+  const needsData = design !== "classic" && (!storefront || (design === "dusk" && !rest.personal));
 
   // Switched on this device after the server rendered classic: fetch the storefront data.
   // Runs again when the home tab comes back into view, since a refresh made from
@@ -45,5 +47,6 @@ export function HomeDesignSwitch({ initial, classic, storefront, ...rest }: Prop
 
   if (storefront && design === "bazaar") return <BazaarHome {...rest} storefront={storefront} />;
   if (storefront && design === "aisle") return <AisleHome {...rest} storefront={storefront} />;
+  if (storefront && design === "dusk") return <DuskHome {...rest} storefront={storefront} />;
   return <>{classic}</>;
 }

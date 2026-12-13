@@ -147,7 +147,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 const darkInput =
-  "mt-1.5 h-12 rounded-2xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/25 focus-visible:border-white/30 focus-visible:ring-white/20";
+  "mt-1.5 h-12 rounded-2xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/25 focus-visible:border-white/30 focus-visible:ring-white/20 light:border-black/10 light:bg-black/[0.03] light:text-neutral-900 light:placeholder:text-black/25 light:focus-visible:border-black/20 light:focus-visible:ring-black/20";
 
 type Step = "phone" | "code";
 
@@ -218,7 +218,7 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
     return (
       <div className="space-y-4">
         <div>
-          <Label htmlFor="otp-phone" className="text-white/60">WhatsApp number</Label>
+          <Label htmlFor="otp-phone" className="text-white/60 light:text-black/60">WhatsApp number</Label>
           <Input
             id="otp-phone"
             type="tel"
@@ -231,7 +231,7 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
           />
         </div>
         <div>
-          <Label htmlFor="otp-referral" className="text-white/60">Referral code (new users, optional)</Label>
+          <Label htmlFor="otp-referral" className="text-white/60 light:text-black/60">Referral code (new users, optional)</Label>
           <Input
             id="otp-referral"
             autoComplete="off"
@@ -258,7 +258,7 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="otp-code" className="text-white/60">6-digit code</Label>
+        <Label htmlFor="otp-code" className="text-white/60 light:text-black/60">6-digit code</Label>
         <Input
           id="otp-code"
           ref={codeInputRef}
@@ -269,9 +269,9 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
           onKeyDown={(e) => e.key === "Enter" && handleVerify()}
-          className="mt-1.5 h-14 rounded-2xl border-white/10 bg-white/5 text-center text-xl tracking-[0.6em] text-white focus-visible:border-white/30 focus-visible:ring-white/20"
+          className="mt-1.5 h-14 rounded-2xl border-white/10 bg-white/5 text-center text-xl tracking-[0.6em] text-white focus-visible:border-white/30 focus-visible:ring-white/20 light:border-black/10 light:bg-black/[0.03] light:text-neutral-900 light:focus-visible:border-black/20 light:focus-visible:ring-black/20"
         />
-        <p className="mt-2 text-xs text-white/40">
+        <p className="mt-2 text-xs text-white/40 light:text-black/40">
           Sent to {phone}.{" "}
           <button
             type="button"
@@ -284,7 +284,7 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
       </div>
       <Button
         type="button"
-        className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90"
+        className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90 light:bg-neutral-900 light:text-white light:hover:bg-neutral-900/90"
         onClick={handleVerify}
         disabled={verifying || code.length !== 6}
       >
@@ -295,7 +295,7 @@ export function WhatsAppOtpLogin({ callbackUrl }: { callbackUrl: string }) {
         type="button"
         onClick={handleSendCode}
         disabled={sending}
-        className="w-full text-center text-xs text-white/40"
+        className="w-full text-center text-xs text-white/40 light:text-black/40"
       >
         {sending ? "Resending…" : "Didn't get it? Resend code"}
       </button>

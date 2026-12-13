@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** Cards for search results. Everything shown comes from the tool output; nothing private is in it. */
 
-const cardClass = "rounded-2xl border border-white/10 bg-neutral-900/80 p-4 text-left";
+const cardClass = "rounded-2xl border border-white/10 bg-neutral-900/80 p-4 text-left light:border-black/10 light:bg-white/80";
 const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400";
 
@@ -18,7 +18,7 @@ function Reasons({ reasons }: { reasons: string[] }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Why this matches">
       {reasons.map((r) => (
-        <li key={r} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-neutral-200">
+        <li key={r} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-neutral-200 light:bg-black/[0.04] light:text-neutral-800">
           {r}
         </li>
       ))}
@@ -57,7 +57,7 @@ function SaveButton({ demandId, label }: { demandId: string; label: string }) {
       disabled={busy}
       aria-pressed={saved}
       aria-label={`${saved ? "Unsave" : "Save"} ${label}`}
-      className={cn(actionClass, "border border-white/15 text-white hover:bg-white/5 disabled:opacity-60")}
+      className={cn(actionClass, "border border-white/15 text-white hover:bg-white/5 disabled:opacity-60 light:border-black/15 light:text-neutral-900 light:hover:bg-black/[0.03]")}
     >
       <Icon className="size-4" aria-hidden />
       {saved ? "Saved" : "Save"}
@@ -70,7 +70,7 @@ export function PostResultCard({ post }: { post: PostCard }) {
   const where = post.online ? "Online" : post.distanceKm != null ? `${post.distanceKm < 1 ? "<1" : Math.round(post.distanceKm)} km away` : post.location;
   return (
     <article className={cardClass} aria-label={`${kind}: ${post.summary}`}>
-      <div className="flex items-center gap-2 text-xs text-neutral-300">
+      <div className="flex items-center gap-2 text-xs text-neutral-300 light:text-neutral-700">
         <span
           className={cn(
             "rounded-full px-2 py-0.5 font-semibold",
@@ -81,12 +81,12 @@ export function PostResultCard({ post }: { post: PostCard }) {
         </span>
         {post.niche && <span className="truncate">{post.niche}</span>}
       </div>
-      <p className="mt-2 line-clamp-3 text-[15px] leading-snug text-white">{post.summary}</p>
-      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-300">
+      <p className="mt-2 line-clamp-3 text-[15px] leading-snug text-white light:text-neutral-900">{post.summary}</p>
+      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-300 light:text-neutral-700">
         {post.budgetLabel && (
           <div>
             <dt className="sr-only">Budget</dt>
-            <dd className="font-semibold text-white">{post.budgetLabel}</dd>
+            <dd className="font-semibold text-white light:text-neutral-900">{post.budgetLabel}</dd>
           </div>
         )}
         {where && (
@@ -110,7 +110,7 @@ export function PostResultCard({ post }: { post: PostCard }) {
       </dl>
       <Reasons reasons={post.reasons} />
       <div className="mt-3 flex gap-2">
-        <Link href={`/demands/${post.id}`} className={cn(actionClass, "flex-1 bg-white text-black hover:bg-neutral-200")}>
+        <Link href={`/demands/${post.id}`} className={cn(actionClass, "flex-1 bg-white text-black hover:bg-neutral-200 light:bg-neutral-900 light:text-white")}>
           View {post.isOwn ? "your post" : kind.toLowerCase()}
         </Link>
         {!post.isOwn && <SaveButton demandId={post.id} label={kind.toLowerCase()} />}
@@ -133,17 +133,17 @@ export function ProviderResultCard({ provider }: { provider: ProviderCard }) {
           // eslint-disable-next-line @next/next/no-img-element -- avatars come from several hosts
           <img src={provider.avatarUrl} alt="" className="size-11 shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white">
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold text-white light:bg-black/[0.06] light:text-neutral-900">
             {initials}
           </span>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <h3 className="truncate text-[15px] font-semibold text-white">{provider.name}</h3>
+            <h3 className="truncate text-[15px] font-semibold text-white light:text-neutral-900">{provider.name}</h3>
             {provider.verified && <BadgeCheck className="size-4 shrink-0 text-brand-400" aria-label="ID verified" />}
           </div>
-          {provider.headline && <p className="line-clamp-2 text-sm text-neutral-300">{provider.headline}</p>}
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-neutral-300">
+          {provider.headline && <p className="line-clamp-2 text-sm text-neutral-300 light:text-neutral-700">{provider.headline}</p>}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-neutral-300 light:text-neutral-700">
             {provider.rating != null && provider.ratingCount > 0 && (
               <span className="flex items-center gap-0.5">
                 <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
@@ -158,7 +158,7 @@ export function ProviderResultCard({ provider }: { provider: ProviderCard }) {
         </div>
       </div>
       <Reasons reasons={provider.reasons} />
-      <Link href={`/u/${provider.id}`} className={cn(actionClass, "mt-3 w-full bg-white text-black hover:bg-neutral-200")}>
+      <Link href={`/u/${provider.id}`} className={cn(actionClass, "mt-3 w-full bg-white text-black hover:bg-neutral-200 light:bg-neutral-900 light:text-white")}>
         View profile
       </Link>
     </article>

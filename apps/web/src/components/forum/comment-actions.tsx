@@ -138,7 +138,7 @@ export function CommentActions({ comment, onUpdate, onReply, size = 16, classNam
           void haptic("light");
           onReply(comment);
         }}
-        className={cn(base, "text-neutral-400 hover:text-brand-600")}
+        className={cn(base, "text-neutral-400 hover:text-brand-600 light:text-neutral-500")}
       >
         <MessageCircle style={icon} />
       </button>
@@ -147,7 +147,7 @@ export function CommentActions({ comment, onUpdate, onReply, size = 16, classNam
         aria-label={comment.isReposted ? "Undo repost" : "Repost"}
         aria-pressed={comment.isReposted}
         onClick={() => void toggleRepost(comment, onUpdate)}
-        className={cn(base, comment.isReposted ? "text-mint" : "text-neutral-400 hover:text-mint")}
+        className={cn(base, comment.isReposted ? "text-mint" : "text-neutral-400 hover:text-mint light:text-neutral-500")}
       >
         <Repeat2 style={icon} strokeWidth={comment.isReposted ? 2.5 : 2} />
         <Count n={comment.repostCount} />
@@ -157,7 +157,7 @@ export function CommentActions({ comment, onUpdate, onReply, size = 16, classNam
         aria-label={comment.isBookmarked ? "Remove from bookmarks" : "Save"}
         aria-pressed={comment.isBookmarked}
         onClick={() => void toggleBookmark(comment, onUpdate)}
-        className={cn(base, comment.isBookmarked ? "text-amber-400" : "text-neutral-400 hover:text-amber-400")}
+        className={cn(base, comment.isBookmarked ? "text-amber-400" : "text-neutral-400 hover:text-amber-400 light:text-neutral-500")}
       >
         <Bookmark style={icon} className={cn(comment.isBookmarked && "fill-current")} />
       </button>
@@ -165,7 +165,7 @@ export function CommentActions({ comment, onUpdate, onReply, size = 16, classNam
         type="button"
         aria-label="Share"
         onClick={() => void shareComment(comment)}
-        className={cn(base, "text-neutral-400 hover:text-brand-600")}
+        className={cn(base, "text-neutral-400 hover:text-brand-600 light:text-neutral-500")}
       >
         <Send style={{ width: size - 1, height: size - 1 }} />
       </button>

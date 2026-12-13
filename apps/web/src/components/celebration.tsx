@@ -239,7 +239,7 @@ function CelebrationScreen({ req, onDone }: { req: Request; onDone: () => void }
                   <motion.span
                     key={i}
                     aria-hidden
-                    className="absolute text-white"
+                    className="absolute text-white light:text-neutral-900"
                     style={{ x: s.x, y: s.y }}
                     initial={{ scale: 0, opacity: 0, rotate: 0 }}
                     animate={{ scale: [0, 1.2, 0], opacity: [0, 1, 0], rotate: 90 }}
@@ -261,7 +261,7 @@ function CelebrationScreen({ req, onDone }: { req: Request; onDone: () => void }
             <>
               {req.amount != null && (
                 <motion.div
-                  className="text-[44px] font-extrabold tracking-tight text-white tabular-nums"
+                  className="text-[44px] font-extrabold tracking-tight text-white tabular-nums light:text-neutral-900"
                   initial={{ y: 24, opacity: 0, scale: 0.9 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   transition={{ type: "spring", stiffness: 380, damping: 26, delay: 0.3 }}
@@ -272,7 +272,7 @@ function CelebrationScreen({ req, onDone }: { req: Request; onDone: () => void }
                 </motion.div>
               )}
               <motion.p
-                className="text-[22px] font-bold text-white"
+                className="text-[22px] font-bold text-white light:text-neutral-900"
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 380, damping: 28, delay: 0.42 }}
@@ -281,7 +281,7 @@ function CelebrationScreen({ req, onDone }: { req: Request; onDone: () => void }
               </motion.p>
               {req.subtitle && (
                 <motion.p
-                  className="mt-1.5 max-w-xs text-[14px] leading-5 text-white/65"
+                  className="mt-1.5 max-w-xs text-[14px] leading-5 text-white/65 light:text-black/65"
                   initial={{ y: 16, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 380, damping: 30, delay: 0.52 }}
@@ -297,13 +297,13 @@ function CelebrationScreen({ req, onDone }: { req: Request; onDone: () => void }
       {/* Progress bar to the next screen */}
       <motion.div
         aria-hidden
-        className="absolute bottom-[max(env(safe-area-inset-bottom),24px)] h-1 w-24 overflow-hidden rounded-full bg-white/15"
+        className="absolute bottom-[max(env(safe-area-inset-bottom),24px)] h-1 w-24 overflow-hidden rounded-full bg-white/15 light:bg-black/[0.09]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6 }}
       >
         <motion.span
-          className="block h-full rounded-full bg-white/70"
+          className="block h-full rounded-full bg-white/70 light:bg-neutral-900/70"
           initial={{ width: "0%" }}
           animate={{ width: "100%" }}
           transition={{ duration: duration / 1000, ease: "linear" }}
@@ -346,9 +346,9 @@ function Intro({ kind, color }: { kind: CelebrationKind; color: string }) {
           initial={{ x: -110, y: 110, rotate: -20, scale: 0.6, opacity: 0 }}
           animate={{ x: [-110, 0, 6], y: [110, 0, -8], rotate: [-20, 0, 8], scale: [0.6, 1.1, 1], opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-white/10 ring-1 ring-white/20 backdrop-blur"
+          className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-white/10 ring-1 ring-white/20 backdrop-blur light:bg-black/[0.06] light:ring-black/20"
         >
-          <Send className="h-11 w-11 text-white" style={{ filter: `drop-shadow(0 0 18px ${color})` }} />
+          <Send className="h-11 w-11 text-white light:text-neutral-900" style={{ filter: `drop-shadow(0 0 18px ${color})` }} />
         </motion.div>
       </motion.div>
     );
@@ -376,7 +376,7 @@ function Intro({ kind, color }: { kind: CelebrationKind; color: string }) {
   if (kind === "unlock" || kind === "payment") {
     return (
       <motion.div
-        className="flex h-24 w-24 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20"
+        className="flex h-24 w-24 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/20 light:bg-black/[0.06] light:ring-black/20"
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={exit}
@@ -417,7 +417,7 @@ function Intro({ kind, color }: { kind: CelebrationKind; color: string }) {
           animate={{ top: ["12%", "88%", "50%"] }}
           transition={{ duration: 0.6 }}
         />
-        <QrCode className="h-16 w-16 text-white/80" />
+        <QrCode className="h-16 w-16 text-white/80 light:text-black/80" />
       </motion.div>
     );
   }
@@ -437,7 +437,7 @@ function LockSwap({ color }: { color: string }) {
     </motion.span>
   ) : (
     <motion.span key="closed" exit={{ y: -6, opacity: 0 }}>
-      <Lock className="h-11 w-11 text-white" />
+      <Lock className="h-11 w-11 text-white light:text-neutral-900" />
     </motion.span>
   );
 }

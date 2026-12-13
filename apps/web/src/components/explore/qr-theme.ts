@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { QR_SCENES, qrScene, sceneCard, sceneHero, type QrSceneId } from "@/lib/qr-scenes";
 
 /* ───────── Patterns (hero background + the halo right behind the QR card) ───────── */
 
@@ -122,6 +123,8 @@ export const CUSTOM_IMAGE = "custom";
 
 /** Built-in hero images, drawn with CSS so they're sharp on every screen and cost no download. */
 export const HERO_IMAGES: { id: string; label: string; css: string }[] = [
+  // Illustrated scenes first; they also travel with the shared profile link.
+  ...QR_SCENES.map((s) => ({ id: s.id, label: s.label, css: `center / cover no-repeat url("${sceneHero(s)}")` })),
   {
     id: "aurora",
     label: "Aurora",
@@ -156,6 +159,7 @@ export const HERO_IMAGES: { id: string; label: string; css: string }[] = [
 
 /** Built-in card images: rich enough to look like a photo, dark enough for the QR and label. */
 export const CARD_IMAGES: { id: string; label: string; css: string }[] = [
+  ...QR_SCENES.map((s) => ({ id: s.id, label: s.label, css: `center / cover no-repeat url("${sceneCard(s)}")` })),
   {
     id: "marble",
     label: "Marble",
@@ -290,6 +294,11 @@ export interface QrTheme {
 }
 
 export const PRESETS: { id: string; label: string; theme: QrTheme }[] = [
+  { id: "skyline", label: "City nights", theme: { backdrop: "midnight", pattern: "none", fill: "violet", border: "rim", borderTone: "white", label: true, heroImage: "skyline", cardImage: "skyline" } },
+  { id: "hills", label: "Dawn", theme: { backdrop: "plum", pattern: "none", fill: "rose", border: "full", borderTone: "gold", label: true, heroImage: "hills", cardImage: "hills" } },
+  { id: "shore", label: "Beach", theme: { backdrop: "ember", pattern: "none", fill: "amber", border: "rim", borderTone: "white", label: true, heroImage: "shore", cardImage: "shore" } },
+  { id: "diwali", label: "Diwali", theme: { backdrop: "plum", pattern: "none", fill: "amber", border: "full", borderTone: "gold", label: true, heroImage: "diwali", cardImage: "diwali" } },
+  { id: "northern", label: "Northern lights", theme: { backdrop: "forest", pattern: "none", fill: "teal", border: "rim", borderTone: "white", label: true, heroImage: "northern", cardImage: "northern" } },
   { id: "noir", label: "Noir", theme: { backdrop: "graphite", pattern: "checker", fill: "amber", border: "rim", borderTone: "white", label: true } },
   { id: "neon", label: "Neon", theme: { backdrop: "plum", pattern: "pixels", fill: "violet", border: "rim", borderTone: "accent", label: true } },
   { id: "lagoon", label: "Lagoon", theme: { backdrop: "forest", pattern: "waves", fill: "teal", border: "rim", borderTone: "white", label: true } },
@@ -340,4 +349,19 @@ export function useQrTheme(): [QrTheme, (t: QrTheme) => void] {
     }
   };
   return [theme, update];
+}
+
+/** The picture scene a theme uses (card first, then hero), or null. Custom photos never leave the device. */
+export function themeScene(theme: QrTheme): QrSceneId | null {
+  return qrScene(theme.cardImage)?.id ?? qrScene(theme.heroImage)?.id ?? null;
+}
+
+/** The saved theme's scene, read straight from storage -- for share buttons outside the Explore hero. */
+export function savedScene(): QrSceneId | null {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return themeScene(saved ? sanitize(JSON.parse(saved)) : DEFAULT_THEME);
+  } catch {
+    return themeScene(DEFAULT_THEME);
+  }
 }

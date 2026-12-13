@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Image as ImageIcon, Video, X, Loader2, Plus } from "lucide-react";
+import { Video, X, Loader2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from "@/lib/validation/upload";
 
@@ -147,7 +147,7 @@ export function MediaUploadField({ value = [], onChange, maxFiles = 5 }: MediaUp
         )}
       </div>
 
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-neutral-400 light:text-neutral-500">
         Attach photos, images, or videos (MP4/MOV up to 50MB) stored on R2.
       </p>
 

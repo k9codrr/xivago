@@ -46,6 +46,7 @@ import { cn } from "@/lib/utils";
 import { AuroraSlider } from "@/components/ui/aurora-slider";
 import { MediaViewer, type ViewerItem } from "@/components/chat/media-viewer";
 import type { CreditAuth } from "@/lib/validation/tpin";
+import { SheetGlass } from "@/components/ui/apple-glass";
 
 const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
 
@@ -356,7 +357,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
+          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90 light:text-neutral-900"
         >
           <X className="h-5 w-5" />
         </button>
@@ -365,7 +366,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           href={`/demands/${demand.id}`}
           onClick={onClose}
           aria-label="Full post details"
-          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90"
+          className="liquid-glass-btn pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white transition active:scale-90 light:text-neutral-900"
         >
           <MoreHorizontal className="h-5 w-5" />
         </Link>
@@ -388,17 +389,19 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
         }}
         className={cn(
           // Liquid glass: see .liquid-glass-sheet in globals.css
-          "liquid-glass-sheet fixed bottom-0 z-[60] mx-auto flex flex-col text-white outline-none",
-          isFull ? "inset-x-0 max-w-md rounded-t-[28px]" : "inset-x-2 max-w-md rounded-t-[32px]",
+          "liquid-glass-sheet fixed bottom-0 z-[60] mx-auto flex flex-col text-white outline-none light:text-neutral-900",
+          isFull ? "inset-x-0.5 mb-0.5 max-w-md rounded-[46px]" : "inset-x-1.5 mb-1.5 max-w-md rounded-[40px]",
         )}
       >
+        <SheetGlass />
+
         {/* Peeking First Image (half mode only: ~60-65% outside above drawer, ~35-40% inside drawer) */}
         {!isFull && coverUrl && (
           <button
             type="button"
             onClick={() => setViewerIndex(0)}
             aria-label="View photo"
-            className="pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 cursor-pointer overflow-hidden rounded-[18px] shadow-[0_18px_45px_rgba(0,0,0,0.65)] ring-1 ring-white/25 transition-all duration-300"
+            className="pointer-events-auto absolute left-1/2 z-20 -translate-x-1/2 cursor-pointer overflow-hidden rounded-[18px] shadow-[0_18px_45px_rgba(0,0,0,0.65)] ring-1 ring-white/25 transition-all duration-300 light:ring-black/20"
             style={{
               width: "136px",
               height: "200px",
@@ -421,7 +424,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
           aria-label={isFull ? "Collapse drawer" : "Expand drawer"}
           className="relative z-10 mx-auto flex h-7 w-20 shrink-0 items-center justify-center pt-1"
         >
-          <span className="block h-1.5 w-11 rounded-full bg-white/40" />
+          <span className="block h-1.5 w-11 rounded-full bg-white/40 light:bg-black/[0.24]" />
         </button>
 
         <ScreenshotGuard className="flex min-h-0 flex-1 flex-col">
@@ -441,7 +444,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                   <img
                     src={demand.author.avatarUrl}
                     alt={displayName}
-                    className="h-11 w-11 shrink-0 rounded-full bg-white/[0.08] object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full bg-white/[0.08] object-cover light:bg-black/5"
                   />
                 ) : (
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600/20 text-sm font-semibold text-brand-400">
@@ -449,16 +452,16 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                   </span>
                 )}
                 <div className="min-w-0 leading-tight">
-                  <p className="truncate text-[17px] font-semibold tracking-[-0.01em] text-white">
+                  <p className="truncate text-[17px] font-semibold tracking-[-0.01em] text-white light:text-neutral-900">
                     {displayName}
                     <TierMark tier={demand.author.trust?.[0]?.tier} className="ml-1.5 align-middle" />
                   </p>
-                  <p className="truncate text-[13px] text-[#EBEBF5]/65">
+                  <p className="truncate text-[13px] text-[#EBEBF5]/65 light:text-[#3C3C43]/65">
                     {demand.authorHidden ? "Take a response spot to see who posted" : demand.author.name}
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5 [&>span]:bg-white/15 [&>span]:text-white/90">
+              <div className="flex shrink-0 items-center gap-1.5 [&>span]:bg-white/15 [&>span]:text-white/90 light:[&>span]:bg-black/[0.09] light:[&>span]:text-black/90">
                 {demand.isPriority && <PriorityBadge postType={demand.postType} />}
                 <CountdownBadge timelineEnd={demand.timelineEnd} />
               </div>
@@ -466,20 +469,20 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
 
             {/* ── Category + summary ── */}
             <div>
-              {typeLabel && <p className="mb-1 text-[13px] font-semibold text-white/85">{typeLabel}</p>}
+              {typeLabel && <p className="mb-1 text-[13px] font-semibold text-white/85 light:text-black/85">{typeLabel}</p>}
               {demand.subCategoryName && (
                 <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-brand-400">
                   {demand.categoryName ? `${demand.categoryName} › ${demand.subCategoryName}` : demand.subCategoryName}
                   {providerName && ` › ${providerName}`}
                 </p>
               )}
-              <p className="text-[20px] font-semibold leading-[1.3] tracking-[-0.015em] text-white">
+              <p className="text-[20px] font-semibold leading-[1.3] tracking-[-0.015em] text-white light:text-neutral-900">
                 {demand.summary}
               </p>
               {problems.length > 0 && (
                 <ul className="mt-3 space-y-2">
                   {problems.map((problem) => (
-                    <li key={problem.id} className="text-[14px] text-white/80">
+                    <li key={problem.id} className="text-[14px] text-white/80 light:text-black/80">
                       {problem.title}
                       <TagChips tags={problem.tags} tone="dark" className="mt-1" />
                     </li>
@@ -499,13 +502,13 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                     type="button"
                     onClick={() => setViewerIndex(i)}
                     aria-label={`View attachment ${i + 1}`}
-                    className="relative aspect-square overflow-hidden rounded-[10px] bg-white/[0.08] transition active:scale-[0.97]"
+                    className="relative aspect-square overflow-hidden rounded-[10px] bg-white/[0.08] transition active:scale-[0.97] light:bg-black/5"
                   >
                     {isVideoUrl(url) ? (
                       <>
                         <video src={url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                         <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                          <Play className="h-6 w-6 fill-white text-white" />
+                          <Play className="h-6 w-6 fill-white text-white light:fill-neutral-900 light:text-neutral-900" />
                         </span>
                       </>
                     ) : (
@@ -519,40 +522,40 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
 
             {/* ── Details: inset grouped list ── */}
             <div>
-              <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">Details</p>
-              <div className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08]">
+              <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">Details</p>
+              <div className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08] light:divide-black/10 light:bg-black/5">
                 {budgetLabel && (
                   <div className="flex items-center justify-between px-4 py-3 text-[15px]">
-                    <span className="flex items-center gap-2.5 text-white">
+                    <span className="flex items-center gap-2.5 text-white light:text-neutral-900">
                       <Wallet className="h-4 w-4 text-[#30D158]" /> Budget
                     </span>
-                    <span className="text-[#EBEBF5]/70">{budgetLabel}</span>
+                    <span className="text-[#EBEBF5]/70 light:text-[#3C3C43]/70">{budgetLabel}</span>
                   </div>
                 )}
                 {(serviceAreaLabel(demand) || demand.locationName || demand.author.location) && (
                   <div className="flex items-center justify-between gap-4 px-4 py-3 text-[15px]">
-                    <span className="flex shrink-0 items-center gap-2.5 text-white">
+                    <span className="flex shrink-0 items-center gap-2.5 text-white light:text-neutral-900">
                       <MapPin className="h-4 w-4 text-brand-400" /> {serviceAreaLabel(demand) ? "Serves" : "Location"}
                     </span>
-                    <span className="truncate text-[#EBEBF5]/70">
+                    <span className="truncate text-[#EBEBF5]/70 light:text-[#3C3C43]/70">
                       {serviceAreaLabel(demand, 3) ?? demand.locationName ?? demand.author.location}
                     </span>
                   </div>
                 )}
                 {demand.createdAt && (
                   <div className="flex items-center justify-between px-4 py-3 text-[15px]">
-                    <span className="flex items-center gap-2.5 text-white">
+                    <span className="flex items-center gap-2.5 text-white light:text-neutral-900">
                       <Clock className="h-4 w-4 text-[#FF9F0A]" /> Posted
                     </span>
-                    <span className="text-[#EBEBF5]/70">{new Date(demand.createdAt).toLocaleDateString()}</span>
+                    <span className="text-[#EBEBF5]/70 light:text-[#3C3C43]/70">{new Date(demand.createdAt).toLocaleDateString()}</span>
                   </div>
                 )}
                 {!isOpen && (
                   <div className="flex items-center justify-between px-4 py-3 text-[15px]">
-                    <span className="flex items-center gap-2.5 text-white">
-                      <Clock className="h-4 w-4 text-[#EBEBF5]/60" /> Status
+                    <span className="flex items-center gap-2.5 text-white light:text-neutral-900">
+                      <Clock className="h-4 w-4 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" /> Status
                     </span>
-                    <span className="text-[#EBEBF5]/60">Closed</span>
+                    <span className="text-[#EBEBF5]/60 light:text-[#3C3C43]/60">Closed</span>
                   </div>
                 )}
               </div>
@@ -561,12 +564,12 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
             {/* ── Tech inputs ── */}
             {demand.selectedTechInputs && Object.keys(demand.selectedTechInputs).length > 0 && (
               <div>
-                <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">Specifications</p>
-                <dl className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08]">
+                <p className="mb-1.5 px-4 text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">Specifications</p>
+                <dl className="divide-y divide-white/10 overflow-hidden rounded-[14px] bg-white/[0.08] light:divide-black/10 light:bg-black/5">
                   {Object.entries(demand.selectedTechInputs).map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4 px-4 py-3 text-[15px]">
-                      <dt className="text-white">{k}</dt>
-                      <dd className="text-right text-[#EBEBF5]/70">{String(v)}</dd>
+                      <dt className="text-white light:text-neutral-900">{k}</dt>
+                      <dd className="text-right text-[#EBEBF5]/70 light:text-[#3C3C43]/70">{String(v)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -577,14 +580,14 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
             {slotsEnabled && (
               <div>
                 <div className="mb-1.5 flex items-center justify-between px-4">
-                  <p className="text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60">
+                  <p className="text-[13px] uppercase tracking-[0.02em] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
                     Bids · {bids.length} of {maxSlots}
                   </p>
                   <span className="text-[13px] font-semibold text-[#FF9F0A]">
                     {slotPrice.credits.toLocaleString("en-IN")} credits / slot
                   </span>
                 </div>
-                <div className="rounded-[14px] bg-white/[0.08] p-3">
+                <div className="rounded-[14px] bg-white/[0.08] p-3 light:bg-black/5">
                   <SlotStrip
                     demandId={demand.id}
                     bids={bids}
@@ -619,7 +622,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
               href={`/demands/${demand.id}`}
               onClick={onClose}
               className={cn(
-                "flex h-[48px] w-full items-center justify-center gap-1 rounded-[14px] bg-white/[0.1] text-[15px] font-semibold text-white transition active:opacity-70",
+                "flex h-[48px] w-full items-center justify-center gap-1 rounded-[14px] bg-white/[0.1] text-[15px] font-semibold text-white transition active:opacity-70 light:bg-black/[0.06] light:text-neutral-900",
                 !isOpen && "pointer-events-none opacity-40",
               )}
             >
@@ -632,7 +635,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
 
           {/* ── Fixed bottom bar: slide to grab a spot (requests) or swipe to chat (offers / held spots) + Make Offer ── */}
           {isOpen && !isOwnPost && (alreadyHolds || canDirectChat || slotsEnabled) && (
-            <div className="shrink-0 border-t border-white/15 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
+            <div className="shrink-0 border-t border-white/15 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 light:border-black/15">
               <div className="flex items-center gap-2.5">
                 {alreadyHolds || canDirectChat ? (
                   <AuroraSlider
@@ -669,7 +672,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                     className={cn(
                       "relative flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.94]",
                       myInterest
-                        ? "border border-white/15 bg-white/[0.08] text-white"
+                        ? "border border-white/15 bg-white/[0.08] text-white light:border-black/15 light:bg-black/5 light:text-neutral-900"
                         : "bg-brand-600 text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]",
                     )}
                   >
@@ -689,7 +692,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
                     "flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full transition active:scale-[0.94]",
                     alreadyHolds
                       ? "bg-brand-600 text-white shadow-[0_6px_18px_rgba(10,132,255,0.4)]"
-                      : "border border-white/15 bg-white/[0.08] text-white/85",
+                      : "border border-white/15 bg-white/[0.08] text-white/85 light:border-black/15 light:bg-black/5 light:text-black/85",
                   )}
                 >
                   <HandCoins className="h-5 w-5" />

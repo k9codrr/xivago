@@ -96,11 +96,11 @@ export function PinInput({
           <span
             key={i}
             className={cn(
-              "flex h-12 w-11 items-center justify-center rounded-xl border bg-neutral-900 text-xl transition-colors",
-              i === value.length && !disabled ? "border-amber-400" : "border-neutral-800",
+              "flex h-12 w-11 items-center justify-center rounded-xl border bg-neutral-900 text-xl transition-colors light:bg-white",
+              i === value.length && !disabled ? "border-amber-400" : "border-neutral-800 light:border-neutral-200",
             )}
           >
-            {i < value.length && <span className="h-2.5 w-2.5 rounded-full bg-white" />}
+            {i < value.length && <span className="h-2.5 w-2.5 rounded-full bg-white light:bg-neutral-900" />}
           </span>
         ))}
       </div>
@@ -354,11 +354,11 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
           onClick={(e) => e.stopPropagation()}
           className={cn(
             // Opens on top of the post-demand drawer (z-[60]).
-            "!z-[70] mx-auto max-w-md border-neutral-800 text-white",
+            "!z-[70] mx-auto max-w-md border-neutral-800 text-white light:border-neutral-200 light:text-neutral-900",
             isFullScreen
               ? // Important because vaul writes the short T-PIN height back inline when the keyboard closes.
                 "!bottom-0 !h-dvh !max-h-dvh overflow-hidden rounded-none bg-background data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:rounded-none"
-              : "rounded-t-3xl bg-[#0a0a0a]",
+              : "rounded-t-3xl bg-[#0a0a0a] light:bg-neutral-50",
           )}
         >
           {/* Each step change dissolves into iridescent glass and resolves into the next */}
@@ -375,7 +375,7 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                 <DrawerTitle className="sr-only">Preparing payment</DrawerTitle>
                 <DrawerDescription className="sr-only">Loading your wallet</DrawerDescription>
                 <div className="flex justify-center py-16">
-                  <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
+                  <Loader2 className="h-6 w-6 animate-spin text-neutral-400 light:text-neutral-500" />
                 </div>
               </>
             )}
@@ -383,32 +383,32 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
             {stage === "confirm" && (
               <>
                 <DrawerHeader className="text-left">
-                  <DrawerTitle className="text-lg font-bold text-white">Confirm payment</DrawerTitle>
-                  <DrawerDescription className="line-clamp-2 text-neutral-400">{title}</DrawerDescription>
+                  <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">Confirm payment</DrawerTitle>
+                  <DrawerDescription className="line-clamp-2 text-neutral-400 light:text-neutral-500">{title}</DrawerDescription>
                 </DrawerHeader>
 
                 <div className="space-y-3 px-4">
                   <div className="py-2 text-center">
                     <p className="text-4xl font-bold tracking-tight">{total.toLocaleString("en-IN")}</p>
-                    <p className="mt-1 text-sm text-neutral-400">credits</p>
+                    <p className="mt-1 text-sm text-neutral-400 light:text-neutral-500">credits</p>
                   </div>
 
-                  <dl className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-3.5 text-sm">
+                  <dl className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-3.5 text-sm light:border-neutral-200 light:bg-white/60">
                     {items.map((item) => (
                       <div key={item.label} className="flex justify-between gap-3">
-                        <dt className="text-neutral-400">{item.label}</dt>
+                        <dt className="text-neutral-400 light:text-neutral-500">{item.label}</dt>
                         <dd className="shrink-0 font-medium">{item.credits.toLocaleString("en-IN")} credits</dd>
                       </div>
                     ))}
-                    <div className="flex justify-between gap-3 border-t border-neutral-800 pt-2">
-                      <dt className="text-neutral-400">Wallet balance</dt>
+                    <div className="flex justify-between gap-3 border-t border-neutral-800 pt-2 light:border-neutral-200">
+                      <dt className="text-neutral-400 light:text-neutral-500">Wallet balance</dt>
                       <dd className="flex shrink-0 items-center gap-1 font-medium">
                         <Coins className="h-3.5 w-3.5 text-amber-400" /> {balance.toLocaleString("en-IN")} credits
                       </dd>
                     </div>
                     {shortBy <= 0 && (
                       <div className="flex justify-between gap-3">
-                        <dt className="text-neutral-400">Balance after payment</dt>
+                        <dt className="text-neutral-400 light:text-neutral-500">Balance after payment</dt>
                         <dd className="shrink-0 font-medium">{(balance - total).toLocaleString("en-IN")} credits</dd>
                       </div>
                     )}
@@ -442,7 +442,7 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                       }}
                     />
                   )}
-                  <button type="button" onClick={onClose} className="py-2 text-sm font-medium text-neutral-400">
+                  <button type="button" onClick={onClose} className="py-2 text-sm font-medium text-neutral-400 light:text-neutral-500">
                     Cancel
                   </button>
                 </DrawerFooter>
@@ -505,7 +505,7 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                 error={error}
               >
                 <PinInput value={pin} onChange={(v) => void handleRepeatPin(v)} disabled={busy} shake={shake} />
-                {busy && <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-neutral-400" />}
+                {busy && <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />}
               </PinStep>
             )}
 
@@ -537,14 +537,14 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                         placeholder="6-digit code"
                         value={resetCode}
                         onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                        className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-center text-lg tracking-[0.3em] outline-none focus:border-amber-400"
+                        className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-center text-lg tracking-[0.3em] outline-none focus:border-amber-400 light:border-neutral-200 light:bg-white"
                       />
                     ) : (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void sendResetCode()}
-                        className="flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                        className="flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50 light:bg-neutral-900 light:text-white"
                       >
                         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}
                       </button>
@@ -558,7 +558,7 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                       placeholder="Account password"
                       value={resetPassword}
                       onChange={(e) => setResetPassword(e.target.value)}
-                      className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 outline-none focus:border-amber-400"
+                      className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 outline-none focus:border-amber-400 light:border-neutral-200 light:bg-white"
                     />
                   )}
                   {(otpSentTo || !status?.canResetWithOtp) && (
@@ -566,7 +566,7 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                       type="button"
                       disabled={status?.canResetWithOtp ? resetCode.length !== 6 : !resetPassword}
                       onClick={submitProof}
-                      className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50"
+                      className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black disabled:opacity-50 light:bg-neutral-900 light:text-white"
                     >
                       Continue
                     </button>
@@ -657,11 +657,11 @@ export function CreditPaymentDrawer<T extends { invoice: PaymentInvoice | null }
                   <button
                     type="button"
                     onClick={() => finish(true)}
-                    className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98]"
+                    className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98] light:bg-neutral-900 light:text-white"
                   >
                     View invoice
                   </button>
-                  <button type="button" onClick={() => finish(false)} className="py-2.5 text-sm font-medium text-neutral-300">
+                  <button type="button" onClick={() => finish(false)} className="py-2.5 text-sm font-medium text-neutral-300 light:text-neutral-700">
                     Done
                   </button>
                 </div>
@@ -703,13 +703,13 @@ function PinStep({
 }) {
   return (
     <div className="relative px-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-4">
-      <button type="button" onClick={onBack} aria-label="Back" className="absolute left-3 top-3 rounded-full p-2 text-neutral-400">
+      <button type="button" onClick={onBack} aria-label="Back" className="absolute left-3 top-3 rounded-full p-2 text-neutral-400 light:text-neutral-500">
         <ChevronLeft className="h-5 w-5" />
       </button>
       <div className="flex flex-col items-center text-center">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400/10 text-amber-400">{icon}</span>
-        <DrawerTitle className="mt-3 text-lg font-bold text-white">{heading}</DrawerTitle>
-        <DrawerDescription className="mt-1 max-w-xs text-neutral-400">{sub}</DrawerDescription>
+        <DrawerTitle className="mt-3 text-lg font-bold text-white light:text-neutral-900">{heading}</DrawerTitle>
+        <DrawerDescription className="mt-1 max-w-xs text-neutral-400 light:text-neutral-500">{sub}</DrawerDescription>
       </div>
       <div className="mt-5">{children}</div>
       <p className="mt-3 min-h-5 text-center text-sm text-rose-400" role="alert">

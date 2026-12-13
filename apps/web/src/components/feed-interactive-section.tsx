@@ -18,7 +18,7 @@ import { useCategoryIcons } from "@/lib/category-icons";
 import { FeedList } from "@/components/feed-list";
 import { SwipeDemandDeck } from "@/components/swipe-demand-deck";
 import { BookmarksList } from "@/components/bookmarks-list";
-import { CategoryFilterBar } from "@/components/category-filter-bar";
+// import { CategoryFilterBar } from "@/components/category-filter-bar";
 import { TagPicker } from "@/components/tag-picker";
 import { useGeolocation } from "@/lib/use-geolocation";
 import type { FeedFilters } from "@/lib/demands-feed";
@@ -32,45 +32,7 @@ import {
   HaloTabsTrigger,
 } from "@/components/ui/halo-tabs";
 import { useHaptic } from "@/components/ui/haptic";
-import { Glass, type GlassOptics } from "@samasante/liquid-glass";
-
-const IOS26_TABS_OPTICS: Partial<GlassOptics> = {
-  strength: 0.08,
-  depth: 0.35,
-  curvature: 0.45,
-  bend: 0.25,
-  bendWidth: 0.08,
-  dispersion: 0.25,
-  specular: 1,
-  sheenAngle: 50,
-  sheen: 0.95,
-  sheenWidth: 2,
-  sheenFalloff: 1.5,
-  glow: 0.15,
-  glowSpread: 1,
-  glowFalloff: 1.5,
-  frost: 3,
-  saturate: 1.85,
-  brightness: 0.04,
-};
-
-const IOS26_FILTER_BTN_OPTICS: Partial<GlassOptics> = {
-  strength: 0.14,
-  depth: 0.3,
-  curvature: 0.55,
-  bend: 0.25,
-  bendWidth: 0.08,
-  dispersion: 0.2,
-  specular: 1,
-  sheenAngle: 50,
-  sheen: 0.95,
-  sheenWidth: 2,
-  glow: 0.15,
-  frost: 2,
-  saturate: 1.85,
-  brightness: 0.04,
-};
-
+import { AppleGlass } from "@/components/ui/apple-glass";
 
 export interface CategoryCardItem {
   id: string;
@@ -88,7 +50,7 @@ const SEGMENT_TRACK = "flex rounded-[9px] bg-[#767680]/25 p-[2px]";
 const SEGMENT_ITEM =
   "min-w-[46px] rounded-[7px] px-2.5 py-[5px] text-[13px] font-medium transition-all duration-200 disabled:opacity-50";
 const SEGMENT_ACTIVE =
-  "bg-neutral-600 text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]";
+  "bg-neutral-600 text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] light:bg-neutral-300 light:text-neutral-900";
 
 interface FeedInteractiveSectionProps {
   categoryCards: CategoryCardItem[];
@@ -160,7 +122,7 @@ function FeedInteractiveContent({
 
   const activeFilterCount = (distanceFilter !== "all" ? 1 : 0) + (timeFilter !== "all" ? 1 : 0) + (selectedTags.length > 0 ? 1 : 0);
 
-  const { lat, lng, loading: isLocating, error: locationError, requestLocation, clearLocation } = useGeolocation();
+  const { lat, lng, loading: isLocating, requestLocation } = useGeolocation();
 
   // If initialLocal was set in URL, request location on mount
   React.useEffect(() => {
@@ -208,7 +170,7 @@ function FeedInteractiveContent({
       <section className="relative">
         <div className="mb-3 flex items-end justify-between px-5">
           <div>
-            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">
+            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white light:text-neutral-900">
               {selectedCategory ? `${selectedSub ? 2 : 1} filter${selectedSub ? "s" : ""} applied` : "Categories"}
             </h2>
             
@@ -238,7 +200,7 @@ function FeedInteractiveContent({
                   {/* App-icon squircle */}
                   <span
                     className={cn(
-                      "flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-[22px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-quint)]",
+                      "flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-[22px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-quint)] light:bg-white light:ring-black/[0.06]",
                       isSelected ? "scale-[1.04] ring-2 ring-brand-500 ring-offset-[3px] ring-offset-black" : ""
                     )}
                   >
@@ -251,14 +213,14 @@ function FeedInteractiveContent({
                   </span>
                   {isSelected && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-black bg-brand-600 animate-in zoom-in-50 duration-200">
-                      <Check className="h-3 w-3 text-white" strokeWidth={3.5} />
+                      <Check className="h-3 w-3 text-white light:text-neutral-900" strokeWidth={3.5} />
                     </span>
                   )}
                 </span>
                 <span
                   className={cn(
                     "line-clamp-1 w-full text-[12px] leading-tight transition-colors",
-                    isSelected ? "font-semibold text-white" : "font-medium text-white/55"
+                    isSelected ? "font-semibold text-white light:text-neutral-900" : "font-medium text-white/55 light:text-black/55"
                   )}
                 >
                   {cat.name}
@@ -281,7 +243,7 @@ function FeedInteractiveContent({
                 }}
                 className={cn(
                   "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-                  selectedSub === sub.id ? "bg-white text-black" : "bg-[#1C1C1E] text-[#EBEBF5]/70",
+                  selectedSub === sub.id ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-[#1C1C1E] text-[#EBEBF5]/70 light:bg-white light:text-[#3C3C43]/70",
                 )}
               >
                 {sub.name}
@@ -305,15 +267,11 @@ function FeedInteractiveContent({
         {/* Demands Tabs: liquid-glass segmented control that stays in place */}
         <HaloTabs className="w-full gap-4" defaultValue="all">
           <div className="relative z-50 -mb-1 flex items-center justify-between px-1">
-            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">{postsTitle}</h2>
+            <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white light:text-neutral-900">{postsTitle}</h2>
 
           </div>
           <div className="relative z-40 flex w-full items-center gap-2">
-            <Glass
-              radius={24}
-              optics={IOS26_TABS_OPTICS}
-              className="min-w-0 flex-1 rounded-full shadow-[0_10px_36px_rgba(0,0,0,0.4)] bg-[#060606]"
-            >
+            <AppleGlass variant="bar" radius={23} className="min-w-0 flex-1 rounded-full">
               <HaloTabsList
                 variant="pill"
                 className="w-full rounded-full border-0 bg-transparent px-1 py-1 shadow-none backdrop-blur-none dark:bg-transparent"
@@ -322,7 +280,7 @@ function FeedInteractiveContent({
                   <HaloTabsTrigger
                     value={id}
                     key={id}
-                    className="min-h-[38px] max-h-none flex-1 gap-1.5 text-[14px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white"
+                    className="min-h-[38px] max-h-none flex-1 gap-1.5 text-[14px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
                   >
                     <Icon className="h-[16px] w-[16px]" strokeWidth={2.4} />
                     {label}
@@ -330,19 +288,16 @@ function FeedInteractiveContent({
                 ))}
                 <HaloTabsIndicator
                   variant="pill"
-                  className="rounded-full bg-white/[0.16] text-white"
+                  className="rounded-full bg-white/[0.18] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] light:bg-white/90 light:text-neutral-900 light:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
                 />
               </HaloTabsList>
-            </Glass>
+            </AppleGlass>
 
             <div ref={filterMenuRef} className="relative shrink-0">
-              <Glass
+              <AppleGlass
+                variant="control"
                 radius={23}
-                optics={IOS26_FILTER_BTN_OPTICS}
-                className="rounded-full shadow-[0_10px_36px_rgba(0,0,0,0.4)]"
-                style={{
-                  background: filtersOpen ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.10)",
-                }}
+                className={cn("rounded-full transition-colors", filtersOpen && "bg-white/85 light:bg-neutral-900/85")}
               >
                 <button
                   type="button"
@@ -354,28 +309,28 @@ function FeedInteractiveContent({
                   }}
                   className={cn(
                     "relative flex h-[46px] w-[46px] items-center justify-center rounded-full transition-colors active:scale-90",
-                    filtersOpen ? "text-black" : "text-white",
+                    filtersOpen ? "text-black light:text-white" : "text-white light:text-neutral-900",
                   )}
                 >
                   <SlidersHorizontal className="h-[16px] w-[16px]" strokeWidth={2.4} />
                   {activeFilterCount > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-brand-600 px-1 text-[10px] font-bold text-white">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-brand-600 px-1 light:border-white text-[10px] font-bold text-white">
                       {activeFilterCount}
                     </span>
                   )}
                 </button>
-              </Glass>
+              </AppleGlass>
               {filtersOpen && (
                 <div className="absolute right-0 top-[calc(100%+8px)] w-[min(340px,calc(100vw-2rem))] animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-150">
-                <div className="overflow-hidden rounded-[20px] bg-neutral-900/95 shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] ring-1 ring-inset ring-white/[0.08] backdrop-blur-xl">
+                <AppleGlass variant="panel" radius={20} className="overflow-hidden rounded-[20px]">
                   {/* Distance row */}
                   <div className="flex items-center gap-3 py-2.5 pl-4 pr-3">
                     <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#30D158]">
-                      <MapPin className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
+                      <MapPin className="h-[17px] w-[17px] text-white light:text-neutral-900" strokeWidth={2.4} />
                     </span>
-                    <span className="shrink-0 text-[15px] text-white">Distance</span>
+                    <span className="shrink-0 text-[15px] text-white light:text-neutral-900">Distance</span>
                     <div className="ml-auto flex items-center gap-2">
-                      {isLocating && <Loader2 className="h-4 w-4 animate-spin text-[#EBEBF5]/60" />}
+                      {isLocating && <Loader2 className="h-4 w-4 animate-spin text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />}
                       <div className={SEGMENT_TRACK}>
                         {(["all", 25, 50] as const).map((dist) => {
                           const isSelected = distanceFilter === dist;
@@ -397,7 +352,7 @@ function FeedInteractiveContent({
                                   }
                                 }
                               }}
-                              className={cn(SEGMENT_ITEM, isSelected ? SEGMENT_ACTIVE : "text-white/80")}
+                              className={cn(SEGMENT_ITEM, isSelected ? SEGMENT_ACTIVE : "text-white/80 light:text-black/80")}
                             >
                               {dist === "all" ? "All" : `${dist} km`}
                             </button>
@@ -407,14 +362,14 @@ function FeedInteractiveContent({
                     </div>
                   </div>
 
-                  <div className="ml-[57px] h-px bg-[#545458]/60" />
+                  <div className="ml-[57px] h-px bg-white/10 light:bg-black/[0.08]" />
 
                   {/* Posted row */}
                   <div className="flex items-center gap-3 py-2.5 pl-4 pr-3">
                     <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[#FF9F0A]">
-                      <Clock className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
+                      <Clock className="h-[17px] w-[17px] text-white light:text-neutral-900" strokeWidth={2.4} />
                     </span>
-                    <span className="shrink-0 text-[15px] text-white">Posted</span>
+                    <span className="shrink-0 text-[15px] text-white light:text-neutral-900">Posted</span>
                     <div className={cn(SEGMENT_TRACK, "ml-auto")}>
                       {[
                         { id: "all", label: "All" },
@@ -430,7 +385,7 @@ function FeedInteractiveContent({
                               void triggerHaptic();
                               setTimeFilter(item.id as "all" | "24h" | "2d");
                             }}
-                            className={cn(SEGMENT_ITEM, isSelected ? SEGMENT_ACTIVE : "text-white/80")}
+                            className={cn(SEGMENT_ITEM, isSelected ? SEGMENT_ACTIVE : "text-white/80 light:text-black/80")}
                           >
                             {item.label}
                           </button>
@@ -439,19 +394,19 @@ function FeedInteractiveContent({
                     </div>
                   </div>
 
-                  <div className="ml-[57px] h-px bg-[#545458]/60" />
+                  <div className="ml-[57px] h-px bg-white/10 light:bg-black/[0.08]" />
 
                   {/* Tags row */}
                   <div className="space-y-2 py-2.5 pl-4 pr-3">
                     <div className="flex items-center gap-3">
                       <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] bg-brand-600">
-                        <Tag className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
+                        <Tag className="h-[17px] w-[17px] text-white light:text-neutral-900" strokeWidth={2.4} />
                       </span>
-                      <span className="text-[15px] text-white">Tags</span>
+                      <span className="text-[15px] text-white light:text-neutral-900">Tags</span>
                     </div>
                     <TagPicker value={selectedTags} onChange={setSelectedTags} subId={selectedSub} allowCustom />
                   </div>
-                </div>
+                </AppleGlass>
                 </div>
               )}
             </div>

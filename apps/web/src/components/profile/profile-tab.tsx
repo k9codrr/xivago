@@ -1,10 +1,12 @@
-import { prisma } from "@/lib/db";
+import { prisma, getUserRatingSummary } from "@/lib/db";
+import { getUserTrust } from "@/lib/trust";
+import type { TrustTierCode } from "@/lib/trust-labels";
 import { getOptionalUser } from "@/lib/guards";
 import { parseProfilePrivacy } from "@/lib/profile-privacy";
 import { OwnProfile } from "@/components/profile/own-profile";
 
 /**
- * The signed-in user's own profile (Instagram-style), as a keep-alive bottom-nav
+ * The signed-in user's own profile, as a keep-alive bottom-nav
  * tab: rendered in the root layout and passed to <TabShell>, like Home.
  * Signed out → nothing (app/profile/page.tsx redirects to login). Others see /u/[id].
  */
@@ -12,7 +14,7 @@ export async function ProfileTab() {
   const sessionUser = await getOptionalUser();
   if (!sessionUser) return null;
 
-  const [user, postCount, followerCount, followingCount] = await Promise.all([
+  const [user, postCount, followerCount, followingCount, rating, trust] = await Promise.all([
     prisma.user.findUnique({
       where: { id: sessionUser.id },
       select: {
@@ -29,12 +31,15 @@ export async function ProfileTab() {
         location: true,
         creditBalance: true,
         profilePrivacy: true,
+        isVerified: true,
         subscription: { select: { plan: true, status: true } },
       },
     }),
     prisma.forumMessage.count({ where: { senderId: sessionUser.id, deletedAt: null } }),
     prisma.follow.count({ where: { followingId: sessionUser.id } }),
     prisma.follow.count({ where: { followerId: sessionUser.id } }),
+    getUserRatingSummary(prisma, sessionUser.id),
+    getUserTrust(sessionUser.id),
   ]);
 
   if (!user) return null;
@@ -59,6 +64,16 @@ export async function ProfileTab() {
         followerCount,
         followingCount,
         privacy: parseProfilePrivacy(user.profilePrivacy),
+        isVerified: user.isVerified,
+        trust: {
+          overall: rating.overall,
+          ratingCount: rating.ratingCount,
+          badge: rating.badge,
+          roles: trust.tiers
+            .filter((t) => t.tier !== "NEW")
+            .map((t) => ({ role: t.role, tier: t.tier as TrustTierCode })),
+          badges: trust.badges,
+        },
       }}
     />
   );

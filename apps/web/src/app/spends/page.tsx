@@ -116,14 +116,14 @@ export default function SpendsPage() {
           : cursor.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long" });
 
   return (
-    <main className="min-h-dvh bg-black">
-      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#050608] pb-16 text-white antialiased">
+    <main className="min-h-dvh bg-black light:bg-neutral-50">
+      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#050608] pb-16 text-white antialiased light:bg-neutral-50 light:text-neutral-900">
         {/* Faded backdrop from the latest cover photo */}
         {backdrop && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={backdrop} alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] w-full object-cover opacity-[0.14] blur-[2px]" />
         )}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-b from-transparent via-[#050608]/70 to-[#050608]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-b from-transparent via-[#050608]/70 to-[#050608] light:via-neutral-50/70 light:to-neutral-50" />
 
         {/* Header */}
         <header className="relative flex items-center px-4 pt-[max(env(safe-area-inset-top),1rem)]">
@@ -131,7 +131,7 @@ export default function SpendsPage() {
             type="button"
             onClick={() => router.back()}
             aria-label="Close"
-            className="grid h-11 w-11 place-items-center rounded-full bg-black/40 ring-1 ring-white/25 backdrop-blur"
+            className="grid h-11 w-11 place-items-center rounded-full bg-black/40 ring-1 ring-white/25 backdrop-blur light:bg-white/80 light:ring-black/10"
           >
             <X className="h-5 w-5" strokeWidth={2.2} />
           </button>
@@ -139,14 +139,14 @@ export default function SpendsPage() {
         </header>
 
         {/* Summary card */}
-        <section className="relative mx-4 mt-5 rounded-[22px] border border-[#2a5378]/50 bg-[#0b1724]/75 p-4 backdrop-blur-md">
+        <section className="relative mx-4 mt-5 rounded-[22px] border border-[#2a5378]/50 bg-[#0b1724]/75 p-4 backdrop-blur-md light:border-blue-200 light:bg-white/85">
           <div className="flex items-start gap-3.5">
-            <span className="mt-2 grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full border border-[#2a5378]/70 bg-[#0f2338]">
+            <span className="mt-2 grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full border border-[#2a5378]/70 bg-[#0f2338] light:border-blue-200 light:bg-blue-50">
               <ShoppingBag className="h-6 w-6 text-[#3b82f6]" />
             </span>
             <div className="min-w-0">
               <h2 className="text-[22px] font-bold leading-[1.15] tracking-[-0.01em]">Your spending</h2>
-              <p className="mt-1 text-[13px] leading-snug text-white/70">
+              <p className="mt-1 text-[13px] leading-snug text-white/70 light:text-black/70">
                 A visual way to browse every slot you&apos;ve bought, on the day you bought it.
               </p>
             </div>
@@ -159,7 +159,7 @@ export default function SpendsPage() {
         </section>
 
         {/* Calendar / Strip */}
-        <div className="relative mx-4 mt-4 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
+        <div className="relative mx-4 mt-4 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 light:border-black/10 light:bg-black/[0.02]">
           {(["calendar", "strip"] as const).map((l) => {
             const Icon = l === "calendar" ? CalendarDays : GalleryHorizontal;
             return (
@@ -169,7 +169,7 @@ export default function SpendsPage() {
                 onClick={() => setLayout(l)}
                 className={cn(
                   "flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-semibold capitalize transition-colors",
-                  layout === l ? "bg-white text-black" : "border border-white/10 text-white",
+                  layout === l ? "bg-white text-black light:bg-neutral-900 light:text-white" : "border border-white/10 text-white light:border-black/10 light:text-neutral-900",
                 )}
               >
                 <Icon className="h-4 w-4" /> {l}
@@ -180,14 +180,14 @@ export default function SpendsPage() {
 
         {purchases === null ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-white/50" />
+            <Loader2 className="h-6 w-6 animate-spin text-white/50 light:text-black/50" />
           </div>
         ) : layout === "strip" ? (
           <StripView purchases={visible} payFilter={payFilter} onPayFilter={() => setPayFilter(NEXT_PAY[payFilter])} />
         ) : (
-          <section className="relative mx-4 mt-4 rounded-[22px] border border-white/10 bg-white/[0.03] p-3">
+          <section className="relative mx-4 mt-4 rounded-[22px] border border-white/10 bg-white/[0.03] p-3 light:border-black/10 light:bg-black/[0.02]">
             {/* Year / Month / Week / Day */}
-            <div className="grid grid-cols-4 rounded-full bg-white/[0.07] p-1">
+            <div className="grid grid-cols-4 rounded-full bg-white/[0.07] p-1 light:bg-black/[0.04]">
               {RANGES.map((r) => (
                 <button
                   key={r}
@@ -195,7 +195,7 @@ export default function SpendsPage() {
                   onClick={() => setRange(r)}
                   className={cn(
                     "h-9 rounded-full text-[14px] font-semibold capitalize transition-colors",
-                    range === r ? "bg-white text-black" : "text-white/85",
+                    range === r ? "bg-white text-black light:bg-neutral-900 light:text-white" : "text-white/85 light:text-black/85",
                   )}
                 >
                   {r}
@@ -230,7 +230,7 @@ export default function SpendsPage() {
             {range === "week" && <WeekRow cursor={cursor} today={today} byDay={byDay} onPick={openDay} />}
             {range === "day" && <DayList purchases={byDay.get(dayKey(cursor)) ?? []} />}
 
-            <div className="mt-3 flex items-center justify-center gap-4 text-[11px] text-white/50">
+            <div className="mt-3 flex items-center justify-center gap-4 text-[11px] text-white/50 light:text-black/50">
               <span className="flex items-center gap-1.5"><span className={cn("h-1.5 w-1.5 rounded-full", PAY_DOT.CASH)} /> UPI/card</span>
               <span className="flex items-center gap-1.5"><span className={cn("h-1.5 w-1.5 rounded-full", PAY_DOT.CREDITS)} /> Credits</span>
             </div>
@@ -238,8 +238,8 @@ export default function SpendsPage() {
         )}
 
         {purchases !== null && purchases.length === 0 && (
-          <p className="relative mx-4 mt-4 text-center text-[13px] text-white/50">
-            No response spots yet. <Link href="/" className="font-semibold text-white">Browse requests</Link> to respond to your first one.
+          <p className="relative mx-4 mt-4 text-center text-[13px] text-white/50 light:text-black/50">
+            No response spots yet. <Link href="/" className="font-semibold text-white light:text-neutral-900">Browse requests</Link> to respond to your first one.
           </p>
         )}
       </div>
@@ -255,12 +255,12 @@ function StatTile({ icon: Icon, value, label, href }: { icon: typeof CalendarDay
       <div className="flex items-center gap-1.5">
         <Icon className="h-4 w-4 shrink-0 text-[#3b82f6]" />
         <span className="truncate text-[22px] font-bold leading-none">{value}</span>
-        {href && <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 rounded-full bg-[#1e4d7a] p-[2px] text-[#93c5fd]" />}
+        {href && <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 rounded-full bg-[#1e4d7a] p-[2px] text-[#93c5fd] light:bg-blue-100 light:text-blue-600" />}
       </div>
-      <p className="mt-2 text-[12px] text-white/70">{label}</p>
+      <p className="mt-2 text-[12px] text-white/70 light:text-black/70">{label}</p>
     </>
   );
-  const cls = "block rounded-[14px] border border-[#2a5378]/50 bg-[#081320]/80 px-3 py-2.5";
+  const cls = "block rounded-[14px] border border-[#2a5378]/50 bg-[#081320]/80 px-3 py-2.5 light:border-blue-200 light:bg-white";
   return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -271,7 +271,7 @@ function PayChip({ filter, onClick }: { filter: PayFilter; onClick: () => void }
       onClick={onClick}
       className={cn(
         "mt-3 flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium",
-        filter === "ALL" ? "border-white/10 bg-white/[0.06] text-white/85" : "border-[#3b82f6]/50 bg-[#3b82f6]/15 text-white",
+        filter === "ALL" ? "border-white/10 bg-white/[0.06] text-white/85 light:border-black/10 light:bg-black/[0.04] light:text-black/85" : "border-[#3b82f6]/50 bg-[#3b82f6]/15 text-white",
       )}
     >
       <Wallet className="h-4 w-4" /> {PAY_LABEL[filter]}
@@ -281,7 +281,7 @@ function PayChip({ filter, onClick }: { filter: PayFilter; onClick: () => void }
 
 function NavButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08]">
+    <button type="button" onClick={onClick} aria-label={label} className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08] light:bg-black/5">
       {children}
     </button>
   );
@@ -292,7 +292,7 @@ function Dots({ items }: { items: Purchase[] }) {
   return (
     <span className="mt-0.5 flex gap-[3px]">
       {items.slice(0, 3).map((p, i) => (
-        <span key={p.id} className={cn("h-[5px] w-[5px] rounded-full", i === 0 ? PAY_DOT[p.paidWith] : "bg-white/45")} />
+        <span key={p.id} className={cn("h-[5px] w-[5px] rounded-full", i === 0 ? PAY_DOT[p.paidWith] : "bg-white/45 light:bg-black/[0.27]")} />
       ))}
     </span>
   );
@@ -310,7 +310,7 @@ function DayCell({
       className={cn(
         "relative overflow-hidden rounded-[10px] text-left",
         tall ? "h-[150px]" : "aspect-[0.92]",
-        isToday ? "bg-[#0f2a44] ring-2 ring-inset ring-[#1d6fb8]" : inMonth ? "bg-white/[0.07]" : "bg-white/[0.035]",
+        isToday ? "bg-[#0f2a44] ring-2 ring-inset ring-[#1d6fb8] light:bg-blue-50 light:ring-blue-500" : inMonth ? "bg-white/[0.07] light:bg-black/[0.04]" : "bg-white/[0.035] light:bg-black/[0.02]",
         items.length === 0 && "cursor-default",
       )}
     >
@@ -322,11 +322,11 @@ function DayCell({
         </>
       )}
       <span className="relative flex flex-col items-start px-1.5 pt-1">
-        <span className={cn("text-[14px] font-semibold leading-tight", inMonth ? "text-white" : "text-white/35")}>{date.getDate()}</span>
+        <span className={cn("text-[14px] font-semibold leading-tight", cover ? (inMonth ? "text-white" : "text-white/60") : inMonth ? "text-white light:text-neutral-900" : "text-white/35 light:text-black/35")}>{date.getDate()}</span>
         <Dots items={items} />
       </span>
       {tall && items.length > 0 && (
-        <span className="absolute inset-x-1 bottom-1 truncate rounded-md bg-black/55 px-1 py-0.5 text-[10px] font-semibold">
+        <span className="absolute inset-x-1 bottom-1 truncate rounded-md bg-black/55 px-1 py-0.5 text-[10px] font-semibold text-white">
           {compactPaise(items.reduce((s, p) => s + p.amountPaise, 0))}
         </span>
       )}
@@ -343,7 +343,7 @@ function MonthGrid({ cursor, today, byDay, onPick }: { cursor: Date; today: Date
 
   return (
     <>
-      <div className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[12px] text-white/60">
+      <div className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[12px] text-white/60 light:text-black/60">
         {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1.5">
@@ -367,7 +367,7 @@ function WeekRow({ cursor, today, byDay, onPick }: { cursor: Date; today: Date; 
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   return (
     <>
-      <div className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[12px] text-white/60">
+      <div className="mt-3 grid grid-cols-7 gap-1.5 text-center text-[12px] text-white/60 light:text-black/60">
         {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1.5">
@@ -390,7 +390,7 @@ function YearGrid({ year, purchases, onPick }: { year: number; purchases: Purcha
   return (
     <div className="mt-3 grid grid-cols-3 gap-2">
       {months.map(({ m, items, cover }) => (
-        <button key={m} type="button" onClick={() => onPick(m)} className="relative h-[92px] overflow-hidden rounded-[12px] bg-white/[0.07] text-left">
+        <button key={m} type="button" onClick={() => onPick(m)} className="relative h-[92px] overflow-hidden rounded-[12px] bg-white/[0.07] text-left light:bg-black/[0.04]">
           {cover && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -400,7 +400,7 @@ function YearGrid({ year, purchases, onPick }: { year: number; purchases: Purcha
           )}
           <span className="relative flex h-full flex-col justify-between p-2">
             <span className="text-[14px] font-semibold">{new Date(year, m, 1).toLocaleDateString("en-IN", { month: "short" })}</span>
-            <span className="text-[11px] text-white/75">
+            <span className="text-[11px] text-white/75 light:text-black/75">
               {items.length ? `${items.length} spot${items.length > 1 ? "s" : ""} · ${compactPaise(items.reduce((s, p) => s + p.amountPaise, 0))}` : "—"}
             </span>
           </span>
@@ -412,7 +412,7 @@ function YearGrid({ year, purchases, onPick }: { year: number; purchases: Purcha
 
 function DayList({ purchases }: { purchases: Purchase[] }) {
   if (purchases.length === 0) {
-    return <p className="py-10 text-center text-[13px] text-white/50">No response spots on this day.</p>;
+    return <p className="py-10 text-center text-[13px] text-white/50 light:text-black/50">No response spots on this day.</p>;
   }
   return (
     <ul className="mt-3 space-y-2.5">
@@ -424,18 +424,18 @@ function DayList({ purchases }: { purchases: Purchase[] }) {
 function PurchaseRow({ p }: { p: Purchase }) {
   return (
     <li>
-      <Link href={`/demands/${p.demand.id}`} className="flex items-center gap-3 rounded-[14px] bg-white/[0.06] p-2.5 ring-1 ring-inset ring-white/10">
-        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-white/[0.08]">
+      <Link href={`/demands/${p.demand.id}`} className="flex items-center gap-3 rounded-[14px] bg-white/[0.06] p-2.5 ring-1 ring-inset ring-white/10 light:bg-black/[0.04] light:ring-black/10">
+        <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[10px] bg-white/[0.08] light:bg-black/5">
           {p.demand.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.demand.coverUrl} alt="" className="h-full w-full object-cover" />
           ) : (
-            <ShoppingBag className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 text-white/40" />
+            <ShoppingBag className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 text-white/40 light:text-black/40" />
           )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-[14px] font-medium leading-snug">{p.demand.summary}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-[12px] text-white/55">
+          <span className="mt-1 flex items-center gap-1.5 text-[12px] text-white/55 light:text-black/55">
             <span className={cn("h-1.5 w-1.5 rounded-full", PAY_DOT[p.paidWith])} />
             Slot {p.slot} · {new Date(p.boughtAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
           </span>
@@ -469,7 +469,7 @@ function StripView({ purchases, payFilter, onPayFilter }: { purchases: Purchase[
         <div key={g.label} className="mt-5">
           <div className="flex items-baseline justify-between px-4">
             <h3 className="text-[16px] font-semibold">{g.label}</h3>
-            <span className="text-[12px] text-white/55">
+            <span className="text-[12px] text-white/55 light:text-black/55">
               {g.items.length} slot{g.items.length > 1 ? "s" : ""} · {compactPaise(g.items.reduce((s, p) => s + p.amountPaise, 0))}
             </span>
           </div>
@@ -478,13 +478,13 @@ function StripView({ purchases, payFilter, onPayFilter }: { purchases: Purchase[
               <Link
                 key={p.id}
                 href={`/demands/${p.demand.id}`}
-                className="relative h-[190px] w-[142px] shrink-0 snap-start overflow-hidden rounded-[14px] bg-white/[0.07] ring-1 ring-inset ring-white/10"
+                className="relative h-[190px] w-[142px] shrink-0 snap-start overflow-hidden rounded-[14px] bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 light:bg-black/[0.04] light:ring-black/10"
               >
                 {p.demand.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.demand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
-                  <ShoppingBag className="absolute left-1/2 top-[38%] h-8 w-8 -translate-x-1/2 text-white/30" />
+                  <ShoppingBag className="absolute left-1/2 top-[38%] h-8 w-8 -translate-x-1/2 text-white/30 light:text-black/30" />
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/40" />
                 <span className="absolute left-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-semibold backdrop-blur">

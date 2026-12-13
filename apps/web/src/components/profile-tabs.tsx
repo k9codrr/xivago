@@ -367,7 +367,7 @@ export function ProfileTabs({
   return (
     <div>
       {/* Segmented floating pill — Overview/Words/Grammar/Culture style */}
-      <div className="mx-auto flex max-w-md rounded-full bg-[#111] p-0 px-0 shadow-2xl backdrop-blur">
+      <div className="mx-auto flex max-w-md rounded-full bg-[#111] p-0 px-0 shadow-2xl backdrop-blur light:bg-white">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -376,8 +376,8 @@ export function ProfileTabs({
             className={cn(
               "flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-sm font-semibold transition-colors",
               tab === id
-                ? "bg-[#121212] border border-white/10  text-white"
-                : "text-neutral-500 hover:text-neutral-300",
+                ? "bg-[#121212] border border-white/10  text-white light:bg-white light:border-black/10 light:text-neutral-900"
+                : "text-neutral-500 hover:text-neutral-300 light:hover:text-neutral-700",
             )}
           >
             {/* <Icon className="h-4 w-4" /> */}
@@ -389,7 +389,7 @@ export function ProfileTabs({
       {/* About — masked bio like the image */}
       {bio && (
         <section className="mt-6">
-          <h2 className="text-lg font-bold text-white">About</h2>
+          <h2 className="text-lg font-bold text-white light:text-neutral-900">About</h2>
           <MaskedBio bio={bio} />
         </section>
       )}
@@ -398,14 +398,14 @@ export function ProfileTabs({
       {services.length > 0 && (
         <section className="mt-5">
           <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Services</h2>
+            <h2 className="text-lg font-bold text-white light:text-neutral-900">Services</h2>
             <span className="text-sm font-semibold text-sapphire">See all</span>
           </div>
           <div className="no-scrollbar flex gap-2 overflow-x-auto">
             {services.map((s) => (
               <span
                 key={s}
-                className="shrink-0 rounded-2xl border border-white/10 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300"
+                className="shrink-0 rounded-2xl border border-white/10 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300 light:border-black/10 light:bg-white light:text-neutral-700"
               >
                 {s}
               </span>
@@ -417,7 +417,7 @@ export function ProfileTabs({
       {/* Tab content */}
       <div className="mt-6">
         {tab === "threads" && (
-          <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60">
+          <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60 light:divide-black/5 light:border-black/5 light:bg-neutral-50/60">
             {threads === null && (
               <div className="flex justify-center py-8 text-neutral-500">
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -438,7 +438,7 @@ export function ProfileTabs({
 
         {/* Demands tab is hidden (see TABS); its content stays here for when it returns. */}
         {tab === "demands" && (
-          <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60">
+          <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60 light:divide-black/5 light:border-black/5 light:bg-neutral-50/60">
             {demands === null && (
               <div className="flex justify-center py-8 text-neutral-500">
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -456,18 +456,18 @@ export function ProfileTabs({
                       <PriorityBadge />
                     ) : (
                       d.status !== "OPEN" && (
-                        <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-neutral-400">
+                        <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs font-semibold text-neutral-400 light:bg-neutral-100 light:text-neutral-500">
                           {d.status}
                         </span>
                       )
                     )}
                     {d.status === "OPEN" && <CountdownBadge timelineEnd={d.timelineEnd} />}
                   </div>
-                  <p className="line-clamp-2 text-[15px] font-medium leading-6 text-neutral-100">
+                  <p className="line-clamp-2 text-[15px] font-medium leading-6 text-neutral-100 light:text-neutral-900">
                     {d.summary}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-                    {budgetLabel && <span className="font-semibold text-neutral-300">{budgetLabel}</span>}
+                    {budgetLabel && <span className="font-semibold text-neutral-300 light:text-neutral-700">{budgetLabel}</span>}
                     <span>{d._count.bids}/3 spots filled</span>
                     <span>{timeAgo(d.createdAt)}</span>
                   </div>

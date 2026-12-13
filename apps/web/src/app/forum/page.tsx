@@ -84,7 +84,7 @@ export default function ForumPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-16 text-neutral-400">
+        <div className="flex justify-center py-16 text-neutral-400 light:text-neutral-500">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       }
@@ -230,7 +230,8 @@ function Forum() {
         />
       </header>
 
-      <div role="tablist" aria-label="Feed" className="grid grid-cols-2 border-b border-neutral-200 dark:border-neutral-800">
+<div className="flex items-center px-2 gap-2">
+      <div role="tablist" aria-label="Feed" className="grid grid-cols-2 h-11 flex-1 rounded-full py-0.5 p-0.5 dark:bg-neutral-900 overflow-hidden">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
@@ -239,15 +240,25 @@ function Forum() {
             aria-selected={tab === id}
             onClick={() => goTo(id)}
             className={cn(
-              "-mb-px border-b-2 py-2.5 text-sm font-semibold transition-colors",
+              "-mb-px text-sm rounded-full font-semibold transition-colors",
               tab === id
-                ? "border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100"
-                : "border-transparent text-neutral-400",
+                ? "bg-black text-neutral-900  dark:text-neutral-100"
+                : "bg-transparent text-neutral-400 light:text-neutral-500",
             )}
           >
             {label}
           </button>
         ))}
+      </div>
+      <div className="">
+            <ForumFilterMenu
+              sort={sort}
+              nearMe={Boolean(near)}
+              locating={locating}
+              onSortChange={setSort}
+              onNearMeToggle={() => void toggleNearMe()}
+            />
+          </div>
       </div>
 
       {tab === "threads" &&
@@ -273,18 +284,9 @@ function Forum() {
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-2 border-b border-neutral-100 px-4 py-2 dark:border-neutral-800/70">
-            <ForumFilterMenu
-              sort={sort}
-              nearMe={Boolean(near)}
-              locating={locating}
-              onSortChange={setSort}
-              onNearMeToggle={() => void toggleNearMe()}
-            />
-          </div>
 
           {isLoading && (
-            <div className="flex justify-center py-10 text-neutral-400">
+            <div className="flex justify-center py-10 text-neutral-400 light:text-neutral-500">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
           )}
@@ -321,7 +323,7 @@ function Forum() {
               );
             })}
             <div ref={sentinelRef} className="flex justify-center py-4">
-              {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />}
+              {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />}
             </div>
           </div>
         </>

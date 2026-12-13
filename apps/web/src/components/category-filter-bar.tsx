@@ -39,8 +39,8 @@ export function CategoryFilterBar({
           className={cn(
             "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95",
             selectedCategory === null
-              ? "bg-white text-black shadow-md shadow-white/10 font-semibold"
-              : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-white"
+              ? "bg-white text-black shadow-md shadow-white/10 font-semibold light:bg-neutral-900 light:text-white"
+              : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-white light:border-neutral-200 light:bg-white/80 light:text-neutral-500 light:hover:border-neutral-300 light:hover:text-neutral-900"
           )}
         >
           All
@@ -55,11 +55,11 @@ export function CategoryFilterBar({
             "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95",
             isLocalActive
               ? "bg-emerald-500 text-black font-semibold shadow-md shadow-emerald-500/25 ring-2 ring-emerald-400/50"
-              : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-emerald-400"
+              : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-emerald-400 light:border-neutral-200 light:bg-white/80 light:text-neutral-500 light:hover:border-neutral-300"
           )}
         >
           {isLocating ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-300" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-300 light:text-neutral-700" />
           ) : (
             <MapPin className={cn("h-3.5 w-3.5", isLocalActive ? "text-black fill-current" : "text-emerald-400")} />
           )}
@@ -78,7 +78,7 @@ export function CategoryFilterBar({
           )}
         </button>
 
-        <div className="h-4 w-px bg-neutral-800 shrink-0 mx-0.5" />
+        <div className="h-4 w-px bg-neutral-800 shrink-0 mx-0.5 light:bg-neutral-100" />
 
         {/* Categories list */}
         {CATEGORIES_DATA.map((cat) => {
@@ -92,7 +92,7 @@ export function CategoryFilterBar({
                 "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95",
                 isSelected
                   ? "bg-amber-400 text-black shadow-md shadow-amber-400/20 font-semibold"
-                  : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-white"
+                  : "border border-neutral-800 bg-neutral-900/80 text-neutral-400 hover:border-neutral-700 hover:text-white light:border-neutral-200 light:bg-white/80 light:text-neutral-500 light:hover:border-neutral-300 light:hover:text-neutral-900"
               )}
             >
               <span>{cat.name}</span>
@@ -112,12 +112,12 @@ export function CategoryFilterBar({
 
       {/* Active filter summary pill */}
       {(selectedCategory || isLocalActive) && (
-        <div className="mt-1 flex items-center justify-between px-1 text-[11px] text-neutral-400">
+        <div className="mt-1 flex items-center justify-between px-1 text-[11px] text-neutral-400 light:text-neutral-500">
           <div className="flex items-center gap-1.5">
             <Compass className="h-3.5 w-3.5 text-neutral-500" />
             <span>
               Showing:{" "}
-              <strong className="text-neutral-200">
+              <strong className="text-neutral-200 light:text-neutral-800">
                 {selectedCategory
                   ? CATEGORIES_DATA.find((c) => c.id === selectedCategory)?.name ?? "Category"
                   : "All categories"}
@@ -136,7 +136,7 @@ export function CategoryFilterBar({
               onSelectCategory(null);
               if (isLocalActive) onToggleLocal();
             }}
-            className="text-[11px] text-neutral-500 hover:text-neutral-300 underline underline-offset-2"
+            className="text-[11px] text-neutral-500 hover:text-neutral-300 underline underline-offset-2 light:hover:text-neutral-700"
           >
             Reset all
           </button>

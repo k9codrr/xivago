@@ -10,7 +10,7 @@ const INDUSTRY_TONE: Record<Tone, string> = {
 
 const TAG_TONE: Record<Tone, string> = {
   auto: "border-neutral-200 bg-neutral-50 text-neutral-500 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-400",
-  dark: "border-white/10 bg-neutral-900 text-neutral-400",
+  dark: "border-white/10 bg-neutral-900 text-neutral-400 light:border-black/10 light:bg-white light:text-neutral-500",
 };
 
 /** Industry badges for a sub category. Pass `hrefFor` (link) or `onSelect` (button) to make them filters. */
@@ -70,11 +70,11 @@ export function TagChips({
     <div className={cn("flex flex-wrap gap-1", className)}>
       {tags.map((tag) =>
         hrefFor ? (
-          <Link key={tag} href={hrefFor(tag)} className={cn(chip, "hover:text-white")}>
+          <Link key={tag} href={hrefFor(tag)} className={cn(chip, "hover:text-white light:hover:text-neutral-900")}>
             #{tag}
           </Link>
         ) : onSelect ? (
-          <button key={tag} type="button" onClick={() => onSelect(tag)} className={cn(chip, "hover:text-white")}>
+          <button key={tag} type="button" onClick={() => onSelect(tag)} className={cn(chip, "hover:text-white light:hover:text-neutral-900")}>
             #{tag}
           </button>
         ) : (

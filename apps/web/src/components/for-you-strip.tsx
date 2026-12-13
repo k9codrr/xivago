@@ -73,10 +73,10 @@ export function ForYouStrip({
     <section className={cn("py-3", className)} aria-label={title}>
       <div className="flex items-end justify-between gap-3 px-4">
         <div className="min-w-0">
-          <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white">
+          <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white light:text-neutral-900">
             {title}
           </h2>
-          {subtitle && <p className="mt-0.5 text-[12px] text-white/45">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-[12px] text-white/45 light:text-black/45">{subtitle}</p>}
         </div>
         {kind === "demands" && (
           <Link href="/" className="shrink-0 text-[12.5px] font-semibold text-[#64A8FF] active:opacity-60">
@@ -88,7 +88,7 @@ export function ForYouStrip({
       <div data-swipe-zone className="mt-2.5 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {isLoading &&
           Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="aspect-[3/4.4] w-[158px] shrink-0 animate-pulse rounded-[22px] bg-white/[0.05]" />
+            <div key={i} className="aspect-[3/4.4] w-[158px] shrink-0 animate-pulse rounded-[22px] bg-white/[0.05] light:bg-black/[0.03]" />
           ))}
         {data?.map((item, i) => (
           <motion.div
@@ -112,15 +112,15 @@ function PostTile({ post }: { post: RecommendedPost }) {
   return (
     <Link
       href={`/forum/${post.id}`}
-      className="flex aspect-[3/4.4] w-full flex-col overflow-hidden rounded-[22px] bg-[#1C1C1E] ring-1 ring-white/[0.08] active:scale-[0.97]"
+      className="flex aspect-[3/4.4] w-full flex-col overflow-hidden rounded-[22px] bg-[#1C1C1E] ring-1 ring-white/[0.08] active:scale-[0.97] light:bg-white light:ring-black/[0.08]"
     >
       {post.media ? (
-        <div className="relative h-[46%] w-full shrink-0 bg-black">
+        <div className="relative h-[46%] w-full shrink-0 bg-black light:bg-neutral-50">
           {isVideo ? (
             <>
               <video src={`${post.media.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
               <span className="absolute inset-0 flex items-center justify-center">
-                <Play className="h-7 w-7 fill-white text-white drop-shadow" />
+                <Play className="h-7 w-7 fill-white text-white drop-shadow light:fill-neutral-900 light:text-neutral-900" />
               </span>
             </>
           ) : (
@@ -130,15 +130,15 @@ function PostTile({ post }: { post: RecommendedPost }) {
         </div>
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col p-3">
-        <span className="mb-1.5 w-fit rounded-full bg-white/10 px-2 py-[2px] text-[10px] font-semibold text-white/70">Feed post</span>
-        <p className={cn("text-[13px] leading-[18px] text-white/85 [overflow-wrap:anywhere]", post.media ? "line-clamp-3" : "line-clamp-[8]")}>
+        <span className="mb-1.5 w-fit rounded-full bg-white/10 px-2 py-[2px] text-[10px] font-semibold text-white/70 light:bg-black/[0.06] light:text-black/70">Feed post</span>
+        <p className={cn("text-[13px] leading-[18px] text-white/85 [overflow-wrap:anywhere] light:text-black/85", post.media ? "line-clamp-3" : "line-clamp-[8]")}>
           {post.text}
         </p>
-        <div className="mt-auto flex items-center gap-1.5 pt-2 text-[11px] text-white/45">
+        <div className="mt-auto flex items-center gap-1.5 pt-2 text-[11px] text-white/45 light:text-black/45">
           <PresenceAvatar id={post.author.id} name={post.author.name} src={post.author.avatarUrl} size={18} />
           <span className="min-w-0 truncate">{post.author.name}</span>
         </div>
-        <div className="mt-1 flex items-center gap-2.5 text-[11px] text-white/45">
+        <div className="mt-1 flex items-center gap-2.5 text-[11px] text-white/45 light:text-black/45">
           <span className="flex items-center gap-0.5"><Heart className="h-3 w-3" /> {post.reactionCount}</span>
           <span className="flex items-center gap-0.5"><MessageCircle className="h-3 w-3" /> {post.commentCount}</span>
           {post.distanceKm != null && (

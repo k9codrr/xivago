@@ -40,7 +40,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="px-4 pb-10 pt-[max(env(safe-area-inset-top),1.5rem)]">
-      <Link href="/invoices" className="mb-4 flex items-center gap-1 text-sm text-neutral-400">
+      <Link href="/invoices" className="mb-4 flex items-center gap-1 text-sm text-neutral-400 light:text-neutral-500">
         <ChevronLeft className="h-4 w-4" /> Invoices
       </Link>
 
@@ -72,7 +72,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </Row>
         </dl>
 
-        <section className="border-t border-dashed border-neutral-700 pt-4">
+        <section className="border-t border-dashed border-neutral-700 pt-4 light:border-neutral-300">
           <h2 className="mb-2 text-xs font-semibold text-neutral-500">Items</h2>
           <dl className="space-y-2">
             {items.map((item) => (
@@ -81,7 +81,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               </Row>
             ))}
           </dl>
-          <div className="mt-3 flex items-baseline justify-between border-t border-neutral-800 pt-3">
+          <div className="mt-3 flex items-baseline justify-between border-t border-neutral-800 pt-3 light:border-neutral-200">
             <span className="text-sm font-semibold">Total</span>
             <span className="text-right">
               <span className="block text-lg font-bold">{credits(invoice.totalCredits)}</span>
@@ -90,14 +90,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </div>
         </section>
 
-        <dl className="space-y-2 border-t border-dashed border-neutral-700 pt-4">
+        <dl className="space-y-2 border-t border-dashed border-neutral-700 pt-4 light:border-neutral-300">
           <Row label="Paid with">xivago wallet, confirmed by T-PIN</Row>
           <Row label="Balance before">{credits(invoice.balanceAfter + invoice.totalCredits)}</Row>
           <Row label="Balance after">{credits(invoice.balanceAfter)}</Row>
         </dl>
 
         {/* Quote these to support for refunds or disputes — admins can look them up directly. */}
-        <section className="border-t border-dashed border-neutral-700 pt-4">
+        <section className="border-t border-dashed border-neutral-700 pt-4 light:border-neutral-300">
           <h2 className="mb-2 text-xs font-semibold text-neutral-500">Reference</h2>
           <dl className="space-y-2">
             <Row label="Invoice ID">

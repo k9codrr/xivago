@@ -206,7 +206,7 @@ export function CategoryFlowPicker({ value, onChange }: CategoryFlowPickerProps)
         })}
       </div>
 
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-neutral-400 light:text-neutral-500">
         {value.categorySubIds.length}/{MAX_CATEGORY_SUBS} sub categories · {value.categoryProviderIds.length} provider
         types · {value.categoryProblemIds.length} problems
       </p>

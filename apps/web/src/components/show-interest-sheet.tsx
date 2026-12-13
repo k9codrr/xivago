@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { INTEREST_MESSAGE_MAX, QUICK_INTEREST_MESSAGES } from "@/lib/offer-interest";
+import { SheetGlass } from "@/components/ui/apple-glass";
 
 interface ShowInterestSheetProps {
   open: boolean;
@@ -83,20 +84,21 @@ export function ShowInterestSheet({ open, onClose, demandId, summary, coverUrl, 
             exit={{ y: 120, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 38 }}
           >
+            <SheetGlass />
             <div className="flex items-center justify-between px-5 pb-2 pt-5">
-              <h3 className="text-[18px] font-semibold text-white">Show interest</h3>
+              <h3 className="text-[18px] font-semibold text-white light:text-neutral-900">Show interest</h3>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="liquid-glass-btn rounded-full p-1.5 text-white/80 active:scale-90"
+                className="liquid-glass-btn rounded-full p-1.5 text-white/80 active:scale-90 light:text-black/80"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* What the provider will see attached to your message */}
-            <div className="mx-5 mt-1 flex items-center gap-3 rounded-2xl bg-white/[0.07] p-2.5 ring-1 ring-white/10">
+            <div className="mx-5 mt-1 flex items-center gap-3 rounded-2xl bg-white/[0.07] p-2.5 ring-1 ring-white/10 light:bg-black/[0.04] light:ring-black/10">
               {coverUrl && !isVideoUrl(coverUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={coverUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
@@ -107,11 +109,11 @@ export function ShowInterestSheet({ open, onClose, demandId, summary, coverUrl, 
               )}
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold text-[#FFB547]">Offer</p>
-                <p className="line-clamp-2 text-[14px] leading-[18px] text-white/90">{summary}</p>
+                <p className="line-clamp-2 text-[14px] leading-[18px] text-white/90 light:text-black/90">{summary}</p>
               </div>
             </div>
 
-            <p className="px-5 pb-2 pt-4 text-[13px] text-white/55">
+            <p className="px-5 pb-2 pt-4 text-[13px] text-white/55 light:text-black/55">
               Pick a message{providerName ? ` for ${providerName}` : ""} or write your own
             </p>
             <div className="flex flex-wrap gap-2 px-5">
@@ -129,7 +131,7 @@ export function ShowInterestSheet({ open, onClose, demandId, summary, coverUrl, 
                       "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[14px] font-medium transition active:scale-95",
                       active
                         ? "bg-[#FF9933] text-black shadow-[0_4px_14px_rgba(255,153,51,0.35)]"
-                        : "bg-white/[0.08] text-white/85 ring-1 ring-white/12",
+                        : "bg-white/[0.08] text-white/85 ring-1 ring-white/12 light:bg-black/5 light:text-black/85 light:ring-black/[0.12]",
                     )}
                   >
                     {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -145,7 +147,7 @@ export function ShowInterestSheet({ open, onClose, demandId, summary, coverUrl, 
                 onChange={(e) => setMessage(e.target.value.slice(0, INTEREST_MESSAGE_MAX))}
                 rows={2}
                 placeholder="Write a message"
-                className="min-h-[50px] flex-1 resize-none rounded-[18px] bg-white/[0.08] px-3.5 py-3 text-[15px] leading-5 text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#FF9933]"
+                className="min-h-[50px] flex-1 resize-none rounded-[18px] bg-white/[0.08] px-3.5 py-3 text-[15px] leading-5 text-white outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#FF9933] light:bg-black/5 light:text-neutral-900 light:ring-black/10 light:placeholder:text-black/30"
               />
               <button
                 type="button"
@@ -154,7 +156,7 @@ export function ShowInterestSheet({ open, onClose, demandId, summary, coverUrl, 
                 aria-label="Send"
                 className={cn(
                   "flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full transition active:scale-90",
-                  message.trim() ? "bg-[#FF9933] text-black" : "bg-white/[0.08] text-white/30",
+                  message.trim() ? "bg-[#FF9933] text-black" : "bg-white/[0.08] text-white/30 light:bg-black/5 light:text-black/30",
                 )}
               >
                 {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}

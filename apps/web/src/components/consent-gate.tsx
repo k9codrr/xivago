@@ -70,11 +70,11 @@ export function ConsentGate() {
       aria-labelledby="consent-title"
       className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
     >
-      <div className="w-full max-w-md rounded-t-3xl bg-neutral-950 px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-6 text-white ring-1 ring-white/10 sm:rounded-3xl">
+      <div className="w-full max-w-md rounded-t-3xl bg-neutral-950 px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-6 text-white ring-1 ring-white/10 sm:rounded-3xl light:bg-neutral-50 light:text-neutral-900 light:ring-black/10">
         <h2 id="consent-title" className="text-lg font-semibold">
           Before you continue
         </h2>
-        <p className="mt-2 text-sm text-white/60">
+        <p className="mt-2 text-sm text-white/60 light:text-black/60">
           xivago is only for people aged 18 or older. Please confirm your age and accept our Terms of Service and
           Privacy Policy. They explain what xivago does with your data and how you can delete your account at any
           time.
@@ -82,22 +82,22 @@ export function ConsentGate() {
 
         <ConsentCheckbox
           consent={consent}
-          className="mt-5 text-white/70"
-          linkClassName="text-white"
+          className="mt-5 text-white/70 light:text-black/70"
+          linkClassName="text-white light:text-neutral-900"
         />
 
         <button
           type="button"
           onClick={accept}
           disabled={!consent.checked || saving}
-          className="mt-5 h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black transition active:scale-[0.98] disabled:opacity-40"
+          className="mt-5 h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black transition active:scale-[0.98] disabled:opacity-40 light:bg-neutral-900 light:text-white"
         >
           {saving ? "Saving…" : "Agree and continue"}
         </button>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="mt-3 w-full text-center text-sm text-white/50 hover:text-white/80"
+          className="mt-3 w-full text-center text-sm text-white/50 hover:text-white/80 light:text-black/50 light:hover:text-black/80"
         >
           Log out
         </button>

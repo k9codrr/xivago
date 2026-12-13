@@ -88,7 +88,7 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
 
   if (community === undefined) {
     return (
-      <div className="flex justify-center py-16 text-neutral-400">
+      <div className="flex justify-center py-16 text-neutral-400 light:text-neutral-500">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -126,7 +126,7 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-xl font-bold dark:text-neutral-100">{community.name}</h1>
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400">
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-400 light:text-neutral-500">
               <Users className="h-3 w-3" /> {community.memberCount}{" "}
               {community.memberCount === 1 ? "member" : "members"} · by{" "}
               <Link href={`/u/${community.creator.id}`} className="font-medium text-brand-600">
@@ -160,7 +160,7 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
         )}
 
         {isLoading && (
-          <div className="flex justify-center py-10 text-neutral-400">
+          <div className="flex justify-center py-10 text-neutral-400 light:text-neutral-500">
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         )}
@@ -176,7 +176,7 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
             <ForumPostCard key={post.id} post={post} onUpdate={updatePost} onRemove={removePost} hideCommunity />
           ))}
           <div ref={sentinelRef} className="flex justify-center py-4">
-            {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />}
+            {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />}
           </div>
         </div>
       </div>

@@ -37,7 +37,7 @@ export function BookmarksList({ onCollect }: { onCollect?: (demandId: string) =>
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16 text-neutral-400">
+      <div className="flex justify-center py-16 text-neutral-400 light:text-neutral-500">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -60,7 +60,7 @@ export function BookmarksList({ onCollect }: { onCollect?: (demandId: string) =>
         <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
           No bookmarked requests yet
         </p>
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-neutral-400 light:text-neutral-500">
           Swipe right on any card in the &quot;For you&quot; swipe deck to save it here!
         </p>
       </div>
@@ -77,7 +77,7 @@ export function BookmarksList({ onCollect }: { onCollect?: (demandId: string) =>
               type="button"
               onClick={() => onCollect(demand.id)}
               aria-label="Save to collection"
-              className="absolute right-14 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white shadow-sm backdrop-blur hover:bg-neutral-700"
+              className="absolute right-14 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white shadow-sm backdrop-blur hover:bg-neutral-700 light:bg-neutral-100/90 light:text-neutral-900 light:hover:bg-neutral-200"
             >
               <FolderPlus className="h-4 w-4" />
             </button>

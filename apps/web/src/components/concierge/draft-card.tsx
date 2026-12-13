@@ -31,8 +31,8 @@ interface EditState {
 
 
 const inputClass =
-  "mt-1 w-full rounded-xl border border-white/15 bg-black px-3 py-2.5 text-[15px] text-white placeholder:text-neutral-500 focus-visible:border-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/40";
-const labelClass = "block text-sm font-medium text-neutral-200";
+  "mt-1 w-full rounded-xl border border-white/15 bg-black px-3 py-2.5 text-[15px] text-white placeholder:text-neutral-500 focus-visible:border-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/40 light:border-black/15 light:bg-neutral-50 light:text-neutral-900";
+const labelClass = "block text-sm font-medium text-neutral-200 light:text-neutral-800";
 const buttonBase =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -127,9 +127,9 @@ export function DraftCard({
         <p className="flex items-center gap-2 font-semibold text-emerald-200">
           <CheckCircle2 className="size-5" aria-hidden /> Your {kind} is live
         </p>
-        <p className="mt-1 line-clamp-2 text-sm text-neutral-200">{draft.summary}</p>
+        <p className="mt-1 line-clamp-2 text-sm text-neutral-200 light:text-neutral-800">{draft.summary}</p>
         {draft.demandId && (
-          <Link href={`/demands/${draft.demandId}`} className={cn(buttonBase, "mt-3 w-full bg-white text-black hover:bg-neutral-200")}>
+          <Link href={`/demands/${draft.demandId}`} className={cn(buttonBase, "mt-3 w-full bg-white text-black hover:bg-neutral-200 light:bg-neutral-900 light:text-white")}>
             View your post
           </Link>
         )}
@@ -139,7 +139,7 @@ export function DraftCard({
 
   if (draft.status === "DISCARDED") {
     return (
-      <section className="rounded-2xl border border-white/10 bg-neutral-900/60 p-4 text-sm text-neutral-300" aria-label="Discarded draft">
+      <section className="rounded-2xl border border-white/10 bg-neutral-900/60 p-4 text-sm text-neutral-300 light:border-black/10 light:bg-white/60 light:text-neutral-700" aria-label="Discarded draft">
         Draft discarded. Nothing was posted.
       </section>
     );
@@ -226,7 +226,7 @@ export function DraftCard({
   const headlineId = `${formId}-headline`;
 
   return (
-    <section className="rounded-2xl border border-brand-500/40 bg-neutral-900 p-4" aria-label={`Draft ${kind}`}>
+    <section className="rounded-2xl border border-brand-500/40 bg-neutral-900 p-4 light:bg-white" aria-label={`Draft ${kind}`}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-brand-300">Draft {kind} · not posted yet</p>
         {!editing && (
@@ -237,7 +237,7 @@ export function DraftCard({
               setFormError(null);
               setEditing(true);
             }}
-            className={cn(buttonBase, "-mr-2 px-3 text-neutral-200 hover:bg-white/10")}
+            className={cn(buttonBase, "-mr-2 px-3 text-neutral-200 hover:bg-white/10 light:text-neutral-800 light:hover:bg-black/[0.06]")}
           >
             <Pencil className="size-4" aria-hidden /> Edit
           </button>
@@ -315,7 +315,7 @@ export function DraftCard({
                   key={value}
                   className={cn(
                     "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm",
-                    form.location === value ? "border-brand-400 bg-brand-500/15 text-white" : "border-white/15 text-neutral-200",
+                    form.location === value ? "border-brand-400 bg-brand-500/15 text-white" : "border-white/15 text-neutral-200 light:border-black/15 light:text-neutral-800",
                     value === "my_location" && !location && "opacity-50",
                   )}
                 >
@@ -373,50 +373,50 @@ export function DraftCard({
               </div>
             </div>
           )}
-          <p className="text-xs text-neutral-400">To change the category, ask the assistant.</p>
+          <p className="text-xs text-neutral-400 light:text-neutral-500">To change the category, ask the assistant.</p>
           {formError && (
             <p role="alert" className="flex items-start gap-1.5 text-sm text-red-300">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {formError}
             </p>
           )}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setEditing(false)} className={cn(buttonBase, "flex-1 border border-white/15 text-white hover:bg-white/5")}>
+            <button type="button" onClick={() => setEditing(false)} className={cn(buttonBase, "flex-1 border border-white/15 text-white hover:bg-white/5 light:border-black/15 light:text-neutral-900 light:hover:bg-black/[0.03]")}>
               Cancel
             </button>
-            <button type="submit" disabled={busy !== null} className={cn(buttonBase, "flex-1 bg-white text-black hover:bg-neutral-200")}>
+            <button type="submit" disabled={busy !== null} className={cn(buttonBase, "flex-1 bg-white text-black hover:bg-neutral-200 light:bg-neutral-900 light:text-white")}>
               {busy === "save" && <Loader2 className="size-4 animate-spin" aria-hidden />} Save changes
             </button>
           </div>
         </form>
       ) : (
         <>
-          <p className="mt-2 text-[15px] leading-snug text-white">{draft.summary || "No description yet."}</p>
+          <p className="mt-2 text-[15px] leading-snug text-white light:text-neutral-900">{draft.summary || "No description yet."}</p>
           <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
             <div>
-              <dt className="text-neutral-400">{isOffer ? "Price" : "Budget"}</dt>
-              <dd className="text-white">
+              <dt className="text-neutral-400 light:text-neutral-500">{isOffer ? "Price" : "Budget"}</dt>
+              <dd className="text-white light:text-neutral-900">
                 {draft.fields.budget ? `₹${draft.fields.budget.toLocaleString("en-IN")}` : "—"}
                 {isOffer && priceUnitSuffix(draft.fields.priceUnit) ? ` ${priceUnitSuffix(draft.fields.priceUnit)}` : ""}
               </dd>
             </div>
             <div>
-              <dt className="text-neutral-400">Category</dt>
-              <dd className="text-white">{draft.categoryLabel ?? "—"}</dd>
+              <dt className="text-neutral-400 light:text-neutral-500">Category</dt>
+              <dd className="text-white light:text-neutral-900">{draft.categoryLabel ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-neutral-400">Where</dt>
-              <dd className="text-white">{draft.locationLabel ?? "—"}</dd>
+              <dt className="text-neutral-400 light:text-neutral-500">Where</dt>
+              <dd className="text-white light:text-neutral-900">{draft.locationLabel ?? "—"}</dd>
             </div>
             {!isOffer && (
               <div>
-                <dt className="text-neutral-400">Responses within</dt>
-                <dd className="text-white">{draft.fields.connectWithinDays ? `${draft.fields.connectWithinDays} days` : "—"}</dd>
+                <dt className="text-neutral-400 light:text-neutral-500">Responses within</dt>
+                <dd className="text-white light:text-neutral-900">{draft.fields.connectWithinDays ? `${draft.fields.connectWithinDays} days` : "—"}</dd>
               </div>
             )}
             {!isOffer && draft.completionLabel && (
               <div>
-                <dt className="text-neutral-400">Done by</dt>
-                <dd className="text-white">{draft.completionLabel}</dd>
+                <dt className="text-neutral-400 light:text-neutral-500">Done by</dt>
+                <dd className="text-white light:text-neutral-900">{draft.completionLabel}</dd>
               </div>
             )}
           </dl>
@@ -442,7 +442,7 @@ export function DraftCard({
               {busy === "confirm" && <Loader2 className="size-4 animate-spin" aria-hidden />}
               Confirm &amp; post · {draft.creditCost} credits
             </button>
-            <button type="button" onClick={discard} disabled={busy !== null} className={cn(buttonBase, "w-full text-neutral-300 hover:bg-white/5")}>
+            <button type="button" onClick={discard} disabled={busy !== null} className={cn(buttonBase, "w-full text-neutral-300 hover:bg-white/5 light:text-neutral-700 light:hover:bg-black/[0.03]")}>
               {busy === "discard" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Trash2 className="size-4" aria-hidden />} Discard draft
             </button>
           </div>

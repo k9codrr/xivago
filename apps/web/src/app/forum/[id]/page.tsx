@@ -24,11 +24,11 @@ function postedAt(iso: string): string {
 
 function PostHeader({ onBack, actions }: { onBack: () => void; actions?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
-      <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full text-white active:bg-white/10">
+    <header className="sticky top-0 z-20 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 light:bg-neutral-50/85 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
+      <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full text-white active:bg-white/10 light:text-neutral-900 light:active:bg-black/[0.06]">
         <ArrowLeft className="h-5 w-5" />
       </button>
-      <h1 className="text-center text-[17px] font-semibold text-white">Post</h1>
+      <h1 className="text-center text-[17px] font-semibold text-white light:text-neutral-900">Post</h1>
       <div className="flex justify-end pr-2">{actions}</div>
     </header>
   );
@@ -46,7 +46,7 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
         actions={<ReportMenu canDelete={post.isMine} onDelete={actions.remove} onReport={actions.report} />}
       />
 
-      <article className="border-b border-neutral-800 px-4 pb-1 pt-2">
+      <article className="border-b border-neutral-800 px-4 pb-1 pt-2 light:border-neutral-200">
         {post.community && (
           <Link href={`/communities/${post.community.id}`} className="mb-2 flex w-fit max-w-full items-center gap-1 text-xs font-semibold text-brand-600 hover:underline">
             <Users className="h-3 w-3 shrink-0" />
@@ -56,14 +56,14 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
 
         <Link href={`/u/${post.sender.id}`} className="flex w-fit max-w-full items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.sender.avatarUrl ?? "/icons/avatar-placeholder.svg"} alt={post.sender.name} className="h-11 w-11 shrink-0 rounded-full bg-neutral-800 object-cover" />
+          <img src={post.sender.avatarUrl ?? "/icons/avatar-placeholder.svg"} alt={post.sender.name} className="h-11 w-11 shrink-0 rounded-full bg-neutral-800 object-cover light:bg-neutral-100" />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[16px] font-semibold text-white">{post.sender.companyName ?? post.sender.name}</span>
+            <span className="block truncate text-[16px] font-semibold text-white light:text-neutral-900">{post.sender.companyName ?? post.sender.name}</span>
             {post.sender.companyName && <span className="block truncate text-sm text-neutral-500">{post.sender.name}</span>}
           </span>
         </Link>
 
-        <p className="mt-3 whitespace-pre-wrap break-words text-[17px] leading-[1.45] text-white">
+        <p className="mt-3 whitespace-pre-wrap break-words text-[17px] leading-[1.45] text-white light:text-neutral-900">
           <PostText text={post.text} />
         </p>
 
@@ -72,7 +72,7 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
             href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`}
             target="_blank"
             rel="noreferrer noopener"
-            className="mt-2 flex w-fit items-center gap-1 text-xs text-neutral-400 hover:text-brand-600"
+            className="mt-2 flex w-fit items-center gap-1 text-xs text-neutral-400 hover:text-brand-600 light:text-neutral-500"
           >
             <MapPin className="h-3.5 w-3.5" /> Nearby
           </a>
@@ -83,8 +83,8 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
 
         <p className="mt-3 text-sm text-neutral-500">{postedAt(post.createdAt)}</p>
 
-        <div className="mt-1 flex items-center justify-between gap-4 border-t border-neutral-800 px-1 py-1.5">
-          <span className="flex items-center gap-1.5 text-neutral-400">
+        <div className="mt-1 flex items-center justify-between gap-4 border-t border-neutral-800 px-1 py-1.5 light:border-neutral-200">
+          <span className="flex items-center gap-1.5 text-neutral-400 light:text-neutral-500">
             <MessageCircle className="h-5 w-5" />
             <span className="text-sm tabular-nums">{formatCount(post.commentCount)}</span>
           </span>
@@ -112,7 +112,7 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
 // useSearchParams needs a Suspense boundary so the page can prerender.
 export default function ForumPostPage() {
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-black" />}>
+    <Suspense fallback={<main className="min-h-dvh bg-black light:bg-neutral-50" />}>
       <ForumPostPageInner />
     </Suspense>
   );
@@ -129,7 +129,7 @@ function ForumPostPageInner() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-black pb-20 text-white">
+    <main className="flex min-h-dvh flex-col bg-black pb-20 text-white light:bg-neutral-50 light:text-neutral-900">
       {post ? (
         <PostBody post={post} onUpdate={update} onRemove={handleRemoved} />
       ) : (

@@ -15,9 +15,9 @@ export const TIER_LABEL: Record<TrustTierCode, string> = {
 
 /** Text + tint classes per tier, for chips and the small name mark. */
 export const TIER_STYLE: Record<TrustTierCode, string> = {
-  NEW: "bg-white/10 text-neutral-300",
+  NEW: "bg-white/10 text-neutral-300 light:bg-black/[0.06] light:text-neutral-700",
   BRONZE: "bg-[#CD7F32]/15 text-[#E0A06A]",
-  SILVER: "bg-[#C0C0C0]/15 text-[#D8D8DE]",
+  SILVER: "bg-[#C0C0C0]/15 text-[#D8D8DE] light:text-neutral-900",
   GOLD: "bg-amber-400/15 text-amber-300",
 };
 

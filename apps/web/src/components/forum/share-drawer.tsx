@@ -217,17 +217,17 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
   const eu = encodeURIComponent(url);
   const et = encodeURIComponent(shareText);
   const apps: Array<{ key: string; label: string; icon: ReactNode; bg: string; onClick: () => void }> = [
-    { key: "copy", label: "Copy link", icon: <Link2 className="h-6 w-6" />, bg: "bg-neutral-700", onClick: copyLink },
+    { key: "copy", label: "Copy link", icon: <Link2 className="h-6 w-6" />, bg: "bg-neutral-700 light:bg-neutral-200", onClick: copyLink },
     ...(canNativeShare
-      ? [{ key: "native", label: "More", icon: <MoreHorizontal className="h-6 w-6" />, bg: "bg-neutral-700", onClick: nativeShare }]
+      ? [{ key: "native", label: "More", icon: <MoreHorizontal className="h-6 w-6" />, bg: "bg-neutral-700 light:bg-neutral-200", onClick: nativeShare }]
       : []),
     { key: "whatsapp", label: "WhatsApp", icon: <MessageCircle className="h-6 w-6" />, bg: "bg-[#25D366]", onClick: () => openExternal("whatsapp", `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${url}`)}`) },
-    { key: "x", label: "X", icon: <XLogo className="h-5 w-5" />, bg: "bg-black ring-1 ring-neutral-700", onClick: () => openExternal("x", `https://x.com/intent/post?text=${et}&url=${eu}`) },
+    { key: "x", label: "X", icon: <XLogo className="h-5 w-5" />, bg: "bg-black ring-1 ring-neutral-700 light:bg-neutral-50 light:ring-neutral-300", onClick: () => openExternal("x", `https://x.com/intent/post?text=${et}&url=${eu}`) },
     { key: "telegram", label: "Telegram", icon: <Send className="h-6 w-6" />, bg: "bg-[#229ED9]", onClick: () => openExternal("telegram", `https://t.me/share/url?url=${eu}&text=${et}`) },
     { key: "facebook", label: "Facebook", icon: <Facebook className="h-6 w-6" />, bg: "bg-[#1877F2]", onClick: () => openExternal("facebook", `https://www.facebook.com/sharer/sharer.php?u=${eu}`) },
     { key: "linkedin", label: "LinkedIn", icon: <Linkedin className="h-6 w-6" />, bg: "bg-[#0A66C2]", onClick: () => openExternal("linkedin", `https://www.linkedin.com/sharing/share-offsite/?url=${eu}`) },
     { key: "sms", label: "Messages", icon: <MessageSquare className="h-6 w-6" />, bg: "bg-[#34C759]", onClick: () => openExternal("sms", `sms:?&body=${encodeURIComponent(`${shareText}\n${url}`)}`) },
-    { key: "email", label: "Email", icon: <Mail className="h-6 w-6" />, bg: "bg-neutral-600", onClick: () => openExternal("email", `mailto:?subject=${encodeURIComponent(`Post by ${author}`)}&body=${encodeURIComponent(`${shareText}\n\n${url}`)}`) },
+    { key: "email", label: "Email", icon: <Mail className="h-6 w-6" />, bg: "bg-neutral-600 light:bg-neutral-300", onClick: () => openExternal("email", `mailto:?subject=${encodeURIComponent(`Post by ${author}`)}&body=${encodeURIComponent(`${shareText}\n\n${url}`)}`) },
   ];
 
   return (
@@ -235,16 +235,16 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
       <DrawerContent
         data-post-no-open
         onClick={(e) => e.stopPropagation()}
-        className="mx-auto max-w-lg border-neutral-800 bg-neutral-950 text-white"
+        className="mx-auto max-w-lg border-neutral-800 bg-neutral-950 text-white light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900"
       >
         <div className="flex items-center justify-between px-4 pb-2 pt-3">
           <span className="w-8" />
-          <DrawerTitle className="text-base font-semibold text-white">Share</DrawerTitle>
+          <DrawerTitle className="text-base font-semibold text-white light:text-neutral-900">Share</DrawerTitle>
           <button
             type="button"
             aria-label="Close"
             onClick={() => onOpenChange(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-white/10"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-white/10 light:text-neutral-500 light:hover:bg-black/[0.06]"
           >
             <Close className="h-5 w-5" />
           </button>
@@ -253,13 +253,13 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
 
         {/* search */}
         <div className="px-4">
-          <label className="flex items-center gap-2 rounded-xl bg-neutral-900 px-3 py-2">
+          <label className="flex items-center gap-2 rounded-xl bg-neutral-900 px-3 py-2 light:bg-white">
             <Search className="h-4 w-4 shrink-0 text-neutral-500" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search people"
-              className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-neutral-500"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-neutral-500 light:text-neutral-900"
             />
           </label>
         </div>
@@ -283,7 +283,7 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
                     key={p.id}
                     type="button"
                     onClick={() => togglePerson(p)}
-                    className="flex flex-col items-center gap-1.5 rounded-xl px-1 py-1.5 active:bg-white/5"
+                    className="flex flex-col items-center gap-1.5 rounded-xl px-1 py-1.5 active:bg-white/5 light:active:bg-black/[0.03]"
                   >
                     <span className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -291,17 +291,17 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
                         src={p.avatarUrl ?? "/icons/avatar-placeholder.svg"}
                         alt=""
                         className={cn(
-                          "h-14 w-14 rounded-full bg-neutral-800 object-cover transition",
+                          "h-14 w-14 rounded-full bg-neutral-800 object-cover transition light:bg-neutral-100",
                           isSelected && "ring-2 ring-brand-500 ring-offset-2 ring-offset-neutral-950",
                         )}
                       />
                       {isSelected && (
                         <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-neutral-950 bg-brand-500">
-                          <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                          <Check className="h-3 w-3 text-white light:text-neutral-900" strokeWidth={3} />
                         </span>
                       )}
                     </span>
-                    <span className="line-clamp-2 w-full text-center text-[11px] leading-tight text-neutral-300">
+                    <span className="line-clamp-2 w-full text-center text-[11px] leading-tight text-neutral-300 light:text-neutral-700">
                       {displayName(p)}
                     </span>
                   </button>
@@ -313,13 +313,13 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
 
         {selected.size > 0 ? (
           /* compose + send, like Instagram once someone is picked */
-          <div className="space-y-2 border-t border-neutral-800 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
+          <div className="space-y-2 border-t border-neutral-800 px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 light:border-neutral-200">
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={500}
               placeholder="Write a message…"
-              className="w-full rounded-xl bg-neutral-900 px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-neutral-500"
+              className="w-full rounded-xl bg-neutral-900 px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-neutral-500 light:bg-white light:text-neutral-900"
             />
             <button
               type="button"
@@ -333,11 +333,11 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
           </div>
         ) : (
           /* share to other apps */
-          <div className="border-t border-neutral-800 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3">
+          <div className="border-t border-neutral-800 pb-[max(env(safe-area-inset-bottom),1rem)] pt-3 light:border-neutral-200">
             <div className="flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
               <ShareTarget
                 label={post.isBookmarked ? "Saved" : "Save"}
-                bg={post.isBookmarked ? "bg-amber-500" : "bg-neutral-700"}
+                bg={post.isBookmarked ? "bg-amber-500" : "bg-neutral-700 light:bg-neutral-200"}
                 icon={<Bookmark className={cn("h-6 w-6", post.isBookmarked && "fill-current")} />}
                 onClick={onToggleBookmark}
               />
@@ -355,10 +355,10 @@ export function ShareDrawer({ post, open, onOpenChange, onShared, onToggleBookma
 function ShareTarget({ label, icon, bg, onClick }: { label: string; icon: ReactNode; bg: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
-      <span className={cn("flex h-14 w-14 items-center justify-center rounded-full text-white transition active:scale-95", bg)}>
+      <span className={cn("flex h-14 w-14 items-center justify-center rounded-full text-white transition active:scale-95 light:text-neutral-900", bg)}>
         {icon}
       </span>
-      <span className="w-full truncate text-center text-[11px] text-neutral-300">{label}</span>
+      <span className="w-full truncate text-center text-[11px] text-neutral-300 light:text-neutral-700">{label}</span>
     </button>
   );
 }

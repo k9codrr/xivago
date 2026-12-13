@@ -33,14 +33,14 @@ export function GuideMap() {
   };
 
   return (
-    <main className="min-h-dvh bg-black px-4 pb-16 text-white">
+    <main className="min-h-dvh bg-black px-4 pb-16 text-white light:bg-neutral-50 light:text-neutral-900">
       <PageHeader title="How xivago works" />
 
       <div className="pt-5">
         <h1 className="px-1 text-[28px] font-bold leading-tight tracking-[-0.02em]">
           Find it, ask for it, get it done.
         </h1>
-        <p className="mt-2 px-1 text-[15px] leading-relaxed text-neutral-400">
+        <p className="mt-2 px-1 text-[15px] leading-relaxed text-neutral-400 light:text-neutral-500">
           xivago connects people who need something with people who provide it.
           Here&apos;s what every part of the app does.
         </p>
@@ -49,14 +49,14 @@ export function GuideMap() {
           <button
             type="button"
             onClick={() => replay("intro")}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-neutral-900 text-[15px] font-medium ring-1 ring-white/[0.06] active:opacity-70"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-neutral-900 text-[15px] font-medium ring-1 ring-white/[0.06] active:opacity-70 light:bg-white light:ring-black/[0.06]"
           >
             <Play className="h-4 w-4" fill="currentColor" /> Watch intro
           </button>
           <button
             type="button"
             onClick={() => replay("tour")}
-            className="flex h-12 items-center justify-center rounded-2xl bg-white text-[15px] font-semibold text-black active:scale-[0.98]"
+            className="flex h-12 items-center justify-center rounded-2xl bg-white text-[15px] font-semibold text-black active:scale-[0.98] light:bg-neutral-900 light:text-white"
           >
             Tour of Home
           </button>
@@ -68,7 +68,7 @@ export function GuideMap() {
           <h2 className="mb-2 px-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-neutral-500">
             {section.title}
           </h2>
-          <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-neutral-900/80 ring-1 ring-white/[0.05]">
+          <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-neutral-900/80 ring-1 ring-white/[0.05] light:divide-black/[0.06] light:bg-white/80 light:ring-black/5">
             {section.areas.map((area) => (
               <AreaRow
                 key={area.id}
@@ -89,7 +89,7 @@ export function GuideMap() {
         between users. Check credentials yourself before you hire.{" "}
         <Link
           href="/terms"
-          className="text-neutral-300 underline decoration-neutral-600 underline-offset-2"
+          className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700"
         >
           Terms
         </Link>
@@ -113,13 +113,13 @@ function AreaRow({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-white/[0.03]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-white/[0.03] light:active:bg-black/[0.02]"
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium text-white">
+          <span className="block text-[15px] font-medium text-white light:text-neutral-900">
             {area.title}
           </span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-neutral-400">
+          <span className="mt-0.5 block text-[13px] leading-snug text-neutral-400 light:text-neutral-500">
             {area.what}
           </span>
         </span>
@@ -150,9 +150,9 @@ function AreaRow({
                 {area.how.map((h, n) => (
                   <li
                     key={n}
-                    className="flex gap-2.5 text-[14px] leading-snug text-neutral-200"
+                    className="flex gap-2.5 text-[14px] leading-snug text-neutral-200 light:text-neutral-800"
                   >
-                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-semibold">
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-semibold light:bg-black/[0.06]">
                       {n + 1}
                     </span>
                     <span className="pt-px">{h}</span>
@@ -161,13 +161,13 @@ function AreaRow({
               </ol>
 
               <p className="mt-3 text-[12.5px] text-neutral-500">Why</p>
-              <p className="mt-1 text-[14px] leading-snug text-neutral-200">
+              <p className="mt-1 text-[14px] leading-snug text-neutral-200 light:text-neutral-800">
                 {area.why}
               </p>
 
               <Link
                 href={area.href}
-                className="mt-4 flex h-10 items-center justify-center gap-1 rounded-xl bg-white/[0.08] text-[14px] font-medium text-white active:opacity-70"
+                className="mt-4 flex h-10 items-center justify-center gap-1 rounded-xl bg-white/[0.08] text-[14px] font-medium text-white active:opacity-70 light:bg-black/5 light:text-neutral-900"
               >
                 Open {area.title} <ChevronRight className="h-4 w-4" />
               </Link>

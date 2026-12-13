@@ -14,8 +14,10 @@ import {
 import { createPortal } from "react-dom";
 import { animate, motion, useMotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
-import { LIQUID_GLASS_SHEET, useKeyboardFit } from "@/components/ui/family-drawer";
+import { useKeyboardFit } from "@/components/ui/family-drawer";
 import type { SheetStyle } from "@/lib/sheet-style";
+import { useTheme } from "next-themes";
+import { CRYSTAL_GLASS, defineLiquidGlass } from "@/lib/liquid-glass";
 
 /**
  * Bottom sheet that opens half way (like Spotify or Apple Maps) and expands to
@@ -68,63 +70,53 @@ export function SheetScrollArea({ className, children }: { className?: string; c
 
 const THEMES: Record<SheetStyle, { sheet: string; style?: CSSProperties; backdrop: string; handle: string }> = {
   default: {
-    sheet: "rounded-[2rem] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_-20px_80px_rgba(0,0,0,0.6)]",
+    sheet: "rounded-[2rem] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_-20px_80px_rgba(0,0,0,0.6)] light:border-black/[0.16]",
     style: {
       background: "linear-gradient(180deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.03) 100%), rgb(24 24 28 / 0.52)",
       backdropFilter: "blur(36px) saturate(185%)",
       WebkitBackdropFilter: "blur(36px) saturate(185%)",
     },
     backdrop: "bg-black/30",
-    handle: "bg-white/30",
+    handle: "bg-white/30 light:bg-black/[0.18]",
   },
   spotify: {
-    sheet: "rounded-[18px] border border-white/[0.06] shadow-[0_-10px_60px_rgba(0,0,0,0.75)]",
+    sheet: "rounded-[18px] border border-white/[0.06] shadow-[0_-10px_60px_rgba(0,0,0,0.75)] light:border-black/[0.06]",
     style: { background: "linear-gradient(180deg, #2b2b2b 0px, #1f1f1f 160px, #181818 100%)" },
     backdrop: "bg-black/60",
     handle: "bg-[#b3b3b3]/60",
   },
   glass: {
     sheet: "rounded-[36px]",
+    // No blur or tint here: <CrystalSheetGlass> refracts the page in WebGL, and a
+    // backdrop blur on the sheet would frost over it. The shader draws the rim.
     style: {
-      // Same CSS on iOS and Android: WebKit can't run SVG refraction in a backdrop
-      // filter, so the glass look comes from blur, saturation, tint and lighting only.
-      background:
-        "linear-gradient(180deg, rgb(255 255 255 / 0.15) 0%, rgb(255 255 255 / 0.06) 45%, rgb(255 255 255 / 0.04) 100%), rgb(20 20 24 / 0.42)",
-      backdropFilter: "blur(38px) saturate(190%) brightness(1.04)",
-      WebkitBackdropFilter: "blur(38px) saturate(190%) brightness(1.04)",
-      boxShadow:
-        "inset 0 1px 0.5px rgb(255 255 255 / 0.45), inset 0 -1px 0.5px rgb(255 255 255 / 0.10), inset 0 0 24px rgb(255 255 255 / 0.05), 0 30px 80px rgb(0 0 0 / 0.45), 0 0 0 0.5px rgb(255 255 255 / 0.18)",
+      background: "transparent",
+      boxShadow: "0 30px 80px rgb(0 0 0 / 0.40)",
     },
     backdrop: "bg-black/25",
-    handle: "bg-white/45",
+    handle: "bg-white/45 light:bg-black/[0.27]",
   },
 };
 
-/** Lit rim and soft top sheen for the glass theme. */
-function GlassLighting() {
+/**
+ * WebGL liquid glass behind the sheet: Snell refraction of a still copy of the
+ * page (the page is locked while the sheet is open), no blur and no tint. The
+ * dim keeps the form readable; it darkens, it never fogs.
+ */
+function CrystalSheetGlass() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => defineLiquidGlass(), []);
   return (
-    <>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit]"
-        style={{
-          background:
-            "radial-gradient(140% 60% at 20% 0%, rgb(255 255 255 / 0.20), transparent 50%), radial-gradient(90% 40% at 100% 100%, rgb(255 255 255 / 0.06), transparent 60%)",
-        }}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[inherit]"
-        style={{
-          padding: 1,
-          background:
-            "linear-gradient(160deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.12) 30%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.30))",
-          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-          WebkitMaskComposite: "xor",
-          mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
-        }}
-      />
-    </>
+    <liquid-glass
+      backdrop="page"
+      dim={resolvedTheme === "light" ? "0.06" : "0.7"}
+      sheen="0.82"
+      bleed="0"
+      aria-hidden
+      className="pointer-events-none absolute inset-0 rounded-[inherit]"
+    >
+      <div glass="" className="absolute inset-0 rounded-[36px]" style={CRYSTAL_GLASS} />
+    </liquid-glass>
   );
 }
 
@@ -432,6 +424,7 @@ export function SnapSheet({
       <motion.div
         ref={backdropRef}
         aria-hidden
+        data-glass-skip=""
         className={cn("fixed inset-0 z-[55]", look.backdrop)}
         initial={{ opacity: 0 }}
         animate={{ opacity: open ? 1 : 0 }}
@@ -447,6 +440,7 @@ export function SnapSheet({
         aria-label={label}
         tabIndex={-1}
         data-app-sheet=""
+        data-glass-skip=""
         data-snap={snap}
         onClickCapture={(e) => {
           // A swipe ends with a click on whatever was under the finger: swallow it.
@@ -464,7 +458,7 @@ export function SnapSheet({
         )}
         style={{ ...look.style, height, y, bottom: fit ? fit.bottom : GAP }}
       >
-        {theme === "glass" && <GlassLighting />}
+        {theme === "glass" && <CrystalSheetGlass />}
         <div className="relative flex min-h-0 flex-1 flex-col">
           <button
             type="button"

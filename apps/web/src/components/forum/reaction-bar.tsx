@@ -43,7 +43,7 @@ export function ReactionBar({ total, myReaction, onReact, onRemove, size = 18, c
       }}
       className={cn(
         "flex items-center gap-1.5 transition-colors",
-        liked ? "text-[#FF3040]" : "text-neutral-400 hover:text-[#FF3040]",
+        liked ? "text-[#FF3040]" : "text-neutral-400 hover:text-[#FF3040] light:text-neutral-500",
         className,
       )}
     >

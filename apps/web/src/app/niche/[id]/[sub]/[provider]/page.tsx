@@ -37,7 +37,7 @@ export default async function ProviderPage({
             <div
               key={problem.id}
               id={`problem-${problem.id}`}
-              className="scroll-mt-6 rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4"
+              className="scroll-mt-6 rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4 light:border-black/[0.06] light:bg-white"
             >
               <Link href={`${base}/${problem.id}`} className="text-[15px] font-semibold hover:text-brand-400">
                 {problem.title}

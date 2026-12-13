@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Clock, MapPin, MessageCircle, User, Wallet, X } from "lucide-react";
 import type { DemandCardData } from "@/components/demand-card";
-import { CountdownBadge } from "@/components/countdown-badge";
 import { formatBudgetRange } from "@/lib/money";
 import { withPriceUnit } from "@/lib/price-units";
 import { cn } from "@/lib/utils";
@@ -114,7 +113,7 @@ export function DemandDetailSheet({ demand, onClose }: { demand: DemandCardData;
 function Row({ icon: Icon, label, value }: { icon: typeof User; label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 text-sm">
-      <Icon className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
+      <Icon className="h-4 w-4 shrink-0 text-neutral-400 light:text-neutral-500" aria-hidden />
       <span className="w-24 shrink-0 text-neutral-500">{label}</span>
       <span className="font-medium text-neutral-900 dark:text-neutral-100">{value}</span>
     </div>

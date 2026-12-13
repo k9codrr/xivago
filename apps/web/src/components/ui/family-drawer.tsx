@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 /** Apple-style liquid glass sheet: tinted, blurred, hairline border, lit top edge. */
 const LIQUID_GLASS_SHEET =
-  "rounded-[2rem] border border-white/[0.14] bg-neutral-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_-20px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl backdrop-saturate-[1.8]"
+  "rounded-[2rem] border border-white/[0.14] bg-neutral-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_-20px_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl backdrop-saturate-[1.8] light:border-black/[0.14] light:bg-white/60"
 
 // ============================================================================
 // Types

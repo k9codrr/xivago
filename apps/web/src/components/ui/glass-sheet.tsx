@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import { SheetGlass } from "@/components/ui/apple-glass";
 
 /**
  * Bottom sheet in liquid glass (.liquid-glass-sheet). Drag down or tap outside
@@ -61,7 +62,7 @@ export function GlassSheet({
             aria-modal="true"
             data-app-sheet=""
             className={cn(
-              "liquid-glass-sheet fixed inset-x-2 bottom-2 z-[81] mx-auto flex max-h-[85dvh] max-w-md flex-col overflow-hidden rounded-[32px] text-white",
+              "liquid-glass-sheet fixed inset-x-2 bottom-2 z-[81] mx-auto flex max-h-[85dvh] max-w-md flex-col overflow-hidden rounded-[32px] text-white light:text-neutral-900",
               className,
             )}
             style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.75rem)" }}
@@ -79,7 +80,8 @@ export function GlassSheet({
               }
             }}
           >
-            <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-white/35" />
+            <SheetGlass />
+            <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-white/35 light:bg-black/[0.21]" />
             {title && (
               <div className="flex items-center justify-between px-5 pb-2 pt-3">
                 <h2 className="text-[18px] font-semibold tracking-tight">{title}</h2>
@@ -87,7 +89,7 @@ export function GlassSheet({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="liquid-glass-btn grid h-8 w-8 place-items-center rounded-full text-white/85 active:scale-90"
+                  className="liquid-glass-btn grid h-8 w-8 place-items-center rounded-full text-white/85 active:scale-90 light:text-black/85"
                 >
                   <X className="h-4 w-4" />
                 </button>

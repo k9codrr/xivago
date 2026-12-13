@@ -63,13 +63,13 @@ export function BoostDemandSheet({
       <Drawer open={open && !paying} onOpenChange={(next) => !next && onClose()}>
         <DrawerContent
           onClick={(e) => e.stopPropagation()}
-          className="!z-[65] mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] text-white"
+          className="!z-[65] mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] text-white light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900"
         >
           <DrawerHeader className="text-left">
-            <DrawerTitle className="flex items-center gap-2 text-lg font-bold text-white">
+            <DrawerTitle className="flex items-center gap-2 text-lg font-bold text-white light:text-neutral-900">
               <Zap className="h-4 w-4 text-amber-400" /> {title}
             </DrawerTitle>
-            <DrawerDescription className="text-neutral-400">
+            <DrawerDescription className="text-neutral-400 light:text-neutral-500">
               {mode === "extend"
                 ? running
                   ? `Featured until ${new Date(priorityExpiresAt!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. Extra days are added to the end.`
@@ -79,7 +79,7 @@ export function BoostDemandSheet({
           </DrawerHeader>
 
           <div className="space-y-3 px-4 pb-[max(env(safe-area-inset-bottom),1rem)]">
-            <p className="line-clamp-2 text-sm text-neutral-300">{summary}</p>
+            <p className="line-clamp-2 text-sm text-neutral-300 light:text-neutral-700">{summary}</p>
             <BoostDaysPicker
               config={config}
               mode={mode}
@@ -93,7 +93,7 @@ export function BoostDemandSheet({
             <button
               type="button"
               onClick={() => setPaying(true)}
-              className="flex h-12 w-full items-center justify-center rounded-full bg-white text-sm font-bold text-black transition active:scale-[0.98]"
+              className="flex h-12 w-full items-center justify-center rounded-full bg-white text-sm font-bold text-black transition active:scale-[0.98] light:bg-neutral-900 light:text-white"
             >
               Pay {(pricePerDay * days).toLocaleString("en-IN")} credits
             </button>

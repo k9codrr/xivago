@@ -135,7 +135,7 @@ export function DiscoverDeck() {
       )}
 
       {isFetchingNextPage && (
-        <div className="flex justify-center pt-3"><Loader2 className="h-4 w-4 animate-spin text-neutral-400" /></div>
+        <div className="flex justify-center pt-3"><Loader2 className="h-4 w-4 animate-spin text-neutral-400 light:text-neutral-500" /></div>
       )}
 
       {detail && <DemandDetailSheet demand={detail} onClose={() => setDetail(null)} />}

@@ -103,13 +103,13 @@ export function LocationHeader({ greeting }: { greeting: string }) {
         className="flex max-w-full min-w-0 items-center gap-2 text-left active:opacity-70"
       >
         <MapPin className="h-5 w-5 shrink-0 text-brand-400" strokeWidth={2.25} />
-        <span className="min-w-0 truncate whitespace-nowrap text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] text-white">
+        <span className="min-w-0 truncate whitespace-nowrap text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] text-white light:text-neutral-900">
           {displayName}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-white/50" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-white/50 light:text-black/50" />
       </button>
       {savedLocation?.secondary && (
-        <p className="mt-0.5 pl-7 text-[13px] text-white/45">{savedLocation.secondary}</p>
+        <p className="mt-0.5 pl-7 text-[13px] text-white/45 light:text-black/45">{savedLocation.secondary}</p>
       )}
 
       <CityPickerModal
@@ -213,7 +213,7 @@ export function CityPickerModal({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0.7 }}
           transition={{ type: "spring", stiffness: 380, damping: 40 }}
-          className="fixed inset-0 z-[80] mx-auto flex max-w-md flex-col bg-[#0b0b0c] text-white"
+          className="fixed inset-0 z-[80] mx-auto flex max-w-md flex-col bg-[#0b0b0c] text-white light:bg-neutral-50 light:text-neutral-900"
           style={{ paddingTop: "max(env(safe-area-inset-top), 0.75rem)" }}
         >
           {/* Top search header */}
@@ -222,25 +222,25 @@ export function CityPickerModal({
               type="button"
               onClick={onClose}
               aria-label="Back"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 active:bg-white/10"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 active:bg-white/10 light:text-black/90 light:active:bg-black/[0.06]"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
-            <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 focus-within:border-[#4F46E5]">
-              <Search className="h-4 w-4 shrink-0 text-white/40" />
+            <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3.5 focus-within:border-[#4F46E5] light:border-black/10 light:bg-black/[0.04]">
+              <Search className="h-4 w-4 shrink-0 text-white/40 light:text-black/40" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search your city"
                 autoComplete="off"
                 inputMode="search"
-                className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-white/45"
+                className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-white/45 light:placeholder:text-black/45"
               />
               {searching ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-white/50" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-white/50 light:text-black/50" />
               ) : (
                 q && (
-                  <button type="button" onClick={() => setQ("")} aria-label="Clear" className="text-white/50">
+                  <button type="button" onClick={() => setQ("")} aria-label="Clear" className="text-white/50 light:text-black/50">
                     <X className="h-4 w-4" />
                   </button>
                 )
@@ -252,7 +252,7 @@ export function CityPickerModal({
             {results === null ? (
               <>
                 {/* Subtle street-map backdrop + centered pin */}
-                <div className="relative mb-5 overflow-hidden rounded-2xl bg-[#131316] pt-5 pb-4 text-center">
+                <div className="relative mb-5 overflow-hidden rounded-2xl bg-[#131316] pt-5 pb-4 text-center light:bg-white">
                   <svg
                     aria-hidden
                     viewBox="0 0 360 170"
@@ -264,22 +264,22 @@ export function CityPickerModal({
                     <path d="M-10 120 L380 50" stroke="#ffffff" strokeWidth="6" strokeOpacity="0.12" />
                     <path d="M90 -10 L130 180" stroke="#ffffff" strokeWidth="5" strokeOpacity="0.1" />
                   </svg>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#131316] to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#131316] to-transparent light:from-white" />
 
                   <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center">
                     <span className="absolute bottom-0 h-3 w-9 rounded-full bg-[#FF6B00]/35 blur-[2px]" />
                     <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#FF6B00] shadow-lg shadow-[#FF6B00]/40">
-                      <MapPin className="h-5 w-5 text-white" />
+                      <MapPin className="h-5 w-5 text-white light:text-neutral-900" />
                     </span>
                   </div>
 
-                  <h2 className="relative px-6 text-[19px] font-bold leading-[1.25] tracking-[-0.015em] text-white">
+                  <h2 className="relative px-6 text-[19px] font-bold leading-[1.25] tracking-[-0.015em] text-white light:text-neutral-900">
                     Find what you need right around the corner
                   </h2>
-                  <p className="relative mx-auto mt-1.5 max-w-[270px] text-[12.5px] leading-relaxed text-white/55">
+                  <p className="relative mx-auto mt-1.5 max-w-[270px] text-[12.5px] leading-relaxed text-white/55 light:text-black/55">
                     {/* Disclaimer #8 */}
                     Used only to show people and posts near you.{" "}
-                    <span className="font-semibold text-white/80">We save your city, not your exact spot.</span> You can turn it off in Settings.
+                    <span className="font-semibold text-white/80 light:text-black/80">We save your city, not your exact spot.</span> You can turn it off in Settings.
                   </p>
                 </div>
 
@@ -295,7 +295,7 @@ export function CityPickerModal({
                 </button>
 
                 {/* Popular Cities 3-column grid with authentic landmark photos */}
-                <p className="mb-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white/50">
+                <p className="mb-3 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white/50 light:text-black/50">
                   Popular Cities
                 </p>
                 <div className="grid grid-cols-3 gap-x-3 gap-y-4">
@@ -315,7 +315,7 @@ export function CityPickerModal({
                         }
                         className="group flex flex-col items-center text-center transition-transform active:scale-95"
                       >
-                        <div className="relative aspect-[1.45/1] w-full overflow-hidden rounded-xl bg-neutral-900">
+                        <div className="relative aspect-[1.45/1] w-full overflow-hidden rounded-xl bg-neutral-900 light:bg-white">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={`/cities/${city.slug}.jpg`}
@@ -325,7 +325,7 @@ export function CityPickerModal({
                           />
                           {isSelected && (
                             <span className="absolute inset-0 flex items-center justify-center bg-[#4F46E5]/55">
-                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#4F46E5] shadow">
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#4F46E5] shadow light:bg-neutral-900">
                                 <Check className="h-3.5 w-3.5" strokeWidth={3} />
                               </span>
                             </span>
@@ -334,7 +334,7 @@ export function CityPickerModal({
                         <span
                           className={cn(
                             "mt-1.5 text-[12px] font-medium leading-tight",
-                            isSelected ? "text-[#818CF8]" : "text-white/90",
+                            isSelected ? "text-[#818CF8]" : "text-white/90 light:text-black/90",
                           )}
                         >
                           {city.name}
@@ -346,9 +346,9 @@ export function CityPickerModal({
               </>
             ) : results.length === 0 && !searching ? (
               <div className="flex flex-col items-center px-8 py-14 text-center">
-                <MapPin className="h-8 w-8 text-white/25" />
+                <MapPin className="h-8 w-8 text-white/25 light:text-black/25" />
                 <p className="mt-3 text-[15px] font-medium">No cities found</p>
-                <p className="mt-1 text-[13px] text-white/45">Try another city or area name.</p>
+                <p className="mt-1 text-[13px] text-white/45 light:text-black/45">Try another city or area name.</p>
               </div>
             ) : (
               <ul className="pt-1">
@@ -357,14 +357,14 @@ export function CityPickerModal({
                     <button
                       type="button"
                       onClick={() => onPick({ name: p.name, secondary: p.secondary, lat: p.lat, lng: p.lng })}
-                      className="flex w-full items-center gap-3 py-3 text-left active:bg-white/5"
+                      className="flex w-full items-center gap-3 py-3 text-left active:bg-white/5 light:active:bg-black/[0.03]"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-white/70">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-white/70 light:bg-black/[0.04] light:text-black/70">
                         <MapPin className="h-[18px] w-[18px]" />
                       </span>
-                      <span className="min-w-0 flex-1 border-b border-white/[0.05] pb-3 pt-0.5">
-                        <span className="block truncate text-[15px] text-white/90">{p.name}</span>
-                        {p.secondary && <span className="block truncate text-[12.5px] text-white/45">{p.secondary}</span>}
+                      <span className="min-w-0 flex-1 border-b border-white/[0.05] pb-3 pt-0.5 light:border-black/5">
+                        <span className="block truncate text-[15px] text-white/90 light:text-black/90">{p.name}</span>
+                        {p.secondary && <span className="block truncate text-[12.5px] text-white/45 light:text-black/45">{p.secondary}</span>}
                       </span>
                     </button>
                   </li>

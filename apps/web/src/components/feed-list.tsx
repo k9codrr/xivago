@@ -6,6 +6,7 @@ import { Loader2, SearchX } from "lucide-react";
 import { DemandCard, type DemandCardData } from "@/components/demand-card";
 import { demandsFeedQueryOptions, newFeedSeed, type FeedFilters } from "@/lib/demands-feed";
 import { useCardLayout } from "@/lib/card-layout";
+import { CinemaListContext } from "@/components/cinema/cinema-drawer";
 
 export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -49,12 +50,12 @@ export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
     return (
       <div className="grid grid-cols-2 gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-[20px] bg-[#1C1C1E]">
-            <div className="h-28 animate-pulse bg-[#2C2C2E]" />
+          <div key={i} className="overflow-hidden rounded-[20px] bg-[#1C1C1E] light:bg-white">
+            <div className="h-28 animate-pulse bg-[#2C2C2E] light:bg-neutral-100" />
             <div className="space-y-2 p-3">
-              <div className="h-2.5 w-2/3 animate-pulse rounded-full bg-[#2C2C2E]" />
-              <div className="h-2.5 w-full animate-pulse rounded-full bg-[#2C2C2E]" />
-              <div className="h-2.5 w-1/2 animate-pulse rounded-full bg-[#2C2C2E]" />
+              <div className="h-2.5 w-2/3 animate-pulse rounded-full bg-[#2C2C2E] light:bg-neutral-100" />
+              <div className="h-2.5 w-full animate-pulse rounded-full bg-[#2C2C2E] light:bg-neutral-100" />
+              <div className="h-2.5 w-1/2 animate-pulse rounded-full bg-[#2C2C2E] light:bg-neutral-100" />
             </div>
           </div>
         ))}
@@ -66,12 +67,12 @@ export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
 
   if (demands.length === 0) {
     return (
-      <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center">
-        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2C2C2E]">
-          <SearchX className="h-6 w-6 text-[#EBEBF5]/60" />
+      <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center light:bg-white">
+        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2C2C2E] light:bg-neutral-100">
+          <SearchX className="h-6 w-6 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
         </span>
-        <p className="text-[17px] font-semibold tracking-[-0.01em] text-white">No requests found</p>
-        <p className="mx-auto mt-1.5 max-w-[260px] text-[13px] leading-snug text-[#EBEBF5]/60">
+        <p className="text-[17px] font-semibold tracking-[-0.01em] text-white light:text-neutral-900">No requests found</p>
+        <p className="mx-auto mt-1.5 max-w-[260px] text-[13px] leading-snug text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
           {isFiltered
             ? "No requests match your selected category or 25 km radius. Try clearing filters, or post one in your area."
             : "No open requests right now. Check back soon, or be the first to post one."}
@@ -81,16 +82,18 @@ export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
   }
 
   return (
+    <CinemaListContext.Provider value={demands}>
     <div className="relative grid grid-cols-2 gap-2 pb-1.5 sm:grid-cols-2 lg:grid-cols-2">
       {demands.map((demand) => (
         <DemandCard key={demand.id} demand={demand} layout={layout} />
       ))}
       <div ref={sentinelRef} className="col-span-2 flex justify-center py-4">
         {isFetchingNextPage && (
-          <Loader2 className="h-5 w-5 animate-spin text-[#EBEBF5]/60" />
+          <Loader2 className="h-5 w-5 animate-spin text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
         )}
       </div>
     </div>
+    </CinemaListContext.Provider>
   );
 }
 

@@ -17,6 +17,7 @@ import {
   type HomeDesign,
 } from "@/lib/home-design-shared";
 import { getStorefront } from "@/lib/home-storefront";
+import { getHomePersonal } from "@/lib/home-personal";
 import { prisma } from "@/lib/db";
 import { GuideHost } from "@/components/guide/guide-host";
 
@@ -45,6 +46,14 @@ export default async function FeedTabs() {
       })
       .catch(() => null),
   ]);
+  // Dusk also shows the user's own saves, spots, interests and who engaged with their posts.
+  const personal =
+    design === "dusk"
+      ? await getHomePersonal(user.id, [
+          ...(storefront?.fresh.map((p) => p.id) ?? []),
+          ...heroData.slides.flatMap((s) => (s.demand ? [s.demand.id] : [])),
+        ])
+      : null;
   const slides = heroData.slides.map((s) =>
     s.demand ? { ...s, demand: maskDemandAuthor(s.demand, user) } : s,
   );
@@ -88,7 +97,7 @@ export default async function FeedTabs() {
   );
 
   const classic = (
-    <main className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-brand-600/40">
+    <main className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-brand-600/40 light:bg-neutral-50">
       {/* One quiet key light from above instead of coloured blur blobs */}
       <div
         aria-hidden
@@ -97,7 +106,7 @@ export default async function FeedTabs() {
 
       {/* ── Navigation bar ── */}
       <header className="relative z-50 w-full px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-        <AppHeader user={menuUser} />
+        <AppHeader user={menuUser} credits={account?.creditBalance ?? 0} />
 
         {/* Large title with user location */}
         <LocationHeader greeting={today} />
@@ -123,17 +132,14 @@ export default async function FeedTabs() {
         initial={design}
         classic={classic}
         header={
-          <AppHeader
-            user={menuUser}
-            showSearch={false}
-            dockSearchOnScroll={false}
-          />
+          <AppHeader user={menuUser} credits={account?.creditBalance ?? 0} />
         }
         sideMenu={<SideMenu user={menuUser} />}
         greeting={today}
         credits={account?.creditBalance ?? 0}
         slides={heroSlides}
         storefront={storefront}
+        personal={personal}
         categories={HOME_CATEGORIES}
         conciergeEnabled={conciergeEnabled}
         concierge={conciergeEnabled ? <AskXivagoEntry /> : null}

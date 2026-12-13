@@ -192,14 +192,14 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
           role="dialog"
           aria-modal="true"
           aria-label="New message"
-          className="fixed inset-0 z-[95] flex flex-col bg-black text-white"
+          className="fixed inset-0 z-[95] flex flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900"
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", stiffness: 380, damping: 40 }}
         >
           <div className="flex shrink-0 items-center justify-between px-3 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
-            <button type="button" onClick={onClose} className="h-10 rounded-full px-2 text-[16px] text-white/80 active:opacity-60">
+            <button type="button" onClick={onClose} className="h-10 rounded-full px-2 text-[16px] text-white/80 active:opacity-60 light:text-black/80">
               Cancel
             </button>
             <p className="text-[17px] font-semibold">New message</p>
@@ -207,18 +207,18 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
           </div>
 
           <div className="shrink-0 px-4 pb-2">
-            <div className="flex h-11 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3">
-              <Search className="h-4 w-4 text-white/45" />
+            <div className="flex h-11 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3 light:bg-white">
+              <Search className="h-4 w-4 text-white/45 light:text-black/45" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, @username, email or phone"
                 inputMode="search"
-                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/35"
+                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/35 light:placeholder:text-black/35"
               />
               {query && (
-                <button type="button" onClick={() => setQuery("")} aria-label="Clear" className="text-white/50">
+                <button type="button" onClick={() => setQuery("")} aria-label="Clear" className="text-white/50 light:text-black/50">
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -230,16 +230,16 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
             <button
               type="button"
               onClick={() => startInvite(suggestion?.prefill ?? {})}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-white/5"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-white/5 light:active:bg-black/[0.03]"
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#3B7BF8] to-[#7C3AED]">
                 <UserPlus className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium">{suggestion?.label ?? "Invite someone to xivago"}</span>
-                <span className="block text-[13px] text-white/45">By email or WhatsApp</span>
+                <span className="block text-[13px] text-white/45 light:text-black/45">By email or WhatsApp</span>
               </span>
-              <ChevronRight className="h-4 w-4 text-white/30" />
+              <ChevronRight className="h-4 w-4 text-white/30 light:text-black/30" />
             </button>
 
             <AnimatePresence initial={false}>
@@ -251,7 +251,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                   transition={{ type: "spring", stiffness: 420, damping: 40 }}
                   className="overflow-hidden"
                 >
-                  <div className="mx-4 mb-3 space-y-2.5 rounded-2xl bg-[#1c1c1e] p-4">
+                  <div className="mx-4 mb-3 space-y-2.5 rounded-2xl bg-[#1c1c1e] p-4 light:bg-white">
                     <Field label="Name (optional)" value={invite.name} onChange={(name) => setInvite((v) => ({ ...v, name }))} placeholder="Their name" />
                     <Field
                       label="Email"
@@ -272,7 +272,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                         type="button"
                         onClick={() => void sendEmailInvite()}
                         disabled={sendingEmail || !invite.email.trim()}
-                        className="flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-black transition-transform active:scale-95 disabled:opacity-40"
+                        className="flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-black transition-transform active:scale-95 disabled:opacity-40 light:bg-neutral-900 light:text-white"
                       >
                         {sendingEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                         Email invite
@@ -291,16 +291,16 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
               )}
             </AnimatePresence>
 
-            <p className="px-4 pb-1 pt-3 text-[12px] font-semibold text-white/40">
+            <p className="px-4 pb-1 pt-3 text-[12px] font-semibold text-white/40 light:text-black/40">
               {q ? "On xivago" : "Suggested"}
             </p>
             {people === null && (
-              <div className="flex justify-center py-8 text-white/40">
+              <div className="flex justify-center py-8 text-white/40 light:text-black/40">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             )}
             {people?.length === 0 && (
-              <p className="px-4 py-6 text-center text-[14px] text-white/45">
+              <p className="px-4 py-6 text-center text-[14px] text-white/45 light:text-black/45">
                 {q ? "No one on xivago matches that. Invite them above." : "Follow people to see them here."}
               </p>
             )}
@@ -311,17 +311,17 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                     type="button"
                     onClick={() => void openChat(p)}
                     disabled={Boolean(opening)}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-white/5"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-white/5 light:active:bg-black/[0.03]"
                   >
                     <PresenceAvatar id={p.id} name={p.name} src={p.avatarUrl} size={48} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-medium">{p.name}</span>
-                      <span className="block truncate text-[13px] text-white/45">
+                      <span className="block truncate text-[13px] text-white/45 light:text-black/45">
                         @{p.username}
                         {p.relation && ` · ${RELATION_LABEL[p.relation]}`}
                       </span>
                     </span>
-                    {opening === p.id && <Loader2 className="h-4 w-4 animate-spin text-white/60" />}
+                    {opening === p.id && <Loader2 className="h-4 w-4 animate-spin text-white/60 light:text-black/60" />}
                   </button>
                 </motion.li>
               ))}
@@ -349,13 +349,13 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[12px] text-white/50">{label}</span>
+      <span className="text-[12px] text-white/50 light:text-black/50">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={cn("mt-1 h-11 w-full rounded-xl bg-black/40 px-3 text-[16px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#3B7BF8]")}
+        className={cn("mt-1 h-11 w-full rounded-xl bg-black/40 px-3 text-[16px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#3B7BF8] light:bg-white light:ring-black/10 light:placeholder:text-black/30")}
       />
     </label>
   );

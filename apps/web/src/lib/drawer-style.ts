@@ -8,10 +8,13 @@ import { useSyncExternalStore } from "react";
  * - "default": Current standard bottom sheet drawer
  * - "modern":  Pinterest-style drawer with image peeking 60-65% out,
  *              swipe up to full-screen with image inside gallery
+ * - "cinema":  Full-screen card that grows out of the tapped post: video or
+ *              photos on top, details slide up over them, swipe sideways for
+ *              the next post (the Dusk home always uses this one)
  */
-export type DrawerStyle = "default" | "modern";
+export type DrawerStyle = "default" | "modern" | "cinema";
 
-export const DRAWER_STYLES: DrawerStyle[] = ["default", "modern"];
+export const DRAWER_STYLES: DrawerStyle[] = ["default", "modern", "cinema"];
 
 const STORAGE_KEY = "xivago:drawer-style";
 const CHANGE_EVENT = "xivago:drawer-style-change";

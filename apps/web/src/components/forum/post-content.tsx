@@ -128,12 +128,12 @@ export function PostPoll({ poll, onVote, className }: { poll: ForumPoll; onVote:
               <span className={mine ? "font-semibold text-brand-700 dark:text-brand-300" : "text-neutral-800 dark:text-neutral-200"}>
                 {o.text}
               </span>
-              <span className="text-xs text-neutral-400">{pct}%</span>
+              <span className="text-xs text-neutral-400 light:text-neutral-500">{pct}%</span>
             </div>
           </button>
         );
       })}
-      <p className="pt-0.5 text-xs text-neutral-400">
+      <p className="pt-0.5 text-xs text-neutral-400 light:text-neutral-500">
         {poll.totalVotes} vote{poll.totalVotes === 1 ? "" : "s"}
         {poll.closesAt && ` · ${closesIn(poll.closesAt)}`}
       </p>

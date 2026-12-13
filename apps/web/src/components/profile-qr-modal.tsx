@@ -17,6 +17,9 @@ import { haptic } from "@/lib/haptics";
 import { FinePrint } from "@/components/ui/fine-print";
 import { DISCLAIMERS } from "@/lib/disclaimers";
 import { PresenceAvatar } from "@/components/chat/chat-primitives";
+import { imageBackground, themeScene, useCustomImage, useQrTheme } from "@/components/explore/qr-theme";
+import { profileLink } from "@/lib/qr-scenes";
+import { renderQrShareImage } from "@/lib/qr-share-image";
 
 interface ProfileQrModalProps {
   open: boolean;
@@ -39,11 +42,19 @@ const POLL_MS = 2500;
 export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalProps) {
   const [url, setUrl] = useState("");
   const [scan, setScan] = useState<Scan | null>(null);
+  const [sharing, setSharing] = useState(false);
   const sinceRef = useRef(new Date().toISOString());
+  const qrRef = useRef<HTMLDivElement>(null);
+  // The Explore QR look: its picture scene travels in the link, its card image frames the code here.
+  const [theme] = useQrTheme();
+  const scene = themeScene(theme);
+  const customCard = useCustomImage("card");
+  const customHero = useCustomImage("hero");
+  const frame = imageBackground(theme.cardImage, "card", customCard);
 
   useEffect(() => {
-    setUrl(`${window.location.origin}/u/${userId}`);
-  }, [userId]);
+    setUrl(profileLink(window.location.origin, userId, scene));
+  }, [userId, scene]);
 
   useEffect(() => {
     if (!open) return;
@@ -78,8 +89,17 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
   }, [open]);
 
   async function handleShare() {
+    if (sharing) return;
+    setSharing(true);
     try {
-      if (navigator.share) {
+      // Like a payment QR: send the themed card as a picture, with the link alongside.
+      const svg = qrRef.current?.querySelector("svg");
+      const file = svg
+        ? await renderQrShareImage({ qrSvg: svg, name, url, theme, customCard, customHero }).catch(() => null)
+        : null;
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: name, text: `${name} on xivago: ${url}` });
+      } else if (navigator.share) {
         await navigator.share({ title: name, url });
       } else {
         await navigator.clipboard.writeText(url);
@@ -87,6 +107,8 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
       }
     } catch {
       // user cancelled the share sheet -- not an error
+    } finally {
+      setSharing(false);
     }
   }
 
@@ -94,10 +116,10 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
 
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
-      <DrawerContent className="border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5">
+      <DrawerContent className="border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5 light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900">
         <DrawerHeader className="px-0 pt-0 text-center">
-          <DrawerTitle className="text-lg font-bold text-white">Your QR Code</DrawerTitle>
-          <DrawerDescription className="text-xs text-neutral-400">
+          <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">Your QR Code</DrawerTitle>
+          <DrawerDescription className="text-xs text-neutral-400 light:text-neutral-500">
             Let people scan this to view your profile.
           </DrawerDescription>
         </DrawerHeader>
@@ -120,7 +142,13 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
                 ))}
             </AnimatePresence>
 
+            {/* Card image frame around the white plate (kept white so any camera can read it) */}
+            <div
+              className={frame ? "rounded-[28px] p-3.5 shadow-[0_20px_50px_-16px_rgba(0,0,0,0.7)]" : undefined}
+              style={frame ? { background: frame } : undefined}
+            >
             <motion.div
+              ref={qrRef}
               className="relative overflow-hidden rounded-2xl bg-white p-4"
               animate={
                 scanned
@@ -154,7 +182,7 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
                     transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
                   >
                     <motion.span
-                      className="flex h-20 w-20 items-center justify-center rounded-full bg-white"
+                      className="flex h-20 w-20 items-center justify-center rounded-full bg-white light:bg-neutral-900"
                       initial={{ scale: 0, rotate: -60 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ type: "spring", stiffness: 420, damping: 16, delay: 0.2 }}
@@ -165,6 +193,7 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
                 )}
               </AnimatePresence>
             </motion.div>
+            </div>
           </div>
 
           <div className="relative h-10 w-full">
@@ -181,7 +210,7 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
                   <span className="text-sm font-semibold text-[#22C55E]">Scanned by {scan.by.name}</span>
                 </motion.div>
               ) : (
-                <motion.p key="name" className="absolute inset-0 text-center text-sm font-semibold leading-10 text-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <motion.p key="name" className="absolute inset-0 text-center text-sm font-semibold leading-10 text-white light:text-neutral-900" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   {name}
                 </motion.p>
               )}
@@ -191,7 +220,8 @@ export function ProfileQrModal({ open, onClose, userId, name }: ProfileQrModalPr
           <button
             type="button"
             onClick={handleShare}
-            className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black"
+            disabled={sharing || !url}
+            className="flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-black disabled:opacity-60"
           >
             <Share2 className="h-4 w-4" /> Share
           </button>

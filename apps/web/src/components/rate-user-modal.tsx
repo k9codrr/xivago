@@ -44,7 +44,7 @@ function StarPicker({ value, onChange }: { value: number; onChange: (v: number) 
           <Star
             className={cn(
               "h-6 w-6",
-              n <= value ? "fill-amber-400 text-amber-400" : "fill-transparent text-neutral-600",
+              n <= value ? "fill-amber-400 text-amber-400" : "fill-transparent text-neutral-600 light:text-neutral-400",
             )}
           />
         </button>
@@ -91,10 +91,10 @@ export function RateUserModal({ open, onClose, bidId, ratedUserName, onSubmitted
 
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
-      <DrawerContent className="border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5">
+      <DrawerContent className="border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5 light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900">
         <DrawerHeader className="px-0 pt-0 text-left">
-          <DrawerTitle className="text-lg font-bold text-white">Rate {ratedUserName}</DrawerTitle>
-          <DrawerDescription className="text-xs text-neutral-400">
+          <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">Rate {ratedUserName}</DrawerTitle>
+          <DrawerDescription className="text-xs text-neutral-400 light:text-neutral-500">
             Your rating helps others on xivago make better decisions.
           </DrawerDescription>
         </DrawerHeader>
@@ -102,7 +102,7 @@ export function RateUserModal({ open, onClose, bidId, ratedUserName, onSubmitted
         <div className="space-y-4 py-2">
           {DIMENSIONS.map((d) => (
             <div key={d.key} className="flex items-center justify-between">
-              <span className="text-sm text-neutral-300">{d.label}</span>
+              <span className="text-sm text-neutral-300 light:text-neutral-700">{d.label}</span>
               <StarPicker
                 value={scores[d.key]}
                 onChange={(v) => setScores((prev) => ({ ...prev, [d.key]: v }))}
@@ -116,7 +116,7 @@ export function RateUserModal({ open, onClose, bidId, ratedUserName, onSubmitted
             maxLength={500}
             placeholder="Add a comment (optional)"
             rows={3}
-            className="w-full rounded-xl border border-neutral-800 bg-neutral-900/70 p-3 text-sm text-neutral-100 placeholder:text-neutral-500 outline-none focus-visible:border-neutral-700"
+            className="w-full rounded-xl border border-neutral-800 bg-neutral-900/70 p-3 text-sm text-neutral-100 placeholder:text-neutral-500 outline-none focus-visible:border-neutral-700 light:border-neutral-200 light:bg-white/70 light:text-neutral-900 light:focus-visible:border-neutral-300"
           />
         </div>
 

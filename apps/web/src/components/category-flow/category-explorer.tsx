@@ -18,7 +18,7 @@ type Filters = Required<CategoryFlowFilters>;
 const PAGE_SIZE = 20;
 
 const selectClass =
-  "h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1C1C1E] px-3 text-[13px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+  "h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1C1C1E] px-3 text-[13px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 light:border-black/10 light:bg-white light:text-neutral-900";
 
 export function CategoryExplorer({
   initial,
@@ -59,14 +59,14 @@ export function CategoryExplorer({
   return (
     <div className="relative mt-5 space-y-4 px-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#EBEBF5]/50" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#EBEBF5]/50 light:text-[#3C3C43]/50" />
         <input
           type="search"
           value={filters.q}
           onChange={(e) => update({ q: e.target.value })}
           placeholder="e.g. trademark, cold email, Shopify"
           aria-label="Search categories"
-          className="h-11 w-full rounded-xl border border-white/10 bg-[#1C1C1E] pl-9 pr-3 text-[15px] text-white placeholder:text-[#EBEBF5]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="h-11 w-full rounded-xl border border-white/10 bg-[#1C1C1E] pl-9 pr-3 text-[15px] text-white placeholder:text-[#EBEBF5]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 light:border-black/10 light:bg-white light:text-neutral-900 light:placeholder:text-[#3C3C43]/40"
         />
       </div>
 
@@ -105,28 +105,28 @@ export function CategoryExplorer({
         <button
           type="button"
           onClick={() => update({ q: "", category: "", industry: "", tags: [] })}
-          className="flex h-10 items-center gap-1 rounded-xl bg-[#1C1C1E] px-3 text-[13px] text-[#EBEBF5]/70 hover:text-white"
+          className="flex h-10 items-center gap-1 rounded-xl bg-[#1C1C1E] px-3 text-[13px] text-[#EBEBF5]/70 hover:text-white light:bg-white light:text-[#3C3C43]/70 light:hover:text-neutral-900"
         >
           <X className="h-3.5 w-3.5" /> Reset
         </button>
       )}
 
-      <p className="text-[13px] text-[#EBEBF5]/50">
+      <p className="text-[13px] text-[#EBEBF5]/50 light:text-[#3C3C43]/50">
         {problemCount} problems in {groups.length} sub categories
       </p>
 
       {groups.length === 0 ? (
-        <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center">
-          <SearchX className="mx-auto mb-3 h-6 w-6 text-[#EBEBF5]/60" />
+        <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center light:bg-white">
+          <SearchX className="mx-auto mb-3 h-6 w-6 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
           <p className="text-[15px] font-semibold">No matches</p>
-          <p className="mt-1 text-[13px] text-[#EBEBF5]/60">Try a broader search or clear a filter.</p>
+          <p className="mt-1 text-[13px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">Try a broader search or clear a filter.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {groups.slice(0, visible).map((g) => (
-            <div key={g.subCategoryId} className="rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4">
-              <p className="text-[12px] text-[#EBEBF5]/50">
-                <Link href={`/niche/${g.mainCategoryId}`} className="hover:text-white">
+            <div key={g.subCategoryId} className="rounded-[20px] border border-white/[0.06] bg-[#1C1C1E] p-4 light:border-black/[0.06] light:bg-white">
+              <p className="text-[12px] text-[#EBEBF5]/50 light:text-[#3C3C43]/50">
+                <Link href={`/niche/${g.mainCategoryId}`} className="hover:text-white light:hover:text-neutral-900">
                   {g.mainCategory}
                 </Link>
               </p>
@@ -142,12 +142,12 @@ export function CategoryExplorer({
                 className="mt-2"
                 onSelect={(industry) => update({ industry })}
               />
-              <div className="mt-3 space-y-3 border-t border-white/[0.08] pt-3">
+              <div className="mt-3 space-y-3 border-t border-white/[0.08] pt-3 light:border-black/[0.08]">
                 {g.providers.map((p) => (
                   <div key={p.providerId}>
                     <Link
                       href={`/niche/${g.mainCategoryId}/${g.subCategoryId}/${p.providerId}`}
-                      className="text-[13px] font-semibold text-[#EBEBF5]/80 hover:text-white"
+                      className="text-[13px] font-semibold text-[#EBEBF5]/80 hover:text-white light:text-[#3C3C43]/80 light:hover:text-neutral-900"
                     >
                       {p.provider}
                     </Link>
@@ -176,7 +176,7 @@ export function CategoryExplorer({
             <button
               type="button"
               onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              className="h-11 w-full rounded-xl bg-[#1C1C1E] text-[14px] font-semibold text-brand-400"
+              className="h-11 w-full rounded-xl bg-[#1C1C1E] text-[14px] font-semibold text-brand-400 light:bg-white"
             >
               Show more
             </button>

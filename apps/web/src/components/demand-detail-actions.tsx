@@ -115,7 +115,7 @@ export function DemandDetailActions({
       )}
 
       {isAuthor && (
-        <p className="text-center text-xs text-neutral-400">
+        <p className="text-center text-xs text-neutral-400 light:text-neutral-500">
           Tap a provider above to chat with them.
         </p>
       )}

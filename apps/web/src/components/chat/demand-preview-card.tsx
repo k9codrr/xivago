@@ -36,16 +36,16 @@ export function DemandPreviewCard({ demandId, isMine }: { demandId: string; isMi
     retry: 1,
   });
 
-  const shell = cn("mx-1.5 mt-1.5 block overflow-hidden rounded-[12px]", isMine ? "bg-black/20" : "bg-white/[0.07]");
+  const shell = cn("mx-1.5 mt-1.5 block overflow-hidden rounded-[12px]", isMine ? "bg-black/20" : "bg-white/[0.07] light:bg-black/[0.04]");
 
   if (isLoading) {
     return (
       <div className={shell}>
         <div className="flex items-center gap-2.5 p-2">
-          <div className="h-14 w-14 shrink-0 animate-pulse rounded-[10px] bg-white/10" />
+          <div className="h-14 w-14 shrink-0 animate-pulse rounded-[10px] bg-white/10 light:bg-black/[0.06]" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-2.5 w-14 animate-pulse rounded bg-white/10" />
-            <div className="h-3 w-full animate-pulse rounded bg-white/10" />
+            <div className="h-2.5 w-14 animate-pulse rounded bg-white/10 light:bg-black/[0.06]" />
+            <div className="h-3 w-full animate-pulse rounded bg-white/10 light:bg-black/[0.06]" />
           </div>
         </div>
       </div>
@@ -54,7 +54,7 @@ export function DemandPreviewCard({ demandId, isMine }: { demandId: string; isMi
 
   if (!data || data === "gone") {
     return (
-      <div className={cn(shell, "px-3 py-2.5 text-[13px] text-white/55")}>This post is no longer available.</div>
+      <div className={cn(shell, "px-3 py-2.5 text-[13px] text-white/55 light:text-black/55")}>This post is no longer available.</div>
     );
   }
 
@@ -70,17 +70,17 @@ export function DemandPreviewCard({ demandId, isMine }: { demandId: string; isMi
           <img src={cover} alt="" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
         ) : (
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#FFB547] to-[#F0700F]">
-            {isOffer ? <span className="text-[20px] font-extrabold italic text-white">X</span> : <ImageOff className="h-5 w-5 text-white/80" />}
+            {isOffer ? <span className="text-[20px] font-extrabold italic text-white light:text-neutral-900">X</span> : <ImageOff className="h-5 w-5 text-white/80 light:text-black/80" />}
           </span>
         )}
         <div className="min-w-0 flex-1">
           <p className={cn("text-[11px] font-bold", isOffer ? "text-[#FFB547]" : "text-[#64D2FF]")}>
             {isOffer ? "Offer" : "Request"}
           </p>
-          <p className="line-clamp-2 text-[14px] font-medium leading-[18px] text-white">{data.summary}</p>
-          {price && <p className="mt-0.5 truncate text-[12.5px] font-semibold text-white/70">{price}</p>}
+          <p className="line-clamp-2 text-[14px] font-medium leading-[18px] text-white light:text-neutral-900">{data.summary}</p>
+          {price && <p className="mt-0.5 truncate text-[12.5px] font-semibold text-white/70 light:text-black/70">{price}</p>}
         </div>
-        <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-white/40 light:text-black/40" />
       </div>
     </Link>
   );

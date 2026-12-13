@@ -40,7 +40,7 @@ function ModePicker({ mode, onChange, disabled }: { mode: ChatMode | null; onCha
             onClick={() => onChange(on ? null : m)}
             className={cn(
               "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50",
-              on ? "border-white bg-white text-black" : "border-white/15 text-neutral-200 hover:bg-white/5",
+              on ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white" : "border-white/15 text-neutral-200 hover:bg-white/5 light:border-black/15 light:text-neutral-800 light:hover:bg-black/[0.03]",
             )}
           >
             <Icon className="size-4" aria-hidden />
@@ -121,7 +121,7 @@ function Part({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 px-3 font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 px-3 font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:border-black/20 light:text-neutral-900 light:hover:bg-black/[0.03]"
             >
               <RotateCcw className="size-4" aria-hidden /> Try again
             </button>
@@ -158,13 +158,13 @@ function Bubble({
     );
   }
   return (
-    <li className="flex flex-col gap-2 text-neutral-100">
+    <li className="flex flex-col gap-2 text-neutral-100 light:text-neutral-900">
       <span className="sr-only">xivago assistant:</span>
       {message.parts.map((part, i) => (
         <Part key={i} part={part} location={location} onDraftChange={onDraftChange} onRetry={onRetry} />
       ))}
       {live && activity && (
-        <p className="flex items-center gap-2 text-sm text-neutral-300">
+        <p className="flex items-center gap-2 text-sm text-neutral-300 light:text-neutral-700">
           <Loader2 className="size-4 animate-spin" aria-hidden /> {activity}
         </p>
       )}
@@ -290,11 +290,11 @@ export function ConciergeChat({
   const empty = chat.messages.length === 0 && !chat.loadingHistory;
 
   return (
-    <div className="flex h-dvh flex-col bg-black text-white">
+    <div className="flex h-dvh flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900">
       <PageHeader
         title="Ask xivago"
         fallbackHref="/"
-        className="border-b border-white/10"
+        className="border-b border-white/10 light:border-black/10"
         action={
           <div className="relative">
             <button
@@ -303,13 +303,13 @@ export function ConciergeChat({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
-              className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-900 light:hover:bg-black/[0.06]"
             >
               <MoreHorizontal className="size-5" aria-hidden />
             </button>
             {menuOpen && (
-              <div role="menu" className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 py-1 shadow-xl">
-                <button role="menuitem" type="button" onClick={newChat} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5">
+              <div role="menu" className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 py-1 shadow-xl light:border-black/10 light:bg-white">
+                <button role="menuitem" type="button" onClick={newChat} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]">
                   <SquarePen className="size-4" aria-hidden /> New chat
                 </button>
                 <button
@@ -320,11 +320,11 @@ export function ConciergeChat({
                     setHistoryOpen(true);
                     void recent.refresh();
                   }}
-                  className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5"
+                  className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]"
                 >
                   <History className="size-4" aria-hidden /> Recent chats
                 </button>
-                <button role="menuitem" type="button" onClick={clearHistory} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-red-300 hover:bg-white/5">
+                <button role="menuitem" type="button" onClick={clearHistory} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-red-300 hover:bg-white/5 light:hover:bg-black/[0.03]">
                   <Trash2 className="size-4" aria-hidden /> Clear history
                 </button>
               </div>
@@ -346,7 +346,7 @@ export function ConciergeChat({
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         {chat.loadingHistory && (
-          <p className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-300">
+          <p className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-300 light:text-neutral-700">
             <Loader2 className="size-4 animate-spin" aria-hidden /> Loading your chat…
           </p>
         )}
@@ -357,7 +357,7 @@ export function ConciergeChat({
               <Sparkles className="size-6" />
             </span>
             <h2 className="mt-4 text-2xl font-semibold tracking-tight">What do you need?</h2>
-            <p className="mt-2 text-[15px] text-neutral-300">
+            <p className="mt-2 text-[15px] text-neutral-300 light:text-neutral-700">
               Ask in English, Hindi or Hinglish. Pick what you want to do, or just type. Nothing gets posted until you confirm.
             </p>
 
@@ -373,7 +373,7 @@ export function ConciergeChat({
                     onClick={() => pickMode(on ? null : m)}
                     className={cn(
                       "flex min-h-16 items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
-                      on ? "border-white bg-white text-black" : "border-white/10 bg-neutral-900/70 text-white hover:bg-white/5",
+                      on ? "border-white bg-white text-black light:border-neutral-900 light:bg-neutral-900 light:text-white" : "border-white/10 bg-neutral-900/70 text-white hover:bg-white/5 light:border-black/10 light:bg-white/70 light:text-neutral-900 light:hover:bg-black/[0.03]",
                     )}
                   >
                     <Icon className={cn("size-5 shrink-0", on ? "text-black" : "text-brand-300")} aria-hidden />
@@ -386,7 +386,7 @@ export function ConciergeChat({
             {recent.chats && recent.chats.length > 0 && (
               <section className="mt-7" aria-labelledby="continue-heading">
                 <div className="mb-2 flex items-center justify-between">
-                  <h3 id="continue-heading" className="text-sm font-semibold text-neutral-200">
+                  <h3 id="continue-heading" className="text-sm font-semibold text-neutral-200 light:text-neutral-800">
                     Continue where you left off
                   </h3>
                   {recent.chats.length > 3 && (
@@ -407,7 +407,7 @@ export function ConciergeChat({
                       type="button"
                       onClick={() => submit(c.prompt, null)}
                       disabled={!online}
-                      className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50"
+                      className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50 light:border-black/15 light:text-neutral-900 light:hover:bg-black/[0.03]"
                     >
                       {c.label}
                     </button>
@@ -435,7 +435,7 @@ export function ConciergeChat({
       </div>
 
       <form
-        className="border-t border-white/10 bg-black px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-2"
+        className="border-t border-white/10 bg-black px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-2 light:border-black/10 light:bg-neutral-50"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -446,10 +446,10 @@ export function ConciergeChat({
             <ModePicker mode={mode} onChange={pickMode} disabled={streaming} />
           </div>
         )}
-        <p className="mx-auto mb-2 flex max-w-2xl items-center gap-1.5 text-xs text-neutral-400">
+        <p className="mx-auto mb-2 flex max-w-2xl items-center gap-1.5 text-xs text-neutral-400 light:text-neutral-500">
           <ShieldCheck className="size-3.5" aria-hidden /> Answers come from xivago posts. Check details before you pay anyone.
         </p>
-        <div className="mx-auto flex max-w-2xl items-end gap-1 rounded-3xl border border-white/15 bg-neutral-900 p-1.5 focus-within:border-brand-400">
+        <div className="mx-auto flex max-w-2xl items-end gap-1 rounded-3xl border border-white/15 bg-neutral-900 p-1.5 focus-within:border-brand-400 light:border-black/15 light:bg-white">
           <label htmlFor="concierge-input" className="sr-only">
             Message xivago
           </label>
@@ -462,14 +462,14 @@ export function ConciergeChat({
             maxLength={2000}
             maxRows={5}
             placeholder={mode ? CHAT_MODE_INFO[mode].placeholder : "e.g. Noida mein GST ke liye CA chahiye"}
-            className="min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-white placeholder:text-neutral-500 focus:outline-none"
+            className="min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-white placeholder:text-neutral-500 focus:outline-none light:text-neutral-900"
           />
           {speech && (
           <button
             type="button"
             onClick={() => setVoiceLang((l) => (l === "en-IN" ? "hi-IN" : "en-IN"))}
             aria-label={`Voice language: ${voiceLang === "hi-IN" ? "Hindi" : "English"}. Tap to switch.`}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-xs font-semibold text-neutral-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-700 light:hover:bg-black/[0.06]"
           >
             {voiceLang === "hi-IN" ? "हि" : "EN"}
           </button>
@@ -488,7 +488,7 @@ export function ConciergeChat({
               type="button"
               onClick={chat.stop}
               aria-label="Stop"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:bg-neutral-900 light:text-white"
             >
               <Square className="size-4 fill-current" aria-hidden />
             </button>
@@ -499,7 +499,7 @@ export function ConciergeChat({
               aria-label="Send"
               className={cn(
                 "grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
-                canSend ? "bg-white text-black" : "bg-white/10 text-neutral-400",
+                canSend ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/10 text-neutral-400 light:bg-black/[0.06] light:text-neutral-500",
               )}
             >
               <ArrowUp className="size-5" aria-hidden />
@@ -509,14 +509,14 @@ export function ConciergeChat({
       </form>
 
       {historyOpen && (
-        <div role="dialog" aria-modal="true" aria-labelledby="history-title" className="fixed inset-0 z-[60] flex flex-col bg-black">
-          <div className="flex items-center justify-between border-b border-white/10 px-2 pt-[max(env(safe-area-inset-top),0.5rem)]">
+        <div role="dialog" aria-modal="true" aria-labelledby="history-title" className="fixed inset-0 z-[60] flex flex-col bg-black light:bg-neutral-50">
+          <div className="flex items-center justify-between border-b border-white/10 px-2 pt-[max(env(safe-area-inset-top),0.5rem)] light:border-black/10">
             <button
               type="button"
               onClick={() => setHistoryOpen(false)}
               aria-label="Close recent chats"
               autoFocus
-              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:hover:bg-black/[0.06]"
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -527,18 +527,18 @@ export function ConciergeChat({
               type="button"
               onClick={newChat}
               aria-label="New chat"
-              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:hover:bg-black/[0.06]"
             >
               <SquarePen className="size-5" aria-hidden />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4 py-4" onKeyDown={(e) => e.key === "Escape" && setHistoryOpen(false)}>
             {recent.chats === null ? (
-              <p className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-300">
+              <p className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-300 light:text-neutral-700">
                 <Loader2 className="size-4 animate-spin" aria-hidden /> Loading…
               </p>
             ) : recent.chats.length === 0 ? (
-              <p className="py-10 text-center text-sm text-neutral-300">No saved chats yet.</p>
+              <p className="py-10 text-center text-sm text-neutral-300 light:text-neutral-700">No saved chats yet.</p>
             ) : (
               <RecentChatList className="mx-auto max-w-2xl" chats={recent.chats} activeId={chat.conversationId} onOpen={openChat} />
             )}

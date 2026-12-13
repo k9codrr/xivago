@@ -86,7 +86,7 @@ const PANEL_INFO: Record<Panel, { title: string; hint: string }> = {
   },
   drawerStyle: {
     title: "Demand drawer",
-    hint: "How the demand detail drawer looks when you tap a post card. Choose between default and modern peek style.",
+    hint: "How the demand detail drawer looks when you tap a post card. Standard, Modern peek, or Cinema (full screen, swipe between posts). The Dusk home always opens Cinema.",
   },
   navStyle: {
     title: "Bottom navigation",
@@ -252,7 +252,7 @@ export function SettingsForm() {
       disabled={!dirty || saving}
       className={cn(
         "flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition active:scale-95",
-        dirty ? "bg-brand-600 text-white" : "text-neutral-600",
+        dirty ? "bg-brand-600 text-white" : "text-neutral-600 light:text-neutral-400",
       )}
     >
       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
@@ -263,7 +263,7 @@ export function SettingsForm() {
   const isPrefPanel = panel !== null && panel !== "password" && panel !== "delete";
 
   return (
-    <main className="min-h-dvh bg-black px-4 pb-12 text-white">
+    <main className="min-h-dvh bg-black px-4 pb-12 text-white light:bg-neutral-50 light:text-neutral-900">
       <PageHeader
         title={panel ? PANEL_INFO[panel].title : "Settings and privacy"}
         onBack={handleBack}
@@ -273,10 +273,10 @@ export function SettingsForm() {
       {/* Unsaved changes strip — sticks right under the header so Save is always in reach */}
       {dirty && (
         <div className="sticky top-[calc(max(env(safe-area-inset-top),0.5rem)+3.1rem)] z-20 -mx-4 flex items-center gap-3 border-b border-brand-500/20 bg-brand-600/[0.12] px-4 py-2.5 backdrop-blur-xl">
-          <p className="min-w-0 flex-1 text-[13px] text-neutral-200">
+          <p className="min-w-0 flex-1 text-[13px] text-neutral-200 light:text-neutral-800">
             {changedKeys.length === 1 ? "1 unsaved change" : `${changedKeys.length} unsaved changes`}
           </p>
-          <button type="button" onClick={discard} className="text-[13px] font-medium text-neutral-400">
+          <button type="button" onClick={discard} className="text-[13px] font-medium text-neutral-400 light:text-neutral-500">
             Discard
           </button>
           <button
@@ -369,7 +369,7 @@ export function SettingsForm() {
           </Group>
 
           <Group title="Account & security">
-            <Row icon={KeyRound} tint="from-neutral-400 to-neutral-600" label="Password" onClick={() => setPanel("password")} />
+            <Row icon={KeyRound} tint="from-neutral-400 to-neutral-600 light:to-neutral-300" label="Password" onClick={() => setPanel("password")} />
           </Group>
 
           <Group title="Help">
@@ -386,9 +386,9 @@ export function SettingsForm() {
               type="button"
               onClick={() => void handleLogout()}
               disabled={signingOut}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-white/[0.04] disabled:opacity-60"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-white/[0.04] disabled:opacity-60 light:active:bg-black/[0.02]"
             >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-white/[0.06] text-red-500">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-white/[0.06] text-red-500 light:bg-black/[0.04]">
                 {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
               </span>
               <span className="flex-1 text-[15px] font-medium text-red-500">{signingOut ? "Logging out…" : "Log out"}</span>
@@ -404,7 +404,7 @@ export function SettingsForm() {
         </div>
       ) : (
         <div className="pt-4">
-          <p className="mb-5 px-1 text-[13.5px] leading-relaxed text-neutral-400">{PANEL_INFO[panel].hint}</p>
+          <p className="mb-5 px-1 text-[13.5px] leading-relaxed text-neutral-400 light:text-neutral-500">{PANEL_INFO[panel].hint}</p>
 
           {panel === "homeDesign" && <HomeDesignPicker value={value.homeDesign} onChange={(v) => update("homeDesign", v)} />}
           {panel === "cardLayout" && <CardLayoutPicker value={value.cardLayout} onChange={(v) => update("cardLayout", v)} />}
@@ -426,7 +426,7 @@ export function SettingsForm() {
               <button
                 type="button"
                 onClick={() => setPanel(null)}
-                className="h-11 flex-1 rounded-xl border border-neutral-800 text-[14px] font-semibold text-neutral-300 active:scale-[0.98]"
+                className="h-11 flex-1 rounded-xl border border-neutral-800 text-[14px] font-semibold text-neutral-300 active:scale-[0.98] light:border-neutral-200 light:text-neutral-700"
               >
                 Done
               </button>
@@ -434,7 +434,7 @@ export function SettingsForm() {
                 type="button"
                 onClick={save}
                 disabled={!dirty || saving}
-                className="h-11 flex-1 rounded-xl bg-brand-600 text-[14px] font-semibold text-white transition active:scale-[0.98] disabled:bg-neutral-800 disabled:text-neutral-500"
+                className="h-11 flex-1 rounded-xl bg-brand-600 text-[14px] font-semibold text-white transition active:scale-[0.98] disabled:bg-neutral-800 disabled:text-neutral-500 light:disabled:bg-neutral-100"
               >
                 Save changes
               </button>
@@ -453,13 +453,13 @@ export function SettingsForm() {
           onClick={() => setConfirmLeave(false)}
         >
           <div
-            className="w-full max-w-md rounded-t-3xl bg-neutral-950 px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-6 ring-1 ring-white/10 sm:rounded-3xl"
+            className="w-full max-w-md rounded-t-3xl bg-neutral-950 px-6 pb-[max(env(safe-area-inset-bottom),1.5rem)] pt-6 ring-1 ring-white/10 sm:rounded-3xl light:bg-neutral-50 light:ring-black/10"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="unsaved-title" className="text-lg font-semibold">
               Save your changes?
             </h2>
-            <p className="mt-1.5 text-sm text-neutral-400">
+            <p className="mt-1.5 text-sm text-neutral-400 light:text-neutral-500">
               You have {changedKeys.length === 1 ? "1 unsaved change" : `${changedKeys.length} unsaved changes`}. They
               won&apos;t apply unless you save them.
             </p>
@@ -480,7 +480,7 @@ export function SettingsForm() {
                 discard();
                 leavePage();
               }}
-              className="mt-2.5 h-12 w-full rounded-full bg-white/[0.06] text-[15px] font-semibold text-red-400 active:scale-[0.98]"
+              className="mt-2.5 h-12 w-full rounded-full bg-white/[0.06] text-[15px] font-semibold text-red-400 active:scale-[0.98] light:bg-black/[0.04]"
             >
               Discard changes
             </button>
@@ -502,10 +502,10 @@ function Group({ title, footer, children }: { title?: string; footer?: string; c
   return (
     <section className="mb-7">
       {title && <h2 className="mb-2 px-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-neutral-500">{title}</h2>}
-      <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-neutral-900/80 ring-1 ring-white/[0.05]">
+      <div className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-neutral-900/80 ring-1 ring-white/[0.05] light:divide-black/[0.06] light:bg-white/80 light:ring-black/5">
         {children}
       </div>
-      {footer && <p className="mt-2 px-4 text-[12px] text-neutral-600">{footer}</p>}
+      {footer && <p className="mt-2 px-4 text-[12px] text-neutral-600 light:text-neutral-400">{footer}</p>}
     </section>
   );
 }
@@ -534,17 +534,17 @@ function Row({
       <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-gradient-to-br text-white", tint)}>
         <Icon className="h-4 w-4" />
       </span>
-      <span className={cn("min-w-0 flex-1 text-[15px] font-medium", danger ? "text-red-500" : "text-white")}>{label}</span>
+      <span className={cn("min-w-0 flex-1 text-[15px] font-medium", danger ? "text-red-500" : "text-white light:text-neutral-900")}>{label}</span>
       {value && (
         <span className="flex min-w-0 items-center gap-1.5 truncate text-[14px] text-neutral-500">
           {changed && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" aria-label="Unsaved" />}
           {value}
         </span>
       )}
-      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-600" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-600 light:text-neutral-400" />
     </>
   );
-  const cls = "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-white/[0.04]";
+  const cls = "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-white/[0.04] light:active:bg-black/[0.02]";
   return href ? (
     <Link href={href} className={cls}>
       {content}

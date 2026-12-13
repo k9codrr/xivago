@@ -173,7 +173,7 @@ export function PasswordSettings() {
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : c === "email" ? "Send code by email" : "Send code on WhatsApp"}
                   </button>
                 ))}
-              {channels === null && <Loader2 className="mx-auto h-4 w-4 animate-spin text-neutral-400" />}
+              {channels === null && <Loader2 className="mx-auto h-4 w-4 animate-spin text-neutral-400 light:text-neutral-500" />}
             </div>
           )}
 
@@ -195,7 +195,7 @@ export function PasswordSettings() {
                 onChange={(e) => setConfirm(e.target.value)}
                 className={input}
               />
-              <p className="text-[12px] text-neutral-400">8+ characters with upper and lower case letters and a number.</p>
+              <p className="text-[12px] text-neutral-400 light:text-neutral-500">8+ characters with upper and lower case letters and a number.</p>
             </>
           )}
 

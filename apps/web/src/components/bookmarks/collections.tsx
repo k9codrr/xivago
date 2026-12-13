@@ -21,10 +21,10 @@ export type SavedRef = { demandId: string } | { postId: string };
 /** Instagram-style 2x2 cover; one photo fills the tile; none → soft placeholder. */
 export function CoverMosaic({ covers, className }: { covers: string[]; className?: string }) {
   return (
-    <div className={cn("relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1c1c1e]", className)}>
+    <div className={cn("relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1c1c1e] light:bg-white", className)}>
       {covers.length === 0 ? (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/[0.06] to-white/[0.02]">
-          <Bookmark className="h-9 w-9 text-white/25" />
+          <Bookmark className="h-9 w-9 text-white/25 light:text-black/25" />
         </div>
       ) : covers.length < 4 ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -65,8 +65,8 @@ export function CollectionTile({
       className="text-left"
     >
       <CoverMosaic covers={covers} />
-      <p className="mt-2 truncate text-[15px] font-semibold text-white">{name}</p>
-      <p className="text-[12.5px] text-white/45">
+      <p className="mt-2 truncate text-[15px] font-semibold text-white light:text-neutral-900">{name}</p>
+      <p className="text-[12.5px] text-white/45 light:text-black/45">
         {count} item{count === 1 ? "" : "s"}
       </p>
     </motion.button>
@@ -87,7 +87,7 @@ function Sheet({ open, onClose, title, children, footer }: { open: boolean; onCl
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="relative flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-[#161618] text-white ring-1 ring-white/10"
+            className="relative flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-[#161618] text-white ring-1 ring-white/10 light:bg-white light:text-neutral-900 light:ring-black/10"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -97,16 +97,16 @@ function Sheet({ open, onClose, title, children, footer }: { open: boolean; onCl
             dragElastic={{ top: 0, bottom: 0.5 }}
             onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}
           >
-            <div className="mx-auto mt-2.5 h-[5px] w-10 shrink-0 rounded-full bg-white/20" />
+            <div className="mx-auto mt-2.5 h-[5px] w-10 shrink-0 rounded-full bg-white/20 light:bg-black/[0.12]" />
             <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-2.5">
-              <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full active:bg-white/10">
+              <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]">
                 <X className="h-5 w-5" />
               </button>
               <p className="text-[16px] font-semibold">{title}</p>
               <span className="w-9" />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-            {footer && <div className="shrink-0 border-t border-white/[0.06] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)]">{footer}</div>}
+            {footer && <div className="shrink-0 border-t border-white/[0.06] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] light:border-black/[0.06]">{footer}</div>}
           </motion.div>
         </motion.div>
       )}
@@ -145,24 +145,24 @@ function SavedPicker({ picked, onToggle, exclude }: { picked: string[]; onToggle
   }, []);
   if (!items) {
     return (
-      <div className="flex justify-center py-10 text-white/40">
+      <div className="flex justify-center py-10 text-white/40 light:text-black/40">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
   }
   const shown = items.filter((i) => !exclude?.has(i.key));
-  if (shown.length === 0) return <p className="px-6 py-10 text-center text-[14px] text-white/45">Nothing else saved yet.</p>;
+  if (shown.length === 0) return <p className="px-6 py-10 text-center text-[14px] text-white/45 light:text-black/45">Nothing else saved yet.</p>;
   return (
     <div className="grid grid-cols-3 gap-[2px] px-[2px] pb-2">
       {shown.map((it) => {
         const on = picked.includes(it.key);
         return (
-          <button key={it.key} type="button" onClick={() => onToggle(it)} className="relative aspect-square overflow-hidden bg-[#1c1c1e]">
+          <button key={it.key} type="button" onClick={() => onToggle(it)} className="relative aspect-square overflow-hidden bg-[#1c1c1e] light:bg-white">
             {it.thumb ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={it.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
             ) : (
-              <p className="line-clamp-5 p-2 text-left text-[11.5px] leading-[15px] text-white/75">{it.text}</p>
+              <p className="line-clamp-5 p-2 text-left text-[11.5px] leading-[15px] text-white/75 light:text-black/75">{it.text}</p>
             )}
             <motion.span
               animate={{ scale: on ? [1, 1.2, 1] : 1 }}
@@ -171,9 +171,9 @@ function SavedPicker({ picked, onToggle, exclude }: { picked: string[]; onToggle
                 on ? "border-brand-500 bg-brand-600" : "border-white/80 bg-black/30",
               )}
             >
-              {on && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
+              {on && <Check className="h-3.5 w-3.5 text-white light:text-neutral-900" strokeWidth={3} />}
             </motion.span>
-            {on && <span className="absolute inset-0 bg-white/15" />}
+            {on && <span className="absolute inset-0 bg-white/15 light:bg-black/[0.09]" />}
           </button>
         );
       })}
@@ -245,7 +245,7 @@ export function NewCollectionSheet({
           </button>
         ) : (
           <div className="flex gap-2">
-            <button type="button" onClick={() => void create()} className="h-12 flex-1 rounded-full bg-white/10 text-[15px] font-semibold">
+            <button type="button" onClick={() => void create()} className="h-12 flex-1 rounded-full bg-white/10 text-[15px] font-semibold light:bg-black/[0.06]">
               Skip
             </button>
             <button
@@ -274,7 +274,7 @@ export function NewCollectionSheet({
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && name.trim() && (seed ? void create() : setStep("pick"))}
             placeholder="Collection name"
-            className="mt-6 h-12 w-full rounded-xl bg-black/40 px-4 text-center text-[17px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500"
+            className="mt-6 h-12 w-full rounded-xl bg-black/40 px-4 text-center text-[17px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-brand-500 light:bg-white light:ring-black/10 light:placeholder:text-black/30"
           />
         </div>
       ) : (
@@ -385,25 +385,25 @@ export function CollectionPickerSheet({ item, onClose }: { item: SavedRef | null
     <>
       <Sheet open={item !== null && !creating} onClose={onClose} title="Save to collection">
         <div className="pb-[max(env(safe-area-inset-bottom),16px)]">
-          <button type="button" onClick={() => setCreating(true)} className="flex w-full items-center gap-3 px-4 py-3 active:bg-white/5">
-            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/[0.07]">
+          <button type="button" onClick={() => setCreating(true)} className="flex w-full items-center gap-3 px-4 py-3 active:bg-white/5 light:active:bg-black/[0.03]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/[0.07] light:bg-black/[0.04]">
               <Plus className="h-6 w-6" />
             </span>
             <span className="text-[15px] font-semibold">New collection</span>
           </button>
           {list === null ? (
-            <div className="flex justify-center py-8 text-white/40">
+            <div className="flex justify-center py-8 text-white/40 light:text-black/40">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : (
             list.map((c) => (
-              <button key={c.id} type="button" onClick={() => void addTo(c)} className="flex w-full items-center gap-3 px-4 py-2.5 active:bg-white/5">
+              <button key={c.id} type="button" onClick={() => void addTo(c)} className="flex w-full items-center gap-3 px-4 py-2.5 active:bg-white/5 light:active:bg-black/[0.03]">
                 <CoverMosaic covers={c.covers} className="h-14 w-14 rounded-xl" />
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block truncate text-[15px] font-medium">{c.name}</span>
-                  <span className="block text-[12.5px] text-white/45">{c.count} items</span>
+                  <span className="block text-[12.5px] text-white/45 light:text-black/45">{c.count} items</span>
                 </span>
-                {busy === c.id && <Loader2 className="h-4 w-4 animate-spin text-white/60" />}
+                {busy === c.id && <Loader2 className="h-4 w-4 animate-spin text-white/60 light:text-black/60" />}
               </button>
             ))
           )}

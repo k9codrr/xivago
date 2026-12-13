@@ -85,7 +85,7 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
   return (
     <div
       data-swipe-zone
-      className="rise relative overflow-hidden rounded-[32px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06]"
+      className="rise relative overflow-hidden rounded-[32px] bg-neutral-900 ring-1 ring-inset ring-white/[0.06] light:bg-white light:ring-black/[0.06]"
       onPointerDown={() => (pausedRef.current = true)}
       onPointerUp={() => (pausedRef.current = false)}
       onPointerLeave={() => (pausedRef.current = false)}
@@ -129,14 +129,14 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
           aria-label={`Go to slide ${i + 1}`}
           aria-current={i===active ? "true" : undefined}
           onClick={() => goTo(i)}
-          className="group relative gap-4 grid place-items-center h-2 w-2 bg-transparent !min-h-0 min-w-0 p-0 m-0 leading-none appearance-none border-0 outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+          className="group relative gap-4 grid place-items-center h-2 w-2 bg-transparent !min-h-0 min-w-0 p-0 m-0 leading-none appearance-none border-0 outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full light:focus-visible:ring-black/20"
         >
           <span
             className={cn(
               "block aspect-square rounded-full transition-all duration-300 ease-out",
               i===active
-                ? "h-2 w-2 bg-white scale-110"
-                : "h-1.5 w-1.5 bg-white/40 scale-100 group-hover:bg-white/70 group-hover:scale-125",
+                ? "h-2 w-2 bg-white scale-110 light:bg-neutral-900"
+                : "h-1.5 w-1.5 bg-white/40 scale-100 group-hover:bg-white/70 group-hover:scale-125 light:bg-black/[0.24] light:group-hover:bg-neutral-900/70",
             )}
           />
         </button>
@@ -150,17 +150,17 @@ function ClassicHero({ slides }: { slides: HeroSlideData[] }) {
 function Slide({ slide }: { slide: HeroSlideData }) {
   if (slide.kind === "promo") {
     return (
-      <div className="relative flex min-h-[460px] w-full shrink-0 snap-center flex-col justify-between overflow-hidden bg-neutral-950 p-7">
+      <div className="relative flex min-h-[460px] w-full shrink-0 snap-center flex-col justify-between overflow-hidden bg-neutral-950 p-7 light:bg-neutral-50">
         {/* one soft key light from the top, no blobs */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(99_102_241/0.28),transparent_70%)]" />
-        <span className={cn("relative w-fit rounded-full px-3 py-1.5 text-[12px] font-medium text-white/85", GLASS)}>Featured</span>
+        <span className={cn("relative w-fit rounded-full px-3 py-1.5 text-[12px] font-medium text-white/85 light:text-black/85", GLASS)}>Featured</span>
         <div className="relative">
-          <h2 className="text-display text-white">
+          <h2 className="text-display text-white light:text-neutral-900">
             Be the first
             <br />
             thing they see.
           </h2>
-          <p className="mt-3 max-w-[280px] text-[15px] leading-snug text-white/60">
+          <p className="mt-3 max-w-[280px] text-[15px] leading-snug text-white/60 light:text-black/60">
             Put your request in front of every provider in its category for five days.
           </p>
           <Link
@@ -190,7 +190,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-neutral-900 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)]" />
+          <div className="absolute inset-0 bg-neutral-900 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(99_102_241/0.22),transparent_70%)] light:bg-white" />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-black/95 via-black/60 to-transparent" />
@@ -198,19 +198,19 @@ function Slide({ slide }: { slide: HeroSlideData }) {
 
 
       <div className="pointer-events-none relative flex items-center gap-2">
-        <span className={cn("rounded-full px-3 py-1.5 text-[12px] font-medium text-white/90", GLASS)}>
+        <span className={cn("rounded-full px-3 py-1.5 text-[12px] font-medium text-white/90 light:text-black/90", GLASS)}>
           {slide.kind === "sponsored" ? "Featured · Paid placement" : "Top request"}
         </span>
       </div>
 
       <div className="pointer-events-none relative">
-        <p className="text-[13px] font-medium text-white/60">
+        <p className="text-[13px] font-medium text-white/60 light:text-black/60">
           {slide.nicheName}
           {d.subCategoryName ? ` · ${d.subCategoryName}` : ""}
         </p>
         <h2 className="mt-2 line-clamp-3 text-[30px] font-semibold leading-[1.04] tracking-[-0.035em]">{d.summary}</h2>
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-white/70">
-          <span className="font-medium text-white/85">{d.author.companyName ?? d.author.name}</span>
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-white/70 light:text-black/70">
+          <span className="font-medium text-white/85 light:text-black/85">{d.author.companyName ?? d.author.name}</span>
           {d.author.location && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" />
@@ -224,7 +224,7 @@ function Slide({ slide }: { slide: HeroSlideData }) {
           <Link
             href={`/niche/${slide.nicheId}`}
             onClick={onClick}
-            className="press pointer-events-auto inline-flex h-11 items-center rounded-full bg-white px-6 text-[15px] font-semibold tracking-[-0.01em] text-black"
+            className="press pointer-events-auto inline-flex h-11 items-center rounded-full bg-white px-6 text-[15px] font-semibold tracking-[-0.01em] text-black light:bg-neutral-900 light:text-white"
           >
             Explore
           </Link>

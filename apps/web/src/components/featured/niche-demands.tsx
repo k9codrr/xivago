@@ -75,7 +75,7 @@ export function NicheDemands({
               title={s.name}
               className={cn(
                 "max-w-[16rem] shrink-0 truncate rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-                selected === s.id ? "bg-white text-black" : "bg-[#1C1C1E] text-[#EBEBF5]/70",
+                selected === s.id ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-[#1C1C1E] text-[#EBEBF5]/70 light:bg-white light:text-[#3C3C43]/70",
               )}
             >
               {s.name}
@@ -86,11 +86,11 @@ export function NicheDemands({
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-[#EBEBF5]/60" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
         </div>
       ) : demands.length === 0 ? (
-        <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center">
-          <SearchX className="mx-auto mb-3 h-6 w-6 text-[#EBEBF5]/60" />
+        <div className="rounded-[20px] bg-[#1C1C1E] px-8 py-10 text-center light:bg-white">
+          <SearchX className="mx-auto mb-3 h-6 w-6 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
           <p className="text-[15px] font-semibold">No open requests here yet</p>
         </div>
       ) : (

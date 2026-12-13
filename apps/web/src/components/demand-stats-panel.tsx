@@ -84,7 +84,7 @@ export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "pag
       <p
         className={cn(
           "mb-1.5 text-[13px] uppercase tracking-[0.02em]",
-          glass ? "px-4 text-[#EBEBF5]/60" : "px-1 text-neutral-500",
+          glass ? "px-4 text-[#EBEBF5]/60 light:text-[#3C3C43]/60" : "px-1 text-neutral-500",
         )}
       >
         Statistics
@@ -95,13 +95,13 @@ export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "pag
             key={key}
             className={cn(
               "rounded-[14px] px-3 py-2.5",
-              glass ? "bg-white/[0.08]" : "bg-neutral-100 dark:bg-neutral-800/60",
+              glass ? "bg-white/[0.08] light:bg-black/5" : "bg-neutral-100 dark:bg-neutral-800/60",
             )}
           >
             <dt
               className={cn(
                 "flex items-center gap-1 text-[11px] font-medium",
-                glass ? "text-[#EBEBF5]/60" : "text-neutral-500 dark:text-neutral-400",
+                glass ? "text-[#EBEBF5]/60 light:text-[#3C3C43]/60" : "text-neutral-500 dark:text-neutral-400",
               )}
             >
               <Icon className="h-3 w-3 shrink-0" aria-hidden />
@@ -110,7 +110,7 @@ export function DemandStatsPanel({ demandId, openedFromCard = false, tone = "pag
             <dd
               className={cn(
                 "mt-1 text-[20px] font-semibold tabular-nums leading-none tracking-[-0.01em]",
-                glass ? "text-white" : "text-neutral-900 dark:text-neutral-100",
+                glass ? "text-white light:text-neutral-900" : "text-neutral-900 dark:text-neutral-100",
               )}
             >
               {stats[key].toLocaleString("en-IN")}

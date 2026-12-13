@@ -39,7 +39,7 @@ export function PostEngagementButtons({ post, actions, size = 18, buttonClassNam
         className={cn(
           "flex items-center gap-1.5 transition-colors",
           buttonClassName,
-          post.isReposted ? "text-mint" : "text-neutral-400 hover:text-mint",
+          post.isReposted ? "text-mint" : "text-neutral-400 hover:text-mint light:text-neutral-500",
         )}
       >
         <Repeat2 style={iconStyle} strokeWidth={post.isReposted ? 2.5 : 2} />
@@ -54,7 +54,7 @@ export function PostEngagementButtons({ post, actions, size = 18, buttonClassNam
         className={cn(
           "flex items-center gap-1.5 transition-colors",
           buttonClassName,
-          post.isBookmarked ? "text-amber-400" : "text-neutral-400 hover:text-amber-400",
+          post.isBookmarked ? "text-amber-400" : "text-neutral-400 hover:text-amber-400 light:text-neutral-500",
         )}
       >
         <Bookmark style={iconStyle} className={cn(post.isBookmarked && "fill-current")} />
@@ -65,7 +65,7 @@ export function PostEngagementButtons({ post, actions, size = 18, buttonClassNam
         type="button"
         onClick={actions.share}
         aria-label="Share"
-        className={cn("flex items-center gap-1.5 transition-colors", buttonClassName, "text-neutral-400 hover:text-brand-600")}
+        className={cn("flex items-center gap-1.5 transition-colors", buttonClassName, "text-neutral-400 hover:text-brand-600 light:text-neutral-500")}
       >
         <Send style={{ width: size - 1, height: size - 1 }} />
         <Count n={post.shareCount} className={countClassName} />

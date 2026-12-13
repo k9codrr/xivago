@@ -3,8 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Search, Wallet } from "lucide-react";
+import { formatCount } from "@/lib/format-count";
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
+import { CRYSTAL_GLASS, defineLiquidGlass } from "@/lib/liquid-glass";
 import { SideMenu, type SideMenuUser } from "@/components/side-menu";
 import { useSearchDrawer } from "@/components/fast-scroll-search";
 import { XivagoLogo, type XivagoLogoHandle } from "@/components/xivago-logo";
@@ -32,6 +36,7 @@ export function AppHeader({
   className,
   dockSearchOnScroll = true,
   showSearch = true,
+  credits,
 }: {
   user: SideMenuUser;
   className?: string;
@@ -39,6 +44,8 @@ export function AppHeader({
   dockSearchOnScroll?: boolean;
   /** Off when the page has its own full search bar (Bazaar home design). */
   showSearch?: boolean;
+  /** Home only: shows a wallet pill with the balance, left of search. */
+  credits?: number;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const search = useSearchDrawer(rootRef);
@@ -80,13 +87,15 @@ export function AppHeader({
     };
   }, [dockSearchOnScroll, showSearch]);
 
+  const light = useTheme().resolvedTheme === "light";
+  useEffect(() => defineLiquidGlass(), []);
+
   const searchButton = (
     <motion.div layoutId={layoutId} transition={DOCK_SPRING} className="rounded-full">
-      <div
-        className={cn("rounded-full", GLASS)}
-        // Docked it floats over content, so it gets a darker tint to stay readable
-        style={docked ? { backgroundColor: "rgba(28, 28, 30, 0.55)" } : undefined}
-      >
+      {/* WebGL liquid glass (lib/liquid-glass.ts): Snell refraction of the page
+          scrolling under it, no blur or tint. The dim keeps the icon readable. */}
+      <liquid-glass backdrop="page-scroll" dim={light ? "0.04" : "0.28"} sheen="0.82" className="rounded-full">
+      <div glass="" className="rounded-full" style={CRYSTAL_GLASS}>
         <button
           type="button"
           onClick={search.open}
@@ -98,10 +107,11 @@ export function AppHeader({
             docked ? "w-[124px] gap-2 px-4" : "w-11",
           )}
         >
-          <Search className="h-[19px] w-[19px] shrink-0 text-white" strokeWidth={2.2} />
-          {docked && <span className="text-[15px] font-medium tracking-[-0.01em] text-white/90">Search</span>}
+          <Search className="h-[19px] w-[19px] shrink-0 text-white light:text-neutral-900" strokeWidth={2.2} />
+          {docked && <span className="text-[15px] font-medium tracking-[-0.01em] text-white/90 light:text-black/90">Search</span>}
         </button>
       </div>
+      </liquid-glass>
     </motion.div>
   );
 
@@ -117,8 +127,20 @@ export function AppHeader({
         <XivagoLogo ref={logoRef} height={30} />
       </span>
 
-      {/* Keeps the header's shape while the button is docked */}
-      <div className="flex h-11 w-11 items-center justify-center">{showSearch && !docked && searchButton}</div>
+      <div className="flex items-center gap-2">
+        {credits !== undefined && (
+          <Link
+            href="/credits"
+            aria-label={`${credits} credits`}
+            className={cn("press flex h-11 items-center gap-1.5 rounded-full pl-3 pr-3.5", GLASS)}
+          >
+            <Wallet className="h-[18px] w-[18px] shrink-0 text-white light:text-neutral-900" strokeWidth={2.2} />
+            {/* <span className="text-[14px] font-semibold tabular-nums text-white light:text-neutral-900">{formatCount(credits)}</span> */}
+          </Link>
+        )}
+        {/* Keeps the header's shape while the button is docked */}
+        {showSearch && <div className="flex h-11 w-11 items-center justify-center">{!docked && searchButton}</div>}
+      </div>
 
       {/* Docked: top centre, just below the notch (lower on iOS 27, see .dock-search-top) */}
       {mounted && docked && (

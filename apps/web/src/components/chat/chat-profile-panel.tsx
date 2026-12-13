@@ -185,7 +185,7 @@ export function ChatProfilePanel({
             role="dialog"
             aria-modal="true"
             aria-label="Contact info"
-            className="fixed inset-0 z-[90] flex flex-col overflow-hidden bg-black text-white"
+            className="fixed inset-0 z-[90] flex flex-col overflow-hidden bg-black text-white light:bg-neutral-50 light:text-neutral-900"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -199,7 +199,7 @@ export function ChatProfilePanel({
           >
             {/* Top bar */}
             <div className="flex shrink-0 items-center gap-2 px-2 pb-1 pt-[max(env(safe-area-inset-top),0.5rem)]">
-              <button type="button" onClick={onClose} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10">
+              <button type="button" onClick={onClose} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]">
                 <ArrowLeft className="h-5 w-5" />
               </button>
               <p className="flex-1 text-[17px] font-semibold">Contact info</p>
@@ -207,11 +207,11 @@ export function ChatProfilePanel({
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),24px)]">
               {!data && !error && (
-                <div className="flex justify-center py-24 text-white/50">
+                <div className="flex justify-center py-24 text-white/50 light:text-black/50">
                   <Loader2 className="h-6 w-6 animate-spin" />
                 </div>
               )}
-              {error && <p className="py-24 text-center text-sm text-white/50">Couldn&apos;t load this profile.</p>}
+              {error && <p className="py-24 text-center text-sm text-white/50 light:text-black/50">Couldn&apos;t load this profile.</p>}
 
               {p && (
                 <>
@@ -223,18 +223,18 @@ export function ChatProfilePanel({
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   >
                     <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 18 }}>
-                      <PresenceAvatar id={p.id} name={displayName} src={p.avatarUrl} size={112} online={presence?.online ?? false} ringClassName="ring-black ring-[3px]" />
+                      <PresenceAvatar id={p.id} name={displayName} src={p.avatarUrl} size={112} online={presence?.online ?? false} ringClassName="ring-black ring-[3px] light:ring-white" />
                     </motion.div>
                     <h2 className="mt-4 flex max-w-full items-center justify-center gap-1.5 text-[24px] font-bold leading-tight">
                       <span className="truncate">{displayName}</span>
                       {(p.isVerified || p.badges.includes("VERIFIED")) && <BadgeCheck className="h-6 w-6 shrink-0 fill-brand-500 text-black" />}
                     </h2>
-                    {p.companyName && p.companyName !== p.name && <p className="mt-0.5 text-[14px] text-white/60">{p.name}</p>}
-                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-white/55">
+                    {p.companyName && p.companyName !== p.name && <p className="mt-0.5 text-[14px] text-white/60 light:text-black/60">{p.name}</p>}
+                    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-white/55 light:text-black/55">
                       {p.username && <span>@{p.username}</span>}
                       <TierMark tier={p.tier} />
                     </div>
-                    {status && <p className={cn("mt-1 text-[13px]", presence?.online ? "text-[#22C55E]" : "text-white/45")}>{status}</p>}
+                    {status && <p className={cn("mt-1 text-[13px]", presence?.online ? "text-[#22C55E]" : "text-white/45 light:text-black/45")}>{status}</p>}
 
                     {/* Quick actions */}
                     <div className="mt-5 grid w-full max-w-sm grid-cols-4 gap-2">
@@ -252,7 +252,7 @@ export function ChatProfilePanel({
                   </motion.div>
 
                   {/* Info card */}
-                  <section className="mx-4 mt-5 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
+                  <section className="mx-4 mt-5 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e] light:divide-black/[0.06] light:bg-white">
                     {p.bio && <InfoRow label="Bio" value={p.bio} multiline />}
                     {p.username && <InfoRow icon={AtSign} label="Username" value={`@${p.username}`} />}
                     {p.location && <InfoRow icon={MapPin} label="Location" value={p.location} />}
@@ -280,13 +280,13 @@ export function ChatProfilePanel({
                   </section>
 
                   {p.badges.length > 0 && (
-                    <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4">
-                      <p className="text-[12px] font-semibold text-white/40">Badges</p>
+                    <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4 light:bg-white">
+                      <p className="text-[12px] font-semibold text-white/40 light:text-black/40">Badges</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {p.badges.map((b) => {
                           const Icon = BADGE_ICON[b];
                           return (
-                            <span key={b} className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-[13px] font-medium">
+                            <span key={b} className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-[13px] font-medium light:bg-black/[0.04]">
                               <Icon className="h-4 w-4 text-brand-400" /> {BADGE_LABEL[b]}
                             </span>
                           );
@@ -296,11 +296,11 @@ export function ChatProfilePanel({
                   )}
 
                   {p.services.length > 0 && (
-                    <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4">
-                      <p className="text-[12px] font-semibold text-white/40">Services</p>
+                    <section className="mx-4 mt-3 rounded-2xl bg-[#1c1c1e] p-4 light:bg-white">
+                      <p className="text-[12px] font-semibold text-white/40 light:text-black/40">Services</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {p.services.map((s) => (
-                          <span key={s} className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[12px] text-white/80">
+                          <span key={s} className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[12px] text-white/80 light:bg-black/[0.04] light:text-black/80">
                             {s}
                           </span>
                         ))}
@@ -309,17 +309,17 @@ export function ChatProfilePanel({
                   )}
 
                   {data!.commonCommunities.length > 0 && (
-                    <section className="mx-4 mt-3 overflow-hidden rounded-2xl bg-[#1c1c1e]">
-                      <p className="px-4 pt-4 text-[12px] font-semibold text-white/40">
+                    <section className="mx-4 mt-3 overflow-hidden rounded-2xl bg-[#1c1c1e] light:bg-white">
+                      <p className="px-4 pt-4 text-[12px] font-semibold text-white/40 light:text-black/40">
                         {data!.commonCommunities.length} communit{data!.commonCommunities.length === 1 ? "y" : "ies"} in common
                       </p>
                       {data!.commonCommunities.map((c) => (
-                        <Link key={c.id} href={`/communities/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-white/5">
+                        <Link key={c.id} href={`/communities/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-white/5 light:active:bg-black/[0.03]">
                           {c.coverImage ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={c.coverImage} alt="" className="h-9 w-9 rounded-full object-cover" />
                           ) : (
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm">{c.name[0]}</span>
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm light:bg-black/[0.06]">{c.name[0]}</span>
                           )}
                           <span className="truncate text-[15px]">{c.name}</span>
                         </Link>
@@ -328,8 +328,8 @@ export function ChatProfilePanel({
                   )}
 
                   {/* Shared content tabs */}
-                  <div className="sticky top-0 z-10 mt-5 bg-black/90 backdrop-blur-xl">
-                    <div role="tablist" className="relative mx-4 grid grid-cols-3 rounded-xl bg-[#1c1c1e] p-1">
+                  <div className="sticky top-0 z-10 mt-5 bg-black/90 light:bg-neutral-50/90 backdrop-blur-xl">
+                    <div role="tablist" className="relative mx-4 grid grid-cols-3 rounded-xl bg-[#1c1c1e] p-1 light:bg-white">
                       {tabs.map((t) => (
                         <button
                           key={t.id}
@@ -342,12 +342,12 @@ export function ChatProfilePanel({
                           {tab === t.id && (
                             <motion.span
                               layoutId="chat-profile-tab"
-                              className="absolute inset-0 -z-10 rounded-lg bg-[#3a3a3c]"
+                              className="absolute inset-0 -z-10 rounded-lg bg-[#3a3a3c] light:bg-neutral-100"
                               transition={{ type: "spring", stiffness: 500, damping: 38 }}
                             />
                           )}
-                          <span className={tab === t.id ? "text-white" : "text-white/55"}>{t.label}</span>
-                          {t.count > 0 && <span className="text-[11px] text-white/40">{t.count}</span>}
+                          <span className={tab === t.id ? "text-white light:text-neutral-900" : "text-white/55 light:text-black/55"}>{t.label}</span>
+                          {t.count > 0 && <span className="text-[11px] text-white/40 light:text-black/40">{t.count}</span>}
                         </button>
                       ))}
                     </div>
@@ -372,13 +372,13 @@ export function ChatProfilePanel({
                                   key={m.id}
                                   type="button"
                                   onClick={() => setViewerIndex(i)}
-                                  className="relative aspect-square overflow-hidden bg-[#1c1c1e]"
+                                  className="relative aspect-square overflow-hidden bg-[#1c1c1e] light:bg-white"
                                 >
                                   {m.contentType.startsWith("video/") ? (
                                     <>
                                       <video src={`${m.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                                       <span className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60">
-                                        <Play className="ml-px h-3 w-3 fill-white text-white" />
+                                        <Play className="ml-px h-3 w-3 fill-white text-white light:fill-neutral-900 light:text-neutral-900" />
                                       </span>
                                     </>
                                   ) : (
@@ -394,20 +394,20 @@ export function ChatProfilePanel({
                           (data!.files.length === 0 ? (
                             <Empty icon={FileText} text="No files shared yet" />
                           ) : (
-                            <ul className="mx-4 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
+                            <ul className="mx-4 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e] light:divide-black/[0.06] light:bg-white">
                               {data!.files.map((f) => (
                                 <li key={f.id}>
-                                  <a href={f.url} target="_blank" rel="noreferrer noopener" className="flex items-center gap-3 px-4 py-3 active:bg-white/5">
+                                  <a href={f.url} target="_blank" rel="noreferrer noopener" className="flex items-center gap-3 px-4 py-3 active:bg-white/5 light:active:bg-black/[0.03]">
                                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF453A] text-[10px] font-bold text-white">
                                       {f.contentType === "application/pdf" ? "PDF" : <FileText className="h-5 w-5" />}
                                     </span>
                                     <span className="min-w-0 flex-1">
                                       <span className="block truncate text-[15px]">{f.name}</span>
-                                      <span className="block text-[12px] text-white/45">
+                                      <span className="block text-[12px] text-white/45 light:text-black/45">
                                         {new Date(f.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                                       </span>
                                     </span>
-                                    <ExternalLink className="h-4 w-4 text-white/40" />
+                                    <ExternalLink className="h-4 w-4 text-white/40 light:text-black/40" />
                                   </a>
                                 </li>
                               ))}
@@ -418,17 +418,17 @@ export function ChatProfilePanel({
                           (data!.links.length === 0 ? (
                             <Empty icon={Link2} text="No links shared yet" />
                           ) : (
-                            <ul className="mx-4 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e]">
+                            <ul className="mx-4 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e] light:divide-black/[0.06] light:bg-white">
                               {data!.links.map((l) => (
                                 <li key={l.id} className="flex items-start gap-3 px-4 py-3">
-                                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[16px] font-bold uppercase text-white/80">
+                                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[16px] font-bold uppercase text-white/80 light:bg-black/[0.06] light:text-black/80">
                                     {l.host[0]}
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <a href={l.url} target="_blank" rel="noreferrer noopener" className="block truncate text-[15px] font-medium text-[#64A8FF]">
                                       {l.host}
                                     </a>
-                                    <span className="block truncate text-[12px] text-white/45">{l.url}</span>
+                                    <span className="block truncate text-[12px] text-white/45 light:text-black/45">{l.url}</span>
                                     {onJumpToMessage && (
                                       <button
                                         type="button"
@@ -436,7 +436,7 @@ export function ChatProfilePanel({
                                           onClose();
                                           setTimeout(() => onJumpToMessage(l.messageId), 350);
                                         }}
-                                        className="mt-1 text-[12px] font-medium text-white/60"
+                                        className="mt-1 text-[12px] font-medium text-white/60 light:text-black/60"
                                       >
                                         Show in chat
                                       </button>
@@ -478,7 +478,7 @@ function QuickAction({
 }) {
   const cls = cn(
     "flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[12px] font-medium transition-transform active:scale-95",
-    active ? "bg-brand-600/20 text-[#64A8FF]" : "bg-[#1c1c1e] text-white",
+    active ? "bg-brand-600/20 text-[#64A8FF]" : "bg-[#1c1c1e] text-white light:bg-white light:text-neutral-900",
   );
   const body = (
     <>
@@ -514,20 +514,20 @@ function InfoRow({
 }) {
   const content = (
     <div className="flex items-start gap-3 px-4 py-3">
-      {Icon && <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-white/45" />}
+      {Icon && <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-white/45 light:text-black/45" />}
       <div className="min-w-0 flex-1">
         <p className={cn("text-[15px] [overflow-wrap:anywhere]", multiline ? "whitespace-pre-wrap" : "truncate", href && "text-[#64A8FF]")}>{value}</p>
-        <p className="mt-0.5 text-[12px] text-white/40">{label}</p>
+        <p className="mt-0.5 text-[12px] text-white/40 light:text-black/40">{label}</p>
       </div>
     </div>
   );
   if (!href) return content;
   return internal ? (
-    <Link href={href} className="block active:bg-white/5">
+    <Link href={href} className="block active:bg-white/5 light:active:bg-black/[0.03]">
       {content}
     </Link>
   ) : (
-    <a href={href} target="_blank" rel="noreferrer noopener" className="block active:bg-white/5">
+    <a href={href} target="_blank" rel="noreferrer noopener" className="block active:bg-white/5 light:active:bg-black/[0.03]">
       {content}
     </a>
   );
@@ -535,8 +535,8 @@ function InfoRow({
 
 function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
-    <div className="flex flex-col items-center py-16 text-white/40">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.06]">
+    <div className="flex flex-col items-center py-16 text-white/40 light:text-black/40">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/[0.06] light:bg-black/[0.04]">
         <Icon className="h-7 w-7" />
       </span>
       <p className="mt-3 text-[14px]">{text}</p>

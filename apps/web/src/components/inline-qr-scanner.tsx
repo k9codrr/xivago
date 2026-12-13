@@ -71,7 +71,7 @@ export function InlineQrScanner({ onClose, className }: InlineQrScannerProps) {
   const guideInset = `${((1 - SCAN_FRACTION) / 2) * 100}%`;
 
   return (
-    <div ref={frameRef} className={cn("relative overflow-hidden bg-black", className)}>
+    <div ref={frameRef} className={cn("relative overflow-hidden bg-black light:bg-neutral-50", className)}>
       <div
         ref={readerRef}
         id={READER_ELEMENT_ID}
@@ -83,10 +83,10 @@ export function InlineQrScanner({ onClose, className }: InlineQrScannerProps) {
 
       {/* Scan-area corners */}
       <span className="pointer-events-none absolute" style={{ inset: guideInset }}>
-        <span className="absolute left-0 top-0 h-5 w-5 rounded-tl-[6px] border-l-2 border-t-2 border-white" />
-        <span className="absolute right-0 top-0 h-5 w-5 rounded-tr-[6px] border-r-2 border-t-2 border-white" />
-        <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-[6px] border-b-2 border-l-2 border-white" />
-        <span className="absolute bottom-0 right-0 h-5 w-5 rounded-br-[6px] border-b-2 border-r-2 border-white" />
+        <span className="absolute left-0 top-0 h-5 w-5 rounded-tl-[6px] border-l-2 border-t-2 border-white light:border-neutral-900" />
+        <span className="absolute right-0 top-0 h-5 w-5 rounded-tr-[6px] border-r-2 border-t-2 border-white light:border-neutral-900" />
+        <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-[6px] border-b-2 border-l-2 border-white light:border-neutral-900" />
+        <span className="absolute bottom-0 right-0 h-5 w-5 rounded-br-[6px] border-b-2 border-r-2 border-white light:border-neutral-900" />
       </span>
 
       <button
@@ -106,7 +106,7 @@ export function InlineQrScanner({ onClose, className }: InlineQrScannerProps) {
           aria-label={torchOn ? "Turn flash off" : "Turn flash on"}
           className={cn(
             "grid h-9 w-9 place-items-center rounded-full backdrop-blur transition-colors disabled:opacity-40",
-            torchOn ? "bg-white text-black" : "bg-white/20 text-white",
+            torchOn ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/20 text-white light:bg-black/[0.12] light:text-neutral-900",
           )}
         >
           {torchOn ? <Flashlight className="h-[18px] w-[18px]" /> : <FlashlightOff className="h-[18px] w-[18px]" />}
@@ -116,7 +116,7 @@ export function InlineQrScanner({ onClose, className }: InlineQrScannerProps) {
           onClick={() => fileInputRef.current?.click()}
           disabled={scanningFile}
           aria-label="Scan QR from an image"
-          className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-white backdrop-blur disabled:opacity-60"
+          className="grid h-9 w-9 place-items-center rounded-full bg-white/20 text-white backdrop-blur disabled:opacity-60 light:bg-black/[0.12] light:text-neutral-900"
         >
           {scanningFile ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <ImageUp className="h-[18px] w-[18px]" />}
         </button>

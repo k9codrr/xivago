@@ -120,7 +120,7 @@ export function MicButton({
       aria-label={listening ? "Stop voice input" : `Speak your message (${lang === "hi-IN" ? "Hindi" : "English"})`}
       className={cn(
         "grid size-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50",
-        listening ? "bg-red-500 text-white" : "text-neutral-200 hover:bg-white/10",
+        listening ? "bg-red-500 text-white" : "text-neutral-200 hover:bg-white/10 light:text-neutral-800 light:hover:bg-black/[0.06]",
       )}
     >
       {listening ? <Square className="size-4 fill-current" aria-hidden /> : <Mic className="size-5" aria-hidden />}

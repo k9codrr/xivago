@@ -42,7 +42,7 @@ export function WelcomeIntro({
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to xivago"
-      className="fixed inset-0 z-[90] flex flex-col bg-black text-white"
+      className="fixed inset-0 z-[90] flex flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -60,7 +60,7 @@ export function WelcomeIntro({
                 onClick={() => go(n)}
                 className={cn(
                   "h-[3px] flex-1 rounded-full transition-colors",
-                  n <= i ? "bg-white" : "bg-white/15",
+                  n <= i ? "bg-white light:bg-neutral-900" : "bg-white/15 light:bg-black/[0.09]",
                 )}
               />
             ))}
@@ -68,7 +68,7 @@ export function WelcomeIntro({
           <button
             type="button"
             onClick={onClose}
-            className="px-1 text-[15px] text-neutral-400 active:opacity-60"
+            className="px-1 text-[15px] text-neutral-400 active:opacity-60 light:text-neutral-500"
           >
             Skip
           </button>
@@ -89,7 +89,7 @@ export function WelcomeIntro({
             className="flex flex-1 flex-col justify-center"
           >
             {i === 0 && (
-              <p className="mb-3 text-center text-[13px] text-neutral-400">
+              <p className="mb-3 text-center text-[13px] text-neutral-400 light:text-neutral-500">
                 Welcome to xivago{firstName ? `, ${firstName}` : ""}
               </p>
             )}
@@ -97,7 +97,7 @@ export function WelcomeIntro({
             <h2 className="mt-7 text-center text-[26px] font-bold leading-tight tracking-[-0.02em]">
               {slide.title}
             </h2>
-            <p className="mx-auto mt-2.5 max-w-[320px] text-center text-[15px] leading-relaxed text-neutral-400">
+            <p className="mx-auto mt-2.5 max-w-[320px] text-center text-[15px] leading-relaxed text-neutral-400 light:text-neutral-500">
               {slide.body}
             </p>
           </motion.div>
@@ -116,7 +116,7 @@ export function WelcomeIntro({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-11 w-full text-[15px] text-neutral-400 active:opacity-60"
+                className="h-11 w-full text-[15px] text-neutral-400 active:opacity-60 light:text-neutral-500"
               >
                 I&apos;ll explore on my own
               </button>
@@ -130,7 +130,7 @@ export function WelcomeIntro({
               >
                 Next
               </button>
-              <p className="h-11 text-center text-[12.5px] leading-[44px] text-neutral-600">
+              <p className="h-11 text-center text-[12.5px] leading-[44px] text-neutral-600 light:text-neutral-400">
                 {i + 1} of {INTRO_SLIDES.length}
               </p>
             </>

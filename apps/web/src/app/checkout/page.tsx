@@ -66,7 +66,7 @@ export default function CheckoutPage() {
 
 function WalletLoading() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-black text-neutral-500">
+    <main className="flex min-h-dvh items-center justify-center bg-black text-neutral-500 light:bg-neutral-50">
       <Loader2 className="h-5 w-5 animate-spin" />
     </main>
   );
@@ -163,12 +163,12 @@ function CheckoutWallet() {
   const cardSuffix = profile.id.slice(-4).toUpperCase();
 
   return (
-    <main className="min-h-dvh bg-black px-4 pb-28 pt-[max(env(safe-area-inset-top),1.25rem)] text-white">
+    <main className="min-h-dvh bg-black px-4 pb-28 pt-[max(env(safe-area-inset-top),1.25rem)] text-white light:bg-neutral-50 light:text-neutral-900">
       {/* ── Header ── */}
       <header className="flex items-center gap-3">
         <Link
           href="/profile"
-          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold text-black"
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold text-black light:bg-neutral-900 light:text-white"
         >
           {profile.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -179,7 +179,7 @@ function CheckoutWallet() {
         </Link>
         <Link
           href="/search"
-          className="flex h-11 flex-1 items-center gap-2.5 rounded-xl bg-[#1c1c1e] px-3.5 text-[15px] text-neutral-500"
+          className="flex h-11 flex-1 items-center gap-2.5 rounded-xl bg-[#1c1c1e] px-3.5 text-[15px] text-neutral-500 light:bg-white"
         >
           <Search className="h-[18px] w-[18px]" /> Search
         </Link>
@@ -192,12 +192,12 @@ function CheckoutWallet() {
       </header>
 
       {/* ── Wallet card ── */}
-      <section className="relative mt-7 overflow-hidden rounded-[22px] bg-gradient-to-br from-[#262626] via-[#2c2c2c] to-[#454545] p-5">
+      <section className="relative mt-7 overflow-hidden rounded-[22px] bg-gradient-to-br from-[#262626] via-[#2c2c2c] to-[#454545] p-5 light:from-white light:via-white">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_45%,rgba(255,255,255,0.06)_60%,transparent_75%)]" />
         <div className="relative flex items-start justify-between">
           <div>
             <p className="text-[15px] font-semibold">Wallet</p>
-            <p className="mt-2 text-[22px] font-medium text-neutral-400">{profile.name}</p>
+            <p className="mt-2 text-[22px] font-medium text-neutral-400 light:text-neutral-500">{profile.name}</p>
           </div>
           <button type="button" aria-label="Add credits" onClick={() => setTopUpOpen(true)} className="-mr-1 p-1">
             <Plus className="h-6 w-6" />
@@ -207,9 +207,9 @@ function CheckoutWallet() {
           <div>
             <p className="text-[32px] font-bold leading-none tracking-tight">
               {profile.creditBalance.toLocaleString("en-IN")}
-              <span className="ml-1.5 text-base font-semibold text-neutral-400">credits</span>
+              <span className="ml-1.5 text-base font-semibold text-neutral-400 light:text-neutral-500">credits</span>
             </p>
-            <p className="mt-2 text-[15px] text-neutral-400">1 Credit = ₹1</p>
+            <p className="mt-2 text-[15px] text-neutral-400 light:text-neutral-500">1 Credit = ₹1</p>
           </div>
           <div className="flex flex-col items-end gap-2.5">
             <span className="flex">
@@ -225,9 +225,9 @@ function CheckoutWallet() {
 
       {/* ── Spending / Received ── */}
       <section className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-[22px] bg-[#1c1c1e] p-4">
+        <div className="rounded-[22px] bg-[#1c1c1e] p-4 light:bg-white">
           <p className="text-[15px] font-semibold">Spending</p>
-          <p className="mt-0.5 text-[14px] text-neutral-400">
+          <p className="mt-0.5 text-[14px] text-neutral-400 light:text-neutral-500">
             {spentTotal > 0 ? `${spentTotal.toLocaleString("en-IN")} in ${monthName}` : `Spent in ${monthName}`}
           </p>
           <div className="mt-4 flex h-6 gap-1">
@@ -241,12 +241,12 @@ function CheckoutWallet() {
                 />
               ))
             ) : (
-              <span className="flex-1 rounded-full bg-neutral-800" />
+              <span className="flex-1 rounded-full bg-neutral-800 light:bg-neutral-100" />
             )}
           </div>
         </div>
 
-        <div className="rounded-[22px] bg-[#1c1c1e] p-4">
+        <div className="rounded-[22px] bg-[#1c1c1e] p-4 light:bg-white">
           <p className="text-[15px] font-semibold">Received</p>
           <div className="mt-[30px] flex">
             {wallet.received.length === 0 ? (
@@ -256,7 +256,7 @@ function CheckoutWallet() {
                 <span
                   key={r.key}
                   title={r.type === "PURCHASE" ? "Top-up" : "Grant"}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-xs font-bold text-black"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-xs font-bold text-black light:bg-neutral-900 light:text-white"
                 >
                   {r.type === "PURCHASE" ? (
                     <CreditCard className="h-4 w-4" />
@@ -277,7 +277,7 @@ function CheckoutWallet() {
             type="button"
             aria-label="Scan QR"
             onClick={() => setScannerOpen(true)}
-            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[#1c1c1e]"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[#1c1c1e] light:bg-white"
           >
             <ScanQrCode className="h-6 w-6" />
           </button>
@@ -285,13 +285,13 @@ function CheckoutWallet() {
             type="button"
             aria-label="Add credits"
             onClick={() => setTopUpOpen(true)}
-            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[#1c1c1e]"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-[#1c1c1e] light:bg-white"
           >
             <Plus className="h-6 w-6" />
           </button>
         </div>
-        <Link href="/explore" className="flex flex-1 flex-col justify-between rounded-[22px] bg-[#1c1c1e] p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2c2c2e]">
+        <Link href="/explore" className="flex flex-1 flex-col justify-between rounded-[22px] bg-[#1c1c1e] p-4 light:bg-white">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2c2c2e] light:bg-neutral-100">
             <LayoutGrid className="h-5 w-5" />
           </span>
           <span className="text-[15px] font-medium">Explore requests</span>
@@ -299,15 +299,15 @@ function CheckoutWallet() {
       </section>
 
       {/* ── PRO plan ── */}
-      <section className="relative mt-3 overflow-hidden rounded-[22px] bg-[#1c1c1e] p-4">
-        <div className="pointer-events-none absolute -right-3 top-1/2 h-32 w-32 -translate-y-1/2 rounded-full border border-neutral-700/70 shadow-[inset_0_0_24px_rgba(255,255,255,0.06)]" />
+      <section className="relative mt-3 overflow-hidden rounded-[22px] bg-[#1c1c1e] p-4 light:bg-white">
+        <div className="pointer-events-none absolute -right-3 top-1/2 h-32 w-32 -translate-y-1/2 rounded-full border border-neutral-700/70 shadow-[inset_0_0_24px_rgba(255,255,255,0.06)] light:border-neutral-300/70" />
         <div className="pointer-events-none absolute bottom-3 right-2 h-10 w-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,#6b6b6b,#0a0a0a_70%)]" />
 
         <div className="relative max-w-[66%]">
           <p className="flex items-center gap-1.5 text-[15px] font-semibold">
             <Zap className="h-4 w-4 fill-amber-400 text-amber-400" /> xivago PRO
           </p>
-          <p className="mt-2 text-[14px] leading-snug text-neutral-400">
+          <p className="mt-2 text-[14px] leading-snug text-neutral-400 light:text-neutral-500">
             {isPro
               ? profile.subscription?.currentPeriodEnd
                 ? `You're on PRO. Renews ${new Date(profile.subscription.currentPeriodEnd).toLocaleDateString("en-IN", { dateStyle: "medium" })}.`
@@ -320,7 +320,7 @@ function CheckoutWallet() {
             type="button"
             onClick={isPro ? handleCancel : handleSubscribe}
             disabled={busy}
-            className="mt-4 flex items-center gap-1.5 rounded-lg bg-[#2c2c2e] px-2.5 py-1.5 text-[13px] font-medium disabled:opacity-50"
+            className="mt-4 flex items-center gap-1.5 rounded-lg bg-[#2c2c2e] px-2.5 py-1.5 text-[13px] font-medium disabled:opacity-50 light:bg-neutral-100"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {isPro ? "Cancel subscription" : "Subscribe"}

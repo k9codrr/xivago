@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { HouseIcon, CompassIcon, GalleryHorizontalIcon, UserRoundIcon } from "@animateicons/react/lucide";
 import { SendIcon } from "@animateicons/react/huge";
 import { useSwitchTab, type TabRoute } from "@/components/tab-navigation";
-import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { useNavStyle } from "@/lib/nav-style";
 import { Glass, type GlassOptics } from "@samasante/liquid-glass";
 import { ChatFilled, ExploreFilled, FeedFilled, HomeFilled, ProfileFilled } from "@/components/nav-filled-icons";
@@ -77,9 +76,10 @@ const NAV_ITEMS: NavItem[] = [
 const GLASS_NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: HouseIcon, filledIcon: HomeFilled },
   { href: "/forum", label: "Feed", icon: GalleryHorizontalIcon, filledIcon: FeedFilled },
-  { href: PROFILE_HREF, label: "Profile", icon: UserRoundIcon, filledIcon: ProfileFilled },
   { href: "/explore", label: "Explore", icon: CompassIcon, filledIcon: ExploreFilled },
   { href: "/chats", label: "Chat", icon: SendIcon, filledIcon: ChatFilled },
+  { href: PROFILE_HREF, label: "Profile", icon: UserRoundIcon, filledIcon: ProfileFilled },
+
 ];
 
 const ITEM_WIDTH = 64;
@@ -333,8 +333,8 @@ function ModernBottomNav({ activeIndex: routeIndex }: { activeIndex: number }) {
                   className={cn(
                     "relative z-10 flex items-center justify-center rounded-full transition-colors duration-200",
                     active
-                      ? "h-[52px] w-[52px] bg-white text-[#111] shadow-md"
-                      : "h-[38px] w-[38px] bg-[#222] text-neutral-300",
+                      ? "h-[52px] w-[52px] bg-white text-[#111] shadow-md light:bg-neutral-900 light:text-white"
+                      : "h-[38px] w-[38px] bg-[#222] text-neutral-300 light:bg-neutral-100 light:text-neutral-700",
                     // Feed only: thick ring with a gap around the white circle
                     active &&
                       isFeed &&
@@ -477,8 +477,8 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
         <Glass
           radius={29}
           optics={IOS26_NAV_OPTICS}
-          className="h-[58px] w-full rounded-full shadow-[0_18px_44px_-10px_rgb(0_0_0/0.7)] ring-1 ring-inset ring-white/[0.09]"
-          style={{ background: "rgba(255, 255, 255, 0.08)" }}
+          className="h-[58px] w-full rounded-full shadow-[0_18px_44px_-10px_rgb(0_0_0/0.7)] light:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)] ring-1 ring-inset ring-white/[0.09] light:ring-black/[0.09]"
+          style={{ background: "var(--nav-glass-bg)" }}
         >
           <div role="tablist" className="relative grid h-full grid-cols-5" style={{ padding: BAR_PADDING }}>
             {/* Resting selection: soft frosted pill under the icon */}
@@ -491,7 +491,7 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
               transition={SELECT_SPRING}
             >
               <motion.div
-                className="h-full w-full rounded-full bg-white/[0.16]"
+                className="h-full w-full rounded-full bg-white/[0.16] light:bg-black/10"
                 initial={false}
                 animate={{ ...morphScale, opacity: morphing ? 0 : 1 }}
                 transition={MORPH_SPRING}
@@ -506,7 +506,7 @@ function GlassBottomNav({ activeIndex }: { activeIndex: number }) {
                   className={cn(
                     "relative grid place-items-center transition-colors duration-200",
                     "h-6 w-6",
-                    active ? "text-white" : "text-white/70",
+                    active ? "text-white light:text-neutral-900" : "text-white/70 light:text-black/70",
                   )}
                   whileTap={{ scale: 0.86 }}
                   transition={{ type: "spring", stiffness: 600, damping: 30 }}

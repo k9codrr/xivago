@@ -26,7 +26,7 @@ const VARIANTS = Array.from({ length: CATEGORY_ICON_VARIANTS }, (_, i) => i);
 
 function StylePreview({ style }: { style: CategoryIconStyle }) {
   return (
-    <div className="grid aspect-square w-full grid-cols-2 place-items-center gap-1 rounded-[12px] bg-[#0b0b0d] p-2 ring-1 ring-white/[0.06]">
+    <div className="grid aspect-square w-full grid-cols-2 place-items-center gap-1 rounded-[12px] bg-[#0b0b0d] p-2 ring-1 ring-white/[0.06] light:bg-neutral-50 light:ring-black/[0.06]">
       {PREVIEW_CATEGORIES.map((id) => (
         <CategoryIcon key={id} categoryId={id} style={style} className={style === "lucide" ? "h-[60%] w-[60%]" : "h-full w-full"} />
       ))}
@@ -136,10 +136,10 @@ export function CategoryIconsPicker({
                           onChange({ ...value, picks: { ...picks, [cat.id]: v } });
                         }}
                         className={cn(
-                          "flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[16px] bg-[#0b0b0d] transition-all",
+                          "flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[16px] bg-[#0b0b0d] transition-all light:bg-neutral-50",
                           selected
                             ? "ring-[2.5px] ring-brand-500 ring-offset-2 ring-offset-white dark:ring-offset-black"
-                            : "opacity-80 ring-1 ring-white/[0.06] hover:opacity-100",
+                            : "opacity-80 ring-1 ring-white/[0.06] hover:opacity-100 light:ring-black/[0.06]",
                         )}
                       >
                         <CategoryIcon

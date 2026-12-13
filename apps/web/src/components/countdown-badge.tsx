@@ -34,10 +34,10 @@ export function CountdownBadge({ timelineEnd }: { timelineEnd: string | Date }) 
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
         isExpired
-          ? "bg-neutral-100 text-neutral-400"
+          ? "bg-neutral-100 text-neutral-400 light:text-neutral-500"
           : isUrgent
             ? "bg-red-100 text-red-600"
-            : "bg-neutral-100 text-neutral-600",
+            : "bg-neutral-100 text-neutral-600 light:text-neutral-400",
       )}
     >
       <Clock className="h-3 w-3" />

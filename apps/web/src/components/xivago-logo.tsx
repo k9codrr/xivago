@@ -421,7 +421,7 @@ export function XivagoMark({ size = 28, className }: { size?: number; className?
       height={size}
       role="img"
       aria-label="xivago"
-      className={cn("block text-white", className)}
+      className={cn("block text-white light:text-neutral-900", className)}
     >
       <path d={X_PATH + RING_PATH} fillRule="evenodd" fill="currentColor" />
     </svg>

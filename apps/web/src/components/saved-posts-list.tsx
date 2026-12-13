@@ -57,7 +57,7 @@ export function SavedPostsList({ onCollect }: { onCollect?: (postId: string) => 
   }
   if (!posts) {
     return (
-      <div className="flex justify-center py-16 text-neutral-400">
+      <div className="flex justify-center py-16 text-neutral-400 light:text-neutral-500">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -67,7 +67,7 @@ export function SavedPostsList({ onCollect }: { onCollect?: (postId: string) => 
       <div className="card-shell flex flex-col items-center gap-3 p-10 text-center">
         <Bookmark className="h-10 w-10 text-neutral-300 dark:text-neutral-700" />
         <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">No saved posts yet</p>
-        <p className="text-xs text-neutral-400">Tap the bookmark on any feed post to keep it here.</p>
+        <p className="text-xs text-neutral-400 light:text-neutral-500">Tap the bookmark on any feed post to keep it here.</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ export function SavedPostsList({ onCollect }: { onCollect?: (postId: string) => 
               type="button"
               onClick={() => onCollect(post.id)}
               aria-label="Save to collection"
-              className="absolute right-12 top-3 z-10 flex items-center gap-1 rounded-full bg-neutral-800/90 px-2.5 py-1.5 text-[12px] font-medium text-white backdrop-blur"
+              className="absolute right-12 top-3 z-10 flex items-center gap-1 rounded-full bg-neutral-800/90 px-2.5 py-1.5 text-[12px] font-medium text-white backdrop-blur light:bg-neutral-100/90 light:text-neutral-900"
             >
               <FolderPlus className="h-3.5 w-3.5" /> Collect
             </button>
@@ -98,7 +98,7 @@ export function SavedPostsList({ onCollect }: { onCollect?: (postId: string) => 
           type="button"
           onClick={loadMore}
           disabled={loadingMore}
-          className="mx-auto flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-neutral-300 disabled:opacity-60"
+          className="mx-auto flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-neutral-300 disabled:opacity-60 light:border-black/15 light:text-neutral-700"
         >
           {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
           Load more

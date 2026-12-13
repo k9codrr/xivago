@@ -78,7 +78,7 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
           className="pointer-events-none absolute inset-x-0 top-0 flex justify-center overflow-hidden transition-[height]"
           style={{ height: pullDistance }}
         >
-          <span className="flex items-center pt-2 text-neutral-400">
+          <span className="flex items-center pt-2 text-neutral-400 light:text-neutral-500">
             {refreshing ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (

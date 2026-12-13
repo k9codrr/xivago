@@ -202,7 +202,7 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
           <motion.span
             key={h.id}
             aria-hidden
-            className="pointer-events-none absolute z-30 text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+            className="pointer-events-none absolute z-30 text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] light:text-neutral-900"
             style={{ left: h.x - 44, top: h.y - 44 }}
             initial={{ scale: 0, opacity: 0, rotate: h.tilt }}
             animate={{ scale: [0, 1.25, 0.95, 1.05], opacity: [0, 1, 1, 1], y: [0, 0, 0, -10] }}
@@ -239,7 +239,7 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
               >
                 {post.sender.companyName ?? post.sender.name}
               </Link>
-              <Link href={`/forum/${post.id}`} className="shrink-0 text-sm text-neutral-400 hover:underline">
+              <Link href={`/forum/${post.id}`} className="shrink-0 text-sm text-neutral-400 hover:underline light:text-neutral-500">
                 {timeAgo(post.createdAt)}
               </Link>
                {post.community && !hideCommunity && (
@@ -264,7 +264,7 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
               href={`https://www.google.com/maps?q=${post.location.lat},${post.location.lng}`}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-1 flex items-center gap-1 text-xs text-neutral-400 hover:text-brand-600"
+              className="mt-1 flex items-center gap-1 text-xs text-neutral-400 hover:text-brand-600 light:text-neutral-500"
             >
               <MapPin className="h-3.5 w-3.5" /> Nearby
             </a>
@@ -288,7 +288,7 @@ export function ForumPostCard({ post, onUpdate, onRemove, hideCommunity }: Forum
               type="button"
               onClick={() => { void haptic("light"); router.push(`/forum/${post.id}`); }}
               aria-label="Comments"
-              className="flex items-center gap-1.5 text-neutral-400 transition-colors hover:text-brand-600"
+              className="flex items-center gap-1.5 text-neutral-400 transition-colors hover:text-brand-600 light:text-neutral-500"
             >
               <MessageCircle className="h-[18px] w-[18px]" />
               {post.commentCount > 0 && <span className="text-xs tabular-nums">{formatCount(post.commentCount)}</span>}
@@ -360,7 +360,7 @@ function TopCommentPreview({
           >
             {comment.sender.companyName ?? comment.sender.name}
           </Link>
-          <span className="shrink-0 text-xs text-neutral-400">{timeAgo(comment.createdAt)}</span>
+          <span className="shrink-0 text-xs text-neutral-400 light:text-neutral-500">{timeAgo(comment.createdAt)}</span>
         </div>
 
         <button type="button" onClick={open} className="block w-full text-left">
@@ -370,7 +370,7 @@ function TopCommentPreview({
             </p>
           )}
           {media && (
-            <span className="mt-1.5 block w-fit max-w-[180px] overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
+            <span className="mt-1.5 block w-fit max-w-[180px] overflow-hidden rounded-xl border border-white/10 bg-neutral-900 light:border-black/10 light:bg-white">
               {media.contentType.startsWith("video/") ? (
                 <video src={media.url} muted playsInline className="max-h-40 w-full object-cover" />
               ) : (
@@ -390,7 +390,7 @@ function TopCommentPreview({
               void haptic("light");
               router.push(`/forum/${comment.postId}`);
             }}
-            className="mt-1 text-[13px] font-medium text-neutral-400 hover:text-neutral-200"
+            className="mt-1 text-[13px] font-medium text-neutral-400 hover:text-neutral-200 light:text-neutral-500 light:hover:text-neutral-800"
           >
             View all {formatCount(totalComments)} replies
           </button>

@@ -87,7 +87,7 @@ export function PostCardDropdown({ demandId, onViewFull }: PostCardDropdownProps
           tap();
           setOpen(true);
         }}
-        className="flex shadow-[inset_0_-8px_10px_#ffffff1f] h-9 w-10 shrink-0 items-center justify-center border rounded-[9px] text-white/80"
+        className="flex shadow-[inset_0_-8px_10px_#ffffff1f] h-9 w-10 shrink-0 items-center justify-center border rounded-[9px] text-white/80 light:text-black/80"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
@@ -132,11 +132,11 @@ export function PostCardDropdown({ demandId, onViewFull }: PostCardDropdownProps
                         handleAction(item.id);
                       }}
                       className={cn(
-                        "flex w-full items-center gap-3.5 px-5 py-3.5 text-left text-white transition-colors active:bg-white/10",
-                        i < MENU_ITEMS.length - 1 && "border-b border-white/[0.08]",
+                        "flex w-full items-center gap-3.5 px-5 py-3.5 text-left text-white transition-colors active:bg-white/10 light:text-neutral-900 light:active:bg-black/[0.06]",
+                        i < MENU_ITEMS.length - 1 && "border-b border-white/[0.08] light:border-black/[0.08]",
                       )}
                     >
-                      <item.icon className="h-[18px] w-[18px] text-white/70" />
+                      <item.icon className="h-[18px] w-[18px] text-white/70 light:text-black/70" />
                       <span className="text-[16px] font-medium">{item.label}</span>
                     </button>
                   ))}
@@ -148,7 +148,7 @@ export function PostCardDropdown({ demandId, onViewFull }: PostCardDropdownProps
                     e.stopPropagation();
                     setOpen(false);
                   }}
-                  className="mt-2 flex w-full items-center justify-center rounded-[16px] py-3.5 text-[16px] font-semibold text-white active:opacity-70"
+                  className="mt-2 flex w-full items-center justify-center rounded-[16px] py-3.5 text-[16px] font-semibold text-white active:opacity-70 light:text-neutral-900"
                   style={{
                     background:
                       "linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.06) 100%), rgb(28 28 30 / 0.80)",

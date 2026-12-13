@@ -80,7 +80,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
   return (
     <div className={cn(isPage ? "contents" : "mt-0 border-t border-neutral-100 px-1 pt-3 dark:border-neutral-800/70")}>
       {comments === null && (
-        <div className="flex justify-center py-3 text-neutral-400">
+        <div className="flex justify-center py-3 text-neutral-400 light:text-neutral-500">
           <Loader2 className="h-4 w-4 animate-spin" />
         </div>
       )}
@@ -89,7 +89,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
         <p className="flex-1 px-4 py-10 text-center text-sm text-neutral-500">No replies yet. Be the first to reply.</p>
       )}
 
-      <div className={cn(isPage ? "flex-1 divide-y divide-neutral-800" : "space-y-4", isPage && comments?.length === 0 && "hidden")}>
+      <div className={cn(isPage ? "flex-1 divide-y divide-neutral-800 light:divide-neutral-200" : "space-y-4", isPage && comments?.length === 0 && "hidden")}>
         {comments?.map((c) => (
           <div
             key={c.id}
@@ -112,7 +112,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
                   <span className={cn("truncate font-semibold text-neutral-900 dark:text-neutral-100", isPage ? "text-[15px]" : "text-xs")}>
                     {c.sender.name}
                   </span>
-                  <span className="shrink-0 text-[11px] text-neutral-400">{timeAgo(c.createdAt)}</span>
+                  <span className="shrink-0 text-[11px] text-neutral-400 light:text-neutral-500">{timeAgo(c.createdAt)}</span>
                 </div>
                 <ReportMenu
                   canDelete={c.isMine}
@@ -128,7 +128,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
               {c.attachments && c.attachments.length > 0 && (
                 <div className={cn("mt-2 grid gap-1.5", c.attachments.length > 1 ? "grid-cols-2" : "grid-cols-1 max-w-[260px]")}>
                   {c.attachments.map((att, idx) => (
-                    <div key={idx} className="overflow-hidden rounded-xl border border-white/10 bg-neutral-900">
+                    <div key={idx} className="overflow-hidden rounded-xl border border-white/10 bg-neutral-900 light:border-black/10 light:bg-white">
                       {att.contentType.startsWith("video/") ? (
                         <video src={att.url} controls playsInline className="max-h-64 w-full object-cover" />
                       ) : (
@@ -154,7 +154,7 @@ export function CommentThread({ postId, onCountChange, layout = "inline", focusC
           onCountChange?.(1);
         }}
         // Pinned above the 80px bottom nav, like X's reply box.
-        className={isPage ? "sticky bottom-20 z-10 mt-auto border-t border-neutral-800 bg-black px-4 py-2" : "mt-4"}
+        className={isPage ? "sticky bottom-20 z-10 mt-auto border-t border-neutral-800 bg-black px-4 py-2 light:border-neutral-200 light:bg-neutral-50" : "mt-4"}
       />
     </div>
   );

@@ -32,7 +32,7 @@ interface ForumComposerProps {
   variant?: "inline" | "drawer";
 }
 
-const PLACEHOLDER = "Share a tip, question or win… Type @ to mention people or communities";
+const PLACEHOLDER = "Post a thread , Type @ to mention people or communities";
 
 const TOOL_BUTTON =
   "rounded-full p-2 text-neutral-400 transition-[color,background-color,transform] hover:bg-neutral-100 hover:text-neutral-600 active:scale-90 disabled:opacity-30 dark:hover:bg-neutral-800";
@@ -251,7 +251,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
             ) : (
               <span />
             )}
-            <button type="button" onClick={togglePoll} className="text-xs text-neutral-400 hover:text-neutral-600">
+            <button type="button" onClick={togglePoll} className="text-xs text-neutral-400 hover:text-neutral-600 light:text-neutral-500 light:hover:text-neutral-400">
               Remove poll
             </button>
           </div>
@@ -259,7 +259,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
       )}
 
       {location && (
-        <div className="mt-2 flex items-center gap-1 text-xs text-neutral-400 animate-in fade-in duration-200">
+        <div className="mt-2 flex items-center gap-1 text-xs text-neutral-400 animate-in fade-in duration-200 light:text-neutral-500">
           <MapPin className="h-3.5 w-3.5" /> Location attached
         </div>
       )}
@@ -343,7 +343,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
         <div className="mt-2 flex items-center justify-between border-t border-neutral-100 px-4 py-2 dark:border-neutral-800/70">
           {tools}
           <div className="flex items-center gap-3">
-            <span className="text-xs text-neutral-400">
+            <span className="text-xs text-neutral-400 light:text-neutral-500">
               {text.length}/{MAX_FORUM_TEXT}
             </span>
             {postButton}
@@ -363,10 +363,10 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="min-w-0 flex-1 truncate py-1.5 text-left text-[15px] text-neutral-400 transition-opacity active:opacity-60"
+            className="min-w-0 flex-1 truncate py-1.5 text-left text-[15px] text-neutral-400 transition-opacity active:opacity-60 light:text-neutral-500"
           >
             {/* An unfinished post is kept when the sheet closes */}
-            {hasDraft ? <span className="text-neutral-200">{text.trim() || "Draft"}</span> : "Share a tip, question or win…"}
+            {hasDraft ? <span className="text-neutral-200 light:text-neutral-800">{text.trim() || "Draft"}</span> : "Share a tip, question or win…"}
           </button>
           {/* Quick actions jump straight into the sheet with that tool ready */}
           <div className="flex items-center">
@@ -390,13 +390,13 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
       </div>
 
       <SnapSheet open={drawerOpen} onClose={() => setDrawerOpen(false)} label="New thread" theme={sheetStyle}>
-        <div data-swipe-zone className="flex min-h-0 flex-1 flex-col text-white">
+        <div data-swipe-zone className="flex min-h-0 flex-1 flex-col text-white light:text-neutral-900">
           {/* Header: Cancel · title · counter */}
           <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-1">
-            <button type="button" onClick={() => setDrawerOpen(false)} className="text-[15px] text-neutral-300 active:opacity-60">
+            <button type="button" onClick={() => setDrawerOpen(false)} className="text-[15px] text-neutral-300 active:opacity-60 light:text-neutral-700">
               Cancel
             </button>
-            <p className="text-[16px] font-semibold text-white">New thread</p>
+            <p className="text-[16px] font-semibold text-white light:text-neutral-900">New thread</p>
             <span
               className={cn(
                 "w-[52px] text-right text-xs tabular-nums",
@@ -408,14 +408,14 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
           </div>
 
           {/* Body: avatar + name, editor (with @ suggestions), attachments */}
-          <SheetScrollArea className="border-t border-white/[0.06] px-4 pb-4 pt-3">
+          <SheetScrollArea className="border-t border-white/[0.06] px-4 pb-4 pt-3 light:border-black/[0.06]">
             <div className="flex gap-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
               <div className="flex flex-col items-center">
                 {avatar}
-                <span className="mt-2 w-[2px] flex-1 rounded-full bg-white/10" />
+                <span className="mt-2 w-[2px] flex-1 rounded-full bg-white/10 light:bg-black/[0.06]" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-semibold text-white">{session?.user?.name ?? "You"}</p>
+                <p className="text-[14px] font-semibold text-white light:text-neutral-900">{session?.user?.name ?? "You"}</p>
                 <MentionTextarea
                   ref={editorRef}
                   value={text}
@@ -431,7 +431,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
           </SheetScrollArea>
 
           {/* Toolbar: images, poll, location, @mention, emoji · Post */}
-          <div className="flex shrink-0 items-center justify-between border-t border-white/[0.06] px-3 py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] animate-in fade-in slide-in-from-bottom-3 duration-500">
+          <div className="flex shrink-0 items-center justify-between border-t border-white/[0.06] px-3 py-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] animate-in fade-in slide-in-from-bottom-3 duration-500 light:border-black/[0.06]">
             {tools}
             {postButton}
           </div>

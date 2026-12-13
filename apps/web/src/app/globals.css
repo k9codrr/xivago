@@ -8,6 +8,12 @@
    prefers-color-scheme media query, not a manual in-app toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Light-mode overrides for screens designed dark-first. Every `light:` class is
+   added next to the original dark class and only applies in light mode, so the
+   dark theme renders exactly as designed. Anything inside a `.dark` subtree
+   stays dark even when the app is light. */
+@custom-variant light (&:where(.light, .light *):not(.dark, .dark *));
+
 @theme {
   /* Wrong T-PIN */
   --animate-pin-shake: pin-shake 0.4s ease-in-out;
@@ -101,6 +107,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Base of pinned bars that mix in a category tint (Home search bars). */
+  --bar-base: rgb(250 250 252 / 0.86);
+  /* Fill of the floating tab bar glass. */
+  --nav-glass-bg: rgb(255 255 255 / 0.62);
 }
 
 .dark {
@@ -136,6 +146,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --bar-base: rgb(11 11 12 / 0.88);
+  --nav-glass-bg: rgb(255 255 255 / 0.08);
 }
 
 html,
@@ -826,12 +838,9 @@ html {
    `position` (the drawers are `fixed`; give other hosts `relative`). */
 .liquid-glass-sheet {
   isolation: isolate;
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 60%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.02) 100%),
-    rgb(18 18 22 / 0.42);
-  -webkit-backdrop-filter: blur(40px) saturate(210%) brightness(1.08) contrast(1.04);
-  backdrop-filter: blur(40px) saturate(210%) brightness(1.08) contrast(1.04);
+  /* No background or backdrop-filter here: the sheet's <SheetGlass> layer
+     (components/ui/apple-glass.tsx) bends and frosts the page, and a blur on
+     the sheet would cut that layer off from what's behind it. */
   box-shadow:
     inset 0 1.5px 0.5px rgb(255 255 255 / 0.55),
     inset 0 -1px 1px rgb(255 255 255 / 0.08),
@@ -931,4 +940,64 @@ html[data-side-menu-open] body {
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-float { animation: none; }
+}
+
+/* Light mode: the same glass, tinted pale instead of smoked. */
+html.light .liquid-glass-sheet {
+  box-shadow:
+    inset 0 1.5px 0.5px rgb(255 255 255 / 0.9),
+    inset 0 0 24px rgb(255 255 255 / 0.2),
+    0 -18px 60px rgb(0 0 0 / 0.12);
+}
+html.light .liquid-glass-sheet::before {
+  background: linear-gradient(165deg, rgb(0 0 0 / 0.08) 0%, rgb(0 0 0 / 0.04) 40%, rgb(0 0 0 / 0.06) 100%);
+}
+
+/* Light mode: glass buttons read as frosted white with a soft hairline. */
+html.light .liquid-glass-btn:not(.dark *) {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.6));
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.9),
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 6px 18px rgb(0 0 0 / 0.08);
+}
+
+/* ── Apple-style liquid glass (components/ui/apple-glass.tsx) ──────────────
+   The lens bends, frosts and edge-lights; these set the body tint and the
+   outer shadow. In @layer components so a Tailwind bg-* on the element wins. */
+@layer components {
+  .apple-glass {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.55), 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  }
+  .apple-glass-panel {
+    background:
+      radial-gradient(120% 50% at 50% 0%, rgb(255 255 255 / 0.1), transparent 60%),
+      rgb(24 24 28 / 0.38);
+    box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.6);
+  }
+  /* Safari / Firefox: no bending, so a denser tint keeps text readable */
+  .apple-glass[data-glass-fallback] {
+    background: rgb(44 44 48 / 0.42);
+  }
+  .apple-glass-panel[data-glass-fallback] {
+    background: rgb(24 24 28 / 0.7);
+  }
+
+  html.light .apple-glass:not(.dark *) {
+    background: rgb(255 255 255 / 0.34);
+    box-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.18), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  }
+  html.light .apple-glass-panel:not(.dark *) {
+    background:
+      radial-gradient(120% 50% at 50% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+      rgb(250 250 252 / 0.45);
+    box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.22), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  }
+  html.light .apple-glass[data-glass-fallback]:not(.dark *) {
+    background: rgb(255 255 255 / 0.64);
+  }
+  html.light .apple-glass-panel[data-glass-fallback]:not(.dark *) {
+    background: rgb(250 250 252 / 0.82);
+  }
 }

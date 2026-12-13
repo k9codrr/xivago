@@ -143,7 +143,7 @@ export function DemandReportDrawer({ demandId, target, signedIn, onClose }: Dema
               placeholder="What happened? Add anything that helps us review this."
               className="mt-1.5 w-full resize-none rounded-xl border border-neutral-200 bg-transparent px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-neutral-800"
             />
-            <p className="mt-1 text-right text-[11px] text-neutral-400">{details.length}/500</p>
+            <p className="mt-1 text-right text-[11px] text-neutral-400 light:text-neutral-500">{details.length}/500</p>
 
             <Button
               className="mt-2 w-full"

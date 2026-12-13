@@ -30,7 +30,7 @@ type TabId = (typeof TABS)[number]["id"];
 export default function BookmarksPage() {
   // useSearchParams needs a Suspense boundary on a statically rendered route.
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-black" />}>
+    <Suspense fallback={<main className="min-h-dvh bg-black light:bg-neutral-50" />}>
       <Bookmarks />
     </Suspense>
   );
@@ -66,13 +66,13 @@ function Bookmarks() {
   if (collectionId) return <CollectionDetail id={collectionId} onBack={() => go("")} onChanged={load} />;
 
   return (
-    <main className="min-h-dvh bg-black px-4 pb-10 text-white">
-      <header className="sticky top-0 z-30 -mx-4 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
+    <main className="min-h-dvh bg-black px-4 pb-10 text-white light:bg-neutral-50 light:text-neutral-900">
+      <header className="sticky top-0 z-30 -mx-4 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 light:bg-neutral-50/85 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
           aria-label="Back"
-          className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -82,7 +82,7 @@ function Bookmarks() {
           whileTap={{ scale: 0.88 }}
           onClick={() => setNewOpen(true)}
           aria-label="New collection"
-          className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]"
         >
           <Plus className="h-6 w-6" />
         </motion.button>
@@ -92,8 +92,8 @@ function Bookmarks() {
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i}>
-              <div className="aspect-square animate-pulse rounded-2xl bg-white/[0.06]" />
-              <div className="mt-2 h-3 w-2/3 animate-pulse rounded-full bg-white/[0.06]" />
+              <div className="aspect-square animate-pulse rounded-2xl bg-white/[0.06] light:bg-black/[0.04]" />
+              <div className="mt-2 h-3 w-2/3 animate-pulse rounded-full bg-white/[0.06] light:bg-black/[0.04]" />
             </div>
           ))}
         </div>
@@ -109,14 +109,14 @@ function Bookmarks() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-8 rounded-2xl bg-white/[0.04] p-5 text-center ring-1 ring-white/[0.06]"
+              className="mt-8 rounded-2xl bg-white/[0.04] p-5 text-center ring-1 ring-white/[0.06] light:bg-black/[0.02] light:ring-black/[0.06]"
             >
               <p className="text-[15px] font-semibold">Organise what you save</p>
-              <p className="mt-1 text-[13px] text-white/50">Group saved requests and posts into collections — only you can see them.</p>
+              <p className="mt-1 text-[13px] text-white/50 light:text-black/50">Group saved requests and posts into collections — only you can see them.</p>
               <button
                 type="button"
                 onClick={() => setNewOpen(true)}
-                className="mt-4 rounded-full bg-white px-5 py-2 text-[14px] font-semibold text-black active:scale-95"
+                className="mt-4 rounded-full bg-white px-5 py-2 text-[14px] font-semibold text-black active:scale-95 light:bg-neutral-900 light:text-white"
               >
                 New collection
               </button>
@@ -142,23 +142,23 @@ function AllSaved({ onBack, initialTab }: { onBack: () => void; initialTab: TabI
   const [tab, setTab] = useState<TabId>(initialTab);
   const [collect, setCollect] = useState<SavedRef | null>(null);
   return (
-    <main className="min-h-dvh bg-black px-3 pb-10 text-white">
-      <header className="sticky top-0 z-30 -mx-3 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
-        <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10">
+    <main className="min-h-dvh bg-black px-3 pb-10 text-white light:bg-neutral-50 light:text-neutral-900">
+      <header className="sticky top-0 z-30 -mx-3 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 light:bg-neutral-50/85 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
+        <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="text-center text-[17px] font-semibold">All saved</h1>
       </header>
 
       <HaloTabs className="w-full gap-4" value={tab} onValueChange={(v) => setTab(v as TabId)}>
-        <HaloTabsList variant="pill" className="w-full rounded-full border border-white/[0.12] p-1 backdrop-blur-2xl">
+        <HaloTabsList variant="pill" className="w-full rounded-full border border-white/[0.12] p-1 backdrop-blur-2xl light:border-black/[0.12]">
           {TABS.map(({ id, label, icon: Icon }) => (
-            <HaloTabsTrigger key={id} value={id} className="min-h-[38px] flex-1 gap-1.5 text-[14px] font-semibold text-white/60 data-active:text-black">
+            <HaloTabsTrigger key={id} value={id} className="min-h-[38px] flex-1 gap-1.5 text-[14px] font-semibold text-white/60 data-active:text-black light:text-black/60">
               <Icon className="h-4 w-4" strokeWidth={2.4} />
               {label}
             </HaloTabsTrigger>
           ))}
-          <HaloTabsIndicator variant="pill" className="rounded-full bg-white [&>span]:hidden" />
+          <HaloTabsIndicator variant="pill" className="rounded-full bg-white [&>span]:hidden light:bg-neutral-900" />
         </HaloTabsList>
         <HaloTabsContent value="demands">
           <BookmarksList onCollect={(demandId) => setCollect({ demandId })} />
@@ -225,15 +225,15 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
   const empty = data && data.demands.length === 0 && data.posts.length === 0;
 
   return (
-    <main className="min-h-dvh bg-black px-3 pb-10 text-white">
-      <header className="sticky top-0 z-30 -mx-3 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
-        <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10">
+    <main className="min-h-dvh bg-black px-3 pb-10 text-white light:bg-neutral-50 light:text-neutral-900">
+      <header className="sticky top-0 z-30 -mx-3 grid grid-cols-[3rem_1fr_3rem] items-center bg-black/80 light:bg-neutral-50/85 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
+        <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="truncate text-center text-[17px] font-semibold">{data?.collection.name ?? ""}</h1>
         {data && (
           <div className="relative">
-            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Collection options" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10">
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Collection options" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]">
               <MoreHorizontal className="h-5 w-5" />
             </button>
             <AnimatePresence>
@@ -245,7 +245,7 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     style={{ transformOrigin: "top right" }}
-                    className="absolute right-1 top-12 z-20 w-52 overflow-hidden rounded-2xl bg-[#2a2a2e] py-1 shadow-2xl ring-1 ring-white/10"
+                    className="absolute right-1 top-12 z-20 w-52 overflow-hidden rounded-2xl bg-[#2a2a2e] py-1 shadow-2xl ring-1 ring-white/10 light:bg-neutral-100 light:ring-black/10"
                   >
                     {[
                       { label: "Add items", icon: Plus, run: () => setAddOpen(true) },
@@ -259,7 +259,7 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                           setMenuOpen(false);
                           o.run();
                         }}
-                        className={`flex h-11 w-full items-center justify-between px-4 text-[15px] active:bg-white/10 ${o.danger ? "text-[#FF453A]" : ""}`}
+                        className={`flex h-11 w-full items-center justify-between px-4 text-[15px] active:bg-white/10 light:active:bg-black/[0.06] ${o.danger ? "text-[#FF453A]" : ""}`}
                       >
                         {o.label}
                         <o.icon className="h-4 w-4" />
@@ -291,12 +291,12 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                 value={renaming}
                 maxLength={60}
                 onChange={(e) => setRenaming(e.target.value)}
-                className="h-11 min-w-0 flex-1 rounded-xl bg-[#1c1c1e] px-3 text-[16px] outline-none ring-1 ring-white/10 focus:ring-brand-500"
+                className="h-11 min-w-0 flex-1 rounded-xl bg-[#1c1c1e] px-3 text-[16px] outline-none ring-1 ring-white/10 focus:ring-brand-500 light:bg-white light:ring-black/10"
               />
               <button type="submit" className="rounded-xl bg-brand-600 px-4 text-[14px] font-semibold">
                 Save
               </button>
-              <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel" className="rounded-xl bg-white/10 px-3">
+              <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel" className="rounded-xl bg-white/10 px-3 light:bg-black/[0.06]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -304,9 +304,9 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
         )}
       </AnimatePresence>
 
-      {missing && <p className="py-16 text-center text-sm text-white/50">This collection no longer exists.</p>}
+      {missing && <p className="py-16 text-center text-sm text-white/50 light:text-black/50">This collection no longer exists.</p>}
       {!data && !missing && (
-        <div className="flex justify-center py-16 text-white/40">
+        <div className="flex justify-center py-16 text-white/40 light:text-black/40">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       )}
@@ -314,8 +314,8 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
       {empty && (
         <div className="flex flex-col items-center py-16 text-center">
           <p className="text-[17px] font-semibold">Start collecting</p>
-          <p className="mt-1 text-[14px] text-white/50">Add requests and posts you&apos;ve saved.</p>
-          <button type="button" onClick={() => setAddOpen(true)} className="mt-5 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black active:scale-95">
+          <p className="mt-1 text-[14px] text-white/50 light:text-black/50">Add requests and posts you&apos;ve saved.</p>
+          <button type="button" onClick={() => setAddOpen(true)} className="mt-5 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black active:scale-95 light:bg-neutral-900 light:text-white">
             Add items
           </button>
         </div>
@@ -330,7 +330,7 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                 type="button"
                 onClick={() => void patch({ remove: [{ postId: post.id }] }, "Removed from collection")}
                 aria-label="Remove from collection"
-                className="absolute right-12 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white backdrop-blur"
+                className="absolute right-12 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white backdrop-blur light:bg-neutral-100/90 light:text-neutral-900"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -343,7 +343,7 @@ function CollectionDetail({ id, onBack, onChanged }: { id: string; onBack: () =>
                 type="button"
                 onClick={() => void patch({ remove: [{ demandId: d.id }] }, "Removed from collection")}
                 aria-label="Remove from collection"
-                className="absolute right-3 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white backdrop-blur"
+                className="absolute right-3 top-3 z-10 rounded-full bg-neutral-800/90 p-2 text-white backdrop-blur light:bg-neutral-100/90 light:text-neutral-900"
               >
                 <X className="h-4 w-4" />
               </button>

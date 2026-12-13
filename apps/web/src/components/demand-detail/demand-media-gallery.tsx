@@ -56,7 +56,7 @@ function NavButtons({
   if (count < 2) return null;
   const base = cn(
     "absolute top-1/2 z-10 hidden -translate-y-1/2 items-center justify-center rounded-full p-2 shadow-md transition disabled:opacity-0 sm:flex",
-    dark ? "bg-white/15 text-white hover:bg-white/25" : "bg-white/90 text-neutral-800 hover:bg-white",
+    dark ? "bg-white/15 text-white hover:bg-white/25 light:bg-black/[0.09] light:text-neutral-900 light:hover:bg-black/15" : "bg-white/90 text-neutral-800 hover:bg-white light:bg-neutral-900/90 light:text-white light:hover:bg-neutral-900",
   );
   return (
     <>
@@ -89,12 +89,12 @@ function FullscreenViewer({ urls, startIndex, onClose }: { urls: string[]; start
   }, [api, onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[100] flex flex-col bg-black">
-      <div className="flex items-center justify-between px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)] text-white">
+    <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[100] flex flex-col bg-black light:bg-neutral-50">
+      <div className="flex items-center justify-between px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)] text-white light:text-neutral-900">
         <span className="text-sm font-medium tabular-nums">
           {index + 1} / {urls.length}
         </span>
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-white/10">
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-white/10 light:hover:bg-black/[0.06]">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -120,11 +120,11 @@ function FullscreenViewer({ urls, startIndex, onClose }: { urls: string[]; start
               aria-label={`Show photo ${i + 1}`}
               className={cn(
                 "h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition",
-                i === index ? "border-white" : "border-transparent opacity-60",
+                i === index ? "border-white light:border-neutral-900" : "border-transparent opacity-60",
               )}
             >
               {isVideo(url) ? (
-                <div className="flex h-full w-full items-center justify-center bg-neutral-800 text-[10px] text-white">Video</div>
+                <div className="flex h-full w-full items-center justify-center bg-neutral-800 text-[10px] text-white light:bg-neutral-100 light:text-neutral-900">Video</div>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={url} alt="" className="h-full w-full object-cover" />
@@ -158,7 +158,7 @@ export function DemandMediaGallery({ urls, overlay }: { urls: string[]; overlay?
 
   return (
     <div>
-      <div className="relative w-full overflow-hidden bg-black sm:rounded-2xl">
+      <div className="relative w-full overflow-hidden bg-black sm:rounded-2xl light:bg-neutral-50">
         {overlay}
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
@@ -183,7 +183,7 @@ export function DemandMediaGallery({ urls, overlay }: { urls: string[]; overlay?
             urls.map((url, i) => (
               <span
                 key={url}
-                className={cn("h-1.5 rounded-full bg-white transition-all", i === index ? "w-4" : "w-1.5 opacity-60")}
+                className={cn("h-1.5 rounded-full bg-white transition-all light:bg-neutral-900", i === index ? "w-4" : "w-1.5 opacity-60")}
               />
             ))}
         </div>

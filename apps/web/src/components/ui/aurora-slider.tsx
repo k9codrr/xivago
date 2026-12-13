@@ -137,7 +137,7 @@ export function AuroraSlider({
       ref={trackRef}
       data-phase={phase}
       className={cn(
-        "aurora-slider relative h-[60px] w-full select-none overflow-hidden rounded-full border border-white/10 bg-[#121214] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.45)]",
+        "aurora-slider relative h-[60px] w-full select-none overflow-hidden rounded-full border border-white/10 bg-[#121214] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_30px_rgba(0,0,0,0.45)] light:border-black/10 light:bg-white",
         disabled && "opacity-50",
         className,
       )}
@@ -178,7 +178,7 @@ export function AuroraSlider({
               )}
             </motion.span>
           ) : (
-            <span className="truncate text-[15px] font-semibold text-white">
+            <span className="truncate text-[15px] font-semibold text-white light:text-neutral-900">
               {phase === "working" ? workingLabel : doneLabel}
             </span>
           )}
@@ -208,7 +208,7 @@ export function AuroraSlider({
         whileTap={locked ? undefined : { scale: 0.97 }}
         whileHover={locked ? undefined : { filter: "brightness(1.05)" }}
         className={cn(
-          "absolute z-10 flex cursor-grab touch-none items-center justify-center rounded-full text-white shadow-[0_6px_18px_rgba(10,132,255,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] active:cursor-grabbing",
+          "absolute z-10 flex cursor-grab touch-none items-center justify-center rounded-full text-white shadow-[0_6px_18px_rgba(10,132,255,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] active:cursor-grabbing light:text-neutral-900",
           phase === "done" ? "bg-[#6a9a3a] shadow-[0_6px_18px_rgba(106,154,58,0.5)]" : "bg-brand-600",
         )}
       >

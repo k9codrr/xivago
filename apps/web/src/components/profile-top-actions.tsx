@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { ProfileQrModal } from "@/components/profile-qr-modal";
 import { Haptic } from "@/components/ui/haptic";
 import { haptic } from "@/lib/haptics";
+import { SCENE_PARAM, profileLink } from "@/lib/qr-scenes";
+import { savedScene } from "@/components/explore/qr-theme";
 
 export function ProfileBackButton() {
   const router = useRouter();
@@ -23,9 +25,11 @@ export function ProfileBackButton() {
   );
 }
 
-export function ProfileShareButton() {
+/** `selfId` is set on your own profile: the link then carries your QR scene, like the QR sheet's. */
+export function ProfileShareButton({ selfId }: { selfId?: string }) {
   async function share() {
-    const url = window.location.href;
+    const here = new URL(window.location.href);
+    const url = selfId && !here.searchParams.has(SCENE_PARAM) ? profileLink(here.origin, selfId, savedScene()) : here.href;
     try {
       if (navigator.share) {
         await navigator.share({ title: document.title, url });

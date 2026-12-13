@@ -87,7 +87,7 @@ const SAFETY_TIPS = [
 function DetailRow({ icon: Icon, label, value }: { icon: typeof Tag; label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3 py-2.5">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 light:text-neutral-500" />
       <span className="w-32 shrink-0 text-sm text-neutral-500">{label}</span>
       <span className="min-w-0 flex-1 text-sm font-medium text-neutral-900 dark:text-neutral-100">{value}</span>
     </div>
@@ -313,7 +313,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                       <p className="text-xs text-neutral-500">Member since {monthFmt.format(memberSince)}</p>
                     )}
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 light:text-neutral-500" />
                 </Link>
               )}
 
@@ -407,9 +407,9 @@ export default async function DemandDetailPage({ params }: PageProps) {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
                   >
-                    <HelpCircle className="h-4 w-4 text-neutral-400" />
+                    <HelpCircle className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                     <span className="flex-1">Chat with support on WhatsApp</span>
-                    <ChevronRight className="h-4 w-4 text-neutral-400" />
+                    <ChevronRight className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                   </a>
                 )}
                 {supportEmail && (
@@ -417,9 +417,9 @@ export default async function DemandDetailPage({ params }: PageProps) {
                     href={`mailto:${supportEmail}?subject=${supportSubject}`}
                     className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
                   >
-                    <Mail className="h-4 w-4 text-neutral-400" />
+                    <Mail className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                     <span className="flex-1">Email support</span>
-                    <ChevronRight className="h-4 w-4 text-neutral-400" />
+                    <ChevronRight className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                   </a>
                 )}
                 {!isAuthor && (
@@ -427,21 +427,21 @@ export default async function DemandDetailPage({ params }: PageProps) {
                     target="DEMAND"
                     className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm font-normal text-neutral-800 hover:bg-neutral-50 hover:no-underline dark:text-neutral-200 dark:hover:bg-neutral-900"
                   >
-                    <ShieldAlert className="h-4 w-4 text-neutral-400" />
+                    <ShieldAlert className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                     <span className="flex-1">Report a problem with this post</span>
-                    <ChevronRight className="h-4 w-4 text-neutral-400" />
+                    <ChevronRight className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                   </ReportButton>
                 )}
                 <Link
                   href="/terms"
                   className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
                 >
-                  <FileText className="h-4 w-4 text-neutral-400" />
+                  <FileText className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                   <span className="flex-1">Terms &amp; posting rules</span>
-                  <ChevronRight className="h-4 w-4 text-neutral-400" />
+                  <ChevronRight className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
                 </Link>
               </div>
-              <p className="px-5 pb-4 pt-2 text-[11px] text-neutral-400">
+              <p className="px-5 pb-4 pt-2 text-[11px] text-neutral-400 light:text-neutral-500">
                 Quote Post ID <span className="font-mono font-semibold">{postId}</span> when you contact support.
               </p>
             </section>

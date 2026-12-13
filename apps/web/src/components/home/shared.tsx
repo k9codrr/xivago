@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, MapPin, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isVideoUrl, videoThumbSrc } from "@/lib/media";
 import { haptic } from "@/lib/haptics";
 import { timeAgo } from "@/lib/time";
 import { formatBudgetRange } from "@/lib/money";
@@ -17,6 +18,7 @@ import { useCategoryIcons } from "@/lib/category-icons";
 import { ExploreMetalSvg } from "@/components/explore/explore-icon-art";
 import { CategoryIcon } from "@/components/category-icons/category-icon";
 import { alpha, tintFor, type FeatureIconName } from "@/components/home/home-theme";
+import { AppleGlass } from "@/components/ui/apple-glass";
 
 /* ───────────────────────── Scroll state ───────────────────────── */
 
@@ -107,6 +109,25 @@ export function FadeImg({ className, alt = "", ...rest }: React.ImgHTMLAttribute
   React.useEffect(() => {
     if (ref.current?.complete) setLoaded(true);
   }, []);
+  // A post whose first attachment is a video: show its first frame as the thumbnail.
+  if (typeof rest.src === "string" && isVideoUrl(rest.src)) {
+    return (
+      <video
+        src={videoThumbSrc(rest.src)}
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={alt || undefined}
+        onLoadedData={() => setLoaded(true)}
+        onError={rest.onError as unknown as React.ReactEventHandler<HTMLVideoElement>}
+        className={cn(
+          "pointer-events-none transition-[opacity,transform] duration-500 ease-[var(--ease-out-quint)]",
+          loaded ? "scale-100 opacity-100" : "scale-[1.03] opacity-0",
+          className,
+        )}
+      />
+    );
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -203,14 +224,14 @@ export function SectionTitle({
   return (
     <div className={cn("flex items-end justify-between gap-4 px-4", className)}>
       <div className="min-w-0">
-        <h2 className="text-[18px] font-semibold leading-6 tracking-[-0.015em] text-white">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-[13px] leading-5 text-white/50">{subtitle}</p>}
+        <h2 className="text-[18px] font-semibold leading-6 tracking-[-0.015em] text-white light:text-neutral-900">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[13px] leading-5 text-white/50 light:text-black/50">{subtitle}</p>}
       </div>
       {href && (
         <Link
           href={href}
           aria-label={`See all: ${title}`}
-          className="press -mr-1 flex h-8 shrink-0 items-center gap-0.5 rounded-[8px] px-2 text-[13px] font-medium text-white/60 transition-colors hover:text-white"
+          className="press -mr-1 flex h-8 shrink-0 items-center gap-0.5 rounded-[8px] px-2 text-[13px] font-medium text-white/60 transition-colors hover:text-white light:text-black/60 light:hover:text-neutral-900"
         >
           See all
           <ChevronRight className="h-4 w-4" strokeWidth={2} />
@@ -239,18 +260,20 @@ export function LiveCount({ value, label = "open", className }: { value: string;
 }
 
 /** Round chip for the category tabs: a neutral disc that lifts when selected. */
+/** Liquid-glass disc behind a category icon; the selected one is brighter. */
 export function TabImage({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
-    <span
+    <AppleGlass
+      variant="control"
+      radius={22}
+      display="grid"
       className={cn(
-        "relative grid h-11 w-11 place-items-center rounded-full ring-1 ring-inset transition-[background-color,box-shadow,transform] duration-300 ease-[var(--ease-out-quint)]",
-        active
-          ? "scale-105 bg-white/[0.16] ring-white/25 shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]"
-          : "bg-white/[0.06] ring-white/[0.08]",
+        "h-11 w-11 place-items-center rounded-full transition-[background-color,transform] duration-300 ease-[var(--ease-out-quint)]",
+        active && "scale-105 bg-white/[0.2] light:bg-white/80",
       )}
     >
       {children}
-    </span>
+    </AppleGlass>
   );
 }
 
@@ -274,9 +297,9 @@ export function BackToTopPill({ show, top }: { show: boolean; top: number | stri
               void haptic("light");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="pointer-events-auto mt-2 flex h-9 items-center gap-2 rounded-full bg-[#1c1c1f]/95 pl-1.5 pr-3.5 text-[13px] font-medium text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-inset ring-white/10 backdrop-blur-xl transition-transform active:scale-[0.97]"
+            className="pointer-events-auto mt-2 flex h-0 py-1 items-center gap-2 rounded-full bg-[#1c1c1f]/95 pl-1.5 pr-3.5 text-[13px] font-medium text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-inset ring-white/10 backdrop-blur-xl transition-transform active:scale-[0.97] light:bg-white/95 light:text-neutral-900 light:ring-black/10"
           >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.12]">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.12] light:bg-black/[0.07]">
               <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.25} />
             </span>
             Back to top
@@ -316,7 +339,7 @@ export function LocationBar({ tint, className }: { tint: string; className?: str
         type="button"
         onClick={loc.open}
         className={cn(
-          "press flex h-11 w-full items-center gap-2.5 rounded-[12px] bg-black/25 px-3 text-left ring-1 ring-inset ring-white/[0.08] backdrop-blur-md transition-colors hover:bg-black/35",
+          "press flex h-11 w-full items-center gap-2.5 rounded-[12px] bg-black/25 px-3 text-left ring-1 ring-inset ring-white/[0.08] backdrop-blur-md transition-colors hover:bg-black/35 light:bg-white/70 light:ring-black/[0.06] light:hover:bg-white",
           className,
         )}
       >
@@ -324,14 +347,14 @@ export function LocationBar({ tint, className }: { tint: string; className?: str
           className="grid h-6 w-6 shrink-0 place-items-center rounded-full transition-[background-color] duration-700"
           style={{ backgroundColor: alpha(tint, 0.22) }}
         >
-          <MapPin className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+          <MapPin className="h-3.5 w-3.5 text-white light:text-neutral-900" strokeWidth={2} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-[13px] text-white/60">
-          Posts near <span className="font-medium text-white">{loc.name}</span>
-          {loc.saved?.secondary ? <span className="text-white/45"> · {loc.saved.secondary}</span> : null}
+        <span className="min-w-0 flex-1 truncate text-[13px] text-white/60 light:text-black/60">
+          Posts near <span className="font-medium text-white light:text-neutral-900">{loc.name}</span>
+          {loc.saved?.secondary ? <span className="text-white/45 light:text-black/45"> · {loc.saved.secondary}</span> : null}
         </span>
-        <span className="shrink-0 text-[12px] font-medium text-white/50">Change</span>
-        <ChevronDown className="-ml-1 h-4 w-4 shrink-0 text-white/45" strokeWidth={2} />
+        <span className="shrink-0 text-[12px] font-medium text-white/50 light:text-black/50">Change</span>
+        <ChevronDown className="-ml-1 h-4 w-4 shrink-0 text-white/45 light:text-black/45" strokeWidth={2} />
       </button>
       {loc.picker}
     </>
@@ -352,7 +375,7 @@ export function FreshPostCard({ post, className }: { post: StorefrontPost; class
     <Link href={`/demands/${post.id}`} className={cn("press group block w-[140px] shrink-0 snap-start", className)}>
       <div className="relative">
         <div
-          className="relative aspect-square overflow-hidden rounded-[16px] ring-1 ring-inset ring-white/[0.08]"
+          className="relative aspect-square overflow-hidden rounded-[16px] ring-1 ring-inset ring-white/[0.08] light:ring-black/[0.08]"
           style={{ backgroundColor: alpha(tint, 0.12) }}
         >
           <FadeImg src={post.image} className="absolute inset-0 h-full w-full object-cover" />
@@ -361,20 +384,20 @@ export function FreshPostCard({ post, className }: { post: StorefrontPost; class
             {typeLabel(post)}
           </span>
         </div>
-        <span className="absolute -bottom-3 right-2 flex h-7 items-center rounded-[8px] bg-[#f4f4f5] px-3 text-[12px] font-semibold text-neutral-900 shadow-[0_6px_14px_-6px_rgb(0_0_0/0.9)] transition-colors group-hover:bg-white">
+        <span className="absolute -bottom-3 right-2 flex h-7 items-center rounded-[8px] bg-[#f4f4f5] px-3 text-[12px] font-semibold text-neutral-900 shadow-[0_6px_14px_-6px_rgb(0_0_0/0.9)] transition-colors group-hover:bg-white light:bg-neutral-900 light:text-white light:shadow-[0_6px_14px_-6px_rgb(0_0_0/0.4)] light:group-hover:bg-neutral-700">
           View
         </span>
       </div>
       <div className="mt-4 px-0.5">
-        <p className="text-[15px] font-semibold leading-5 tabular-nums tracking-[-0.01em] text-white">{budget ?? "Open budget"}</p>
+        <p className="text-[15px] font-semibold leading-5 tabular-nums tracking-[-0.01em] text-white light:text-neutral-900">{budget ?? "Open budget"}</p>
         {post.subCategoryName && (
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] leading-4 text-white/60">
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] leading-4 text-white/60 light:text-black/60">
             <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: tint }} />
             <span className="truncate">{post.subCategoryName}</span>
           </p>
         )}
-        <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-white/80">{post.summary}</p>
-        <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] leading-4 text-white/45">
+        <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-white/80 light:text-black/80">{post.summary}</p>
+        <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] leading-4 text-white/45 light:text-black/45">
           <Clock className="h-3 w-3 shrink-0" strokeWidth={2} />
           <span className="truncate">
             {timeAgo(post.createdAt)}
@@ -393,7 +416,7 @@ export function GridPostTile({ post }: { post: StorefrontPost }) {
   return (
     <Link href={`/demands/${post.id}`} className="press group block min-w-0">
       <div
-        className="relative aspect-square overflow-hidden rounded-[16px] ring-1 ring-inset ring-white/[0.08]"
+        className="relative aspect-square overflow-hidden rounded-[16px] ring-1 ring-inset ring-white/[0.08] light:ring-black/[0.08]"
         style={{ backgroundColor: alpha(tint, 0.14) }}
       >
         <FadeImg
@@ -401,12 +424,12 @@ export function GridPostTile({ post }: { post: StorefrontPost }) {
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-quint)] group-hover:scale-[1.03]"
         />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent" />
-        <span className="absolute bottom-2 left-2 right-2 truncate text-[12px] font-semibold tabular-nums text-white">
+        <span className="absolute bottom-2 left-2 right-2 truncate text-[12px] font-semibold tabular-nums text-white light:text-neutral-900">
           {budget ?? typeLabel(post)}
         </span>
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] text-white/80">{post.summary}</p>
-      <p className="mt-1 truncate text-[11px] leading-4 text-white/45">
+      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] text-white/80 light:text-black/80">{post.summary}</p>
+      <p className="mt-1 truncate text-[11px] leading-4 text-white/45 light:text-black/45">
         {post.subCategoryName ?? post.categoryName ?? typeLabel(post)} · {timeAgo(post.createdAt)}
       </p>
     </Link>

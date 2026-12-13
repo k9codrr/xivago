@@ -69,12 +69,12 @@ export function BoostDaysPicker({
   const endsAt = boostEndsAt(days, currentEnd ?? null);
 
   return (
-    <div className={cn("space-y-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4", className)}>
+    <div className={cn("space-y-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4 light:border-black/10 light:bg-black/[0.03]", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-neutral-400">
+        <p className="text-xs font-semibold text-neutral-400 light:text-neutral-500">
           {mode === "extend" ? "Extend by" : "Featured for"}
         </p>
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-neutral-400 light:text-neutral-500">
           <span className="font-semibold text-amber-400">{pricePerDay} credits</span> / day
         </p>
       </div>
@@ -85,13 +85,13 @@ export function BoostDaysPicker({
           aria-label="One day less"
           onClick={() => set(days - 1)}
           disabled={days <= minDays}
-          className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 disabled:opacity-30"
+          className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 disabled:opacity-30 light:bg-black/5 light:text-neutral-900"
         >
           <Minus className="h-4 w-4" />
         </button>
         <div className="text-center" aria-live="polite">
-          <p className="text-2xl font-bold tabular-nums text-white">
-            {days} <span className="text-base font-semibold text-neutral-400">day{days === 1 ? "" : "s"}</span>
+          <p className="text-2xl font-bold tabular-nums text-white light:text-neutral-900">
+            {days} <span className="text-base font-semibold text-neutral-400 light:text-neutral-500">day{days === 1 ? "" : "s"}</span>
           </p>
           <p className="text-[11px] text-neutral-500">
             Min {minDays} · Max {maxDays} days
@@ -102,7 +102,7 @@ export function BoostDaysPicker({
           aria-label="One day more"
           onClick={() => set(days + 1)}
           disabled={days >= maxDays}
-          className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 disabled:opacity-30"
+          className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 disabled:opacity-30 light:bg-black/5 light:text-neutral-900"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -116,7 +116,7 @@ export function BoostDaysPicker({
             onClick={() => set(d)}
             className={cn(
               "rounded-full px-3 py-1 text-xs font-semibold transition",
-              d === days ? "bg-white text-black" : "bg-white/[0.08] text-neutral-300 hover:bg-white/[0.14]",
+              d === days ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.08] text-neutral-300 hover:bg-white/[0.14] light:bg-black/5 light:text-neutral-700 light:hover:bg-black/[0.08]",
             )}
           >
             {d} days
@@ -124,8 +124,8 @@ export function BoostDaysPicker({
         ))}
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-        <span className="text-neutral-400">
+      <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs light:border-black/10">
+        <span className="text-neutral-400 light:text-neutral-500">
           {pricePerDay} × {days} days
           <span className="block text-[11px] text-neutral-500">
             Until {endsAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}

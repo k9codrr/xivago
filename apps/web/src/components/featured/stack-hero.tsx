@@ -206,7 +206,7 @@ export function StackHero({ slides }: { slides: HeroSlideData[] }) {
             draggedRef.current = false;
           }
         }}
-        className="relative h-[480px] touch-pan-y select-none outline-none focus-visible:rounded-[30px] focus-visible:ring-2 focus-visible:ring-white/50"
+        className="relative h-[480px] touch-pan-y select-none outline-none focus-visible:rounded-[30px] focus-visible:ring-2 focus-visible:ring-white/50 light:focus-visible:ring-black/20"
       >
         {depths.map((d) => {
           const abs = pos + d;
@@ -249,7 +249,7 @@ function StackCard({
 }) {
   const tabIndex = interactive ? undefined : -1;
   const shell =
-    "relative h-full w-full overflow-hidden rounded-[28px] bg-[#1C1C1E] text-white shadow-[0_24px_50px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.07)]";
+    "relative h-full w-full overflow-hidden rounded-[28px] bg-[#1C1C1E] text-white shadow-[0_24px_50px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.07)] light:bg-white light:text-neutral-900";
 
   if (slide.kind === "promo") {
     return (
@@ -265,7 +265,7 @@ function StackCard({
               <br />
               request here
             </h2>
-            <p className="mt-2 text-[15px] text-white/65">Every provider in its category · 5 days</p>
+            <p className="mt-2 text-[15px] text-white/65 light:text-black/65">Every provider in its category · 5 days</p>
             <div className="mt-5 flex items-center gap-3">
               <Link
                 href="/featured"
@@ -324,16 +324,16 @@ function StackCard({
             {d.summary}
           </h2>
           {meta.length > 0 && (
-            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[15px] font-medium text-white/60">
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[15px] font-medium text-white/60 light:text-black/60">
               {meta.map((m, i) => (
                 <span key={i} className="inline-flex items-center gap-2">
-                  {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-white/50" />}
+                  {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-white/50 light:bg-neutral-900/50" />}
                   {m}
                 </span>
               ))}
             </p>
           )}
-          <p className="mt-2 flex items-center gap-2 text-[16px] font-semibold text-white/90">
+          <p className="mt-2 flex items-center gap-2 text-[16px] font-semibold text-white/90 light:text-black/90">
             <span className="grid h-6 w-6 place-items-center rounded-[7px] bg-gradient-to-b from-[#5E8BFF] to-[#5E5CE6]">
               <MapPin className="h-3.5 w-3.5" />
             </span>
@@ -376,7 +376,7 @@ function StackCard({
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className={cn("inline-flex w-fit items-center gap-2 rounded-[14px] px-3.5 py-2 text-[15px] font-semibold text-white", GLASS_PILL)}>
+    <span className={cn("inline-flex w-fit items-center gap-2 rounded-[14px] px-3.5 py-2 text-[15px] font-semibold text-white light:text-neutral-900", GLASS_PILL)}>
       <Star className="h-4 w-4 text-[#FF9F0A]" fill="currentColor" />
       {children}
     </span>

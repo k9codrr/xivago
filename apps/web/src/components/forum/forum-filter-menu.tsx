@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export type ForumSort = "new" | "hot";
 
 const ITEM =
-  "flex cursor-pointer items-center justify-between gap-6 rounded-lg px-3 py-2.5 text-sm text-neutral-100 outline-none data-[highlighted]:bg-white/10";
+  "flex cursor-pointer items-center justify-between gap-6 rounded-lg px-3 py-2.5 text-sm text-neutral-100 outline-none data-[highlighted]:bg-white/10 light:text-neutral-900 light:data-[highlighted]:bg-black/[0.06]";
 
 /**
  * New and Hot are two orderings of one feed, so picking one replaces the other.
@@ -32,17 +32,17 @@ export function ForumFilterMenu({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Filter posts: ${label}`}
-        className="flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-700 outline-none data-[state=open]:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:data-[state=open]:bg-neutral-800"
+        className="flex items-center justify-center gap-1.5 rounded-full border border-neutral-200  h-12 w-12 text-xs font-semibold text-neutral-700 outline-none data-[state=open]:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:data-[state=open]:bg-neutral-800"
       >
-        <ListFilter className="h-3.5 w-3.5" />
-        {label}
-        <ChevronDown className="h-3.5 w-3.5 text-neutral-400" />
+        <ListFilter className="size-5" />
+        {/* {label} */}
+        {/* <ChevronDown className="h-3.5 w-3.5 text-neutral-400 light:text-neutral-500" /> */}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="start"
           sideOffset={6}
-          className="z-[60] min-w-44 rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-xl"
+          className="z-[60] min-w-44 rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-xl light:border-black/10 light:bg-white"
         >
           {(["new", "hot"] as const).map((option) => (
             <DropdownMenu.CheckboxItem
@@ -59,7 +59,7 @@ export function ForumFilterMenu({
               </DropdownMenu.ItemIndicator>
             </DropdownMenu.CheckboxItem>
           ))}
-          <DropdownMenu.Separator className="my-1 h-px bg-white/10" />
+          <DropdownMenu.Separator className="my-1 h-px bg-white/10 light:bg-black/[0.06]" />
           <DropdownMenu.CheckboxItem
             checked={nearMe}
             onSelect={(e) => e.preventDefault()}

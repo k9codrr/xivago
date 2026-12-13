@@ -87,7 +87,7 @@ const NOTIFICATION_VISUALS: Record<string, Visual> = {
   post_mention: { icon: AtSign, tint: "text-sky-300", bg: "bg-sky-500" },
   offer_interest: { icon: Hand, tint: "text-orange-300", bg: "bg-orange-500" },
 };
-const DEFAULT_VISUAL: Visual = { icon: History, tint: "text-white/70", bg: "bg-neutral-600" };
+const DEFAULT_VISUAL: Visual = { icon: History, tint: "text-white/70 light:text-black/70", bg: "bg-neutral-600 light:bg-neutral-300" };
 
 const ACTIVITY_VISUALS: Record<ActivityItem["kind"], Visual> = {
   credit: { icon: Wallet, tint: "text-emerald-300", bg: "bg-emerald-500/15" },
@@ -152,12 +152,12 @@ function Avatar({ person, size = 44 }: { person: Person; size?: number }) {
     <img
       src={person.avatarUrl}
       alt=""
-      className="shrink-0 rounded-full object-cover ring-1 ring-white/10"
+      className="shrink-0 rounded-full object-cover ring-1 ring-white/10 light:ring-black/10"
       style={{ width: size, height: size }}
     />
   ) : (
     <span
-      className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-neutral-600 to-neutral-800 font-semibold text-white ring-1 ring-white/10"
+      className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-neutral-600 to-neutral-800 font-semibold text-white ring-1 ring-white/10 light:from-neutral-300 light:to-neutral-100"
       style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {initial}
@@ -256,7 +256,7 @@ function NotificationsTab({ onUnreadChange }: { onUnreadChange: (n: number) => v
     <div className="pb-6">
       {groups.map(([section, rows]) => (
         <section key={section} className="mt-4">
-          <h2 className="px-4 pb-1.5 text-[15px] font-semibold text-white">{section}</h2>
+          <h2 className="px-4 pb-1.5 text-[15px] font-semibold text-white light:text-neutral-900">{section}</h2>
           <ul>
             {rows.map((n) => {
               const visual = NOTIFICATION_VISUALS[n.type] ?? DEFAULT_VISUAL;
@@ -268,7 +268,7 @@ function NotificationsTab({ onUnreadChange }: { onUnreadChange: (n: number) => v
                     type="button"
                     onClick={() => n.url && router.push(n.url)}
                     className={cn(
-                      "flex w-full items-start gap-3 px-4 py-3 text-left transition active:bg-white/[0.06]",
+                      "flex w-full items-start gap-3 px-4 py-3 text-left transition active:bg-white/[0.06] light:active:bg-black/[0.04]",
                       fresh && "bg-blue-500/[0.07]",
                     )}
                   >
@@ -276,27 +276,27 @@ function NotificationsTab({ onUnreadChange }: { onUnreadChange: (n: number) => v
                       {n.actor ? (
                         <Avatar person={n.actor} />
                       ) : (
-                        <span className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.07] ring-1 ring-white/10">
+                        <span className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.07] ring-1 ring-white/10 light:bg-black/[0.04] light:ring-black/10">
                           <Icon className={cn("h-5 w-5", visual.tint)} />
                         </span>
                       )}
                       {n.actor && (
                         <span
                           className={cn(
-                            "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full ring-2 ring-[#0a0a0a]",
+                            "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full ring-2 ring-[#0a0a0a] light:ring-neutral-200",
                             visual.bg,
                           )}
                         >
-                          <Icon className="h-2.5 w-2.5 text-white" strokeWidth={2.6} />
+                          <Icon className="h-2.5 w-2.5 text-white light:text-neutral-900" strokeWidth={2.6} />
                         </span>
                       )}
                     </span>
 
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] leading-snug text-white/90">
-                        <span className="font-semibold text-white">{n.title}</span>{" "}
-                        <span className="text-white/70">{n.body}</span>{" "}
-                        <time className="whitespace-nowrap text-white/40" dateTime={n.createdAt} title={fullTime(n.createdAt)}>
+                      <span className="block text-[14px] leading-snug text-white/90 light:text-black/90">
+                        <span className="font-semibold text-white light:text-neutral-900">{n.title}</span>{" "}
+                        <span className="text-white/70 light:text-black/70">{n.body}</span>{" "}
+                        <time className="whitespace-nowrap text-white/40 light:text-black/40" dateTime={n.createdAt} title={fullTime(n.createdAt)}>
                           · {timeAgo(n.createdAt)}
                         </time>
                       </span>
@@ -375,11 +375,11 @@ function YourActivityTab() {
   return (
     <div className="pb-6">
       {/* Wallet summary */}
-      <section className="mx-4 mt-4 rounded-[20px] border border-white/10 bg-gradient-to-br from-[#10261d] to-[#0b1220] p-4">
+      <section className="mx-4 mt-4 rounded-[20px] border border-white/10 bg-gradient-to-br from-[#10261d] to-[#0b1220] p-4 light:border-black/[0.05] light:from-emerald-50 light:to-sky-50">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[12px] text-white/50">Credit balance</p>
-            <p className="mt-0.5 text-[28px] font-bold leading-tight text-white">
+            <p className="text-[12px] text-white/50 light:text-black/50">Credit balance</p>
+            <p className="mt-0.5 text-[28px] font-bold leading-tight text-white light:text-neutral-900">
               {balance == null ? "—" : balance.toLocaleString("en-IN")}
             </p>
           </div>
@@ -394,12 +394,12 @@ function YourActivityTab() {
           <span className="rounded-full bg-red-500/15 px-2.5 py-1 text-red-300">
             −{spent.toLocaleString("en-IN")} out
           </span>
-          <span className="ml-auto self-center text-white/40">loaded history</span>
+          <span className="ml-auto self-center text-white/40 light:text-black/40">loaded history</span>
         </div>
         <div className="mt-3 flex gap-2">
           <Link
             href="/spends"
-            className="flex-1 rounded-full bg-white/10 py-2 text-center text-[13px] font-medium text-white active:bg-white/15"
+            className="flex-1 rounded-full bg-white/10 py-2 text-center text-[13px] font-medium text-white active:bg-white/15 light:bg-black/[0.06] light:text-neutral-900 light:active:bg-black/[0.09]"
           >
             Spends
           </Link>
@@ -415,7 +415,7 @@ function YourActivityTab() {
             onClick={() => setFilter(f.key)}
             className={cn(
               "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition",
-              filter === f.key ? "bg-white text-black" : "bg-white/[0.08] text-white/75 active:bg-white/15",
+              filter === f.key ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.08] text-white/75 active:bg-white/15 light:bg-black/5 light:text-black/75 light:active:bg-black/[0.09]",
             )}
           >
             {f.label}
@@ -434,8 +434,8 @@ function YourActivityTab() {
       ) : (
         groupBy(visible, (i) => sectionOf(i.createdAt)).map(([section, rows]) => (
           <section key={section} className="mt-5">
-            <h2 className="px-4 pb-1 text-[15px] font-semibold text-white">{section}</h2>
-            <ol className="relative ml-[37px] border-l border-white/10">
+            <h2 className="px-4 pb-1 text-[15px] font-semibold text-white light:text-neutral-900">{section}</h2>
+            <ol className="relative ml-[37px] border-l border-white/10 light:border-black/10">
               {rows.map((item) => {
                 const v = ACTIVITY_VISUALS[item.kind];
                 const Icon = v.icon;
@@ -446,24 +446,24 @@ function YourActivityTab() {
                       type="button"
                       disabled={!item.url}
                       onClick={() => item.url && router.push(item.url)}
-                      className="flex w-full items-start gap-3 py-2.5 pl-6 pr-4 text-left transition enabled:active:bg-white/[0.05]"
+                      className="flex w-full items-start gap-3 py-2.5 pl-6 pr-4 text-left transition enabled:active:bg-white/[0.05] light:enabled:active:bg-black/[0.03]"
                     >
                       <span
                         className={cn(
-                          "absolute -left-[17px] top-2.5 grid h-[34px] w-[34px] place-items-center rounded-full ring-4 ring-[#0a0a0a]",
+                          "absolute -left-[17px] top-2.5 grid h-[34px] w-[34px] place-items-center rounded-full ring-4 ring-[#0a0a0a] light:ring-neutral-200",
                           v.bg,
                         )}
                       >
                         <Icon className={cn("h-4 w-4", v.tint)} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-medium leading-snug text-white">{item.title}</span>
+                        <span className="block text-[14px] font-medium leading-snug text-white light:text-neutral-900">{item.title}</span>
                         {item.detail && (
-                          <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-white/55">
+                          <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-white/55 light:text-black/55">
                             {item.detail}
                           </span>
                         )}
-                        <time className="mt-0.5 block text-[12px] text-white/35" dateTime={item.createdAt}>
+                        <time className="mt-0.5 block text-[12px] text-white/35 light:text-black/35" dateTime={item.createdAt}>
                           {fullTime(item.createdAt)}
                         </time>
                       </span>
@@ -497,7 +497,7 @@ function YourActivityTab() {
 function Spinner() {
   return (
     <div className="flex justify-center py-4">
-      <Loader2 className="h-5 w-5 animate-spin text-white/40" />
+      <Loader2 className="h-5 w-5 animate-spin text-white/40 light:text-black/40" />
     </div>
   );
 }
@@ -507,10 +507,10 @@ function ListSkeleton() {
     <div className="mt-4 space-y-1 px-4" aria-busy>
       {Array.from({ length: 7 }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 py-2.5">
-          <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-white/[0.07]" />
+          <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-white/[0.07] light:bg-black/[0.04]" />
           <div className="flex-1 space-y-2">
-            <div className="h-3 w-3/4 animate-pulse rounded bg-white/[0.07]" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.05]" />
+            <div className="h-3 w-3/4 animate-pulse rounded bg-white/[0.07] light:bg-black/[0.04]" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.05] light:bg-black/[0.03]" />
           </div>
         </div>
       ))}
@@ -521,11 +521,11 @@ function ListSkeleton() {
 function EmptyState({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
     <div className="flex flex-col items-center px-10 pt-20 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-full border border-white/15">
-        <Icon className="h-7 w-7 text-white/60" />
+      <span className="grid h-16 w-16 place-items-center rounded-full border border-white/15 light:border-black/15">
+        <Icon className="h-7 w-7 text-white/60 light:text-black/60" />
       </span>
-      <p className="mt-4 text-[16px] font-semibold text-white">{title}</p>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">{text}</p>
+      <p className="mt-4 text-[16px] font-semibold text-white light:text-neutral-900">{title}</p>
+      <p className="mt-1.5 text-[13px] leading-relaxed text-white/50 light:text-black/50">{text}</p>
     </div>
   );
 }
@@ -551,15 +551,15 @@ function ActivityPageInner() {
   }
 
   return (
-    <main className="min-h-dvh bg-black">
-      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] bg-[#0a0a0a] pb-10 text-white antialiased">
-        <header className="sticky top-0 z-20 bg-[#0a0a0a]/90 backdrop-blur-xl">
+    <main className="min-h-dvh bg-black light:bg-neutral-50">
+      <div className="relative mx-auto min-h-dvh w-full max-w-[430px] bg-[#0a0a0a] pb-10 text-white antialiased light:bg-neutral-50 light:text-neutral-900">
+        <header className="sticky top-0 z-20 bg-[#0a0a0a]/90 backdrop-blur-xl light:bg-neutral-50/90">
           <div className="flex items-center gap-2 px-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
               aria-label="Back"
-              className="grid h-10 w-10 place-items-center rounded-full active:bg-white/10"
+              className="grid h-10 w-10 place-items-center rounded-full active:bg-white/10 light:active:bg-black/[0.06]"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
@@ -573,7 +573,7 @@ function ActivityPageInner() {
                   setUnread(0);
                 }}
                 aria-label="Mark all as read"
-                className="grid h-10 w-10 place-items-center rounded-full text-white/70 active:bg-white/10"
+                className="grid h-10 w-10 place-items-center rounded-full text-white/70 active:bg-white/10 light:text-black/70 light:active:bg-black/[0.06]"
               >
                 <CheckCheck className="h-5 w-5" />
               </button>
@@ -581,13 +581,13 @@ function ActivityPageInner() {
             <Link
               href="/profile/edit"
               aria-label="Notification settings"
-              className="grid h-10 w-10 place-items-center rounded-full text-white/70 active:bg-white/10"
+              className="grid h-10 w-10 place-items-center rounded-full text-white/70 active:bg-white/10 light:text-black/70 light:active:bg-black/[0.06]"
             >
               <Settings2 className="h-5 w-5" />
             </Link>
           </div>
 
-          <div role="tablist" className="mt-2 flex border-b border-white/10">
+          <div role="tablist" className="mt-2 flex border-b border-white/10 light:border-black/10">
             {(
               [
                 { key: "notifications", label: "Notifications" },
@@ -602,7 +602,7 @@ function ActivityPageInner() {
                 onClick={() => switchTab(t.key)}
                 className={cn(
                   "relative flex flex-1 items-center justify-center gap-1.5 py-3 text-[14px] font-semibold transition",
-                  tab === t.key ? "text-white" : "text-white/45",
+                  tab === t.key ? "text-white light:text-neutral-900" : "text-white/45 light:text-black/45",
                 )}
               >
                 {t.label}
@@ -611,7 +611,7 @@ function ActivityPageInner() {
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}
-                {tab === t.key && <span className="absolute inset-x-8 bottom-0 h-[2px] rounded-full bg-white" />}
+                {tab === t.key && <span className="absolute inset-x-8 bottom-0 h-[2px] rounded-full bg-white light:bg-neutral-900" />}
               </button>
             ))}
           </div>
@@ -625,7 +625,7 @@ function ActivityPageInner() {
 
 export default function ActivityPage() {
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-black" />}>
+    <Suspense fallback={<main className="min-h-dvh bg-black light:bg-neutral-50" />}>
       <ActivityPageInner />
     </Suspense>
   );

@@ -37,7 +37,7 @@ const TABS: Array<{ key: ResultType; label: string }> = [
   { key: "messages", label: "My Chats" },
 ];
 
-const ROW = "flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors active:bg-white/[0.06] hover:bg-white/[0.04]";
+const ROW = "flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors active:bg-white/[0.06] hover:bg-white/[0.04] light:active:bg-black/[0.04] light:hover:bg-black/[0.02]";
 
 /**
  * Type tabs, category chips and result lists for a search query (shared by
@@ -103,7 +103,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
             onClick={() => setType(t.key)}
             className={cn(
               "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors",
-              type === t.key ? "bg-white text-black" : "bg-white/[0.07] text-neutral-400 active:bg-white/[0.12]",
+              type === t.key ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/[0.07] text-neutral-400 active:bg-white/[0.12] light:bg-black/[0.04] light:text-neutral-500 light:active:bg-black/[0.07]",
             )}
           >
             {t.label}
@@ -123,7 +123,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
                 "shrink-0 rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
                 category === cat.id
                   ? "border-brand-500/60 bg-brand-600/15 text-[#5AB0FF]"
-                  : "border-white/[0.08] text-neutral-500",
+                  : "border-white/[0.08] text-neutral-500 light:border-black/[0.08]",
               )}
             >
               {cat.name}
@@ -132,7 +132,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
         </div>
       )}
 
-      <div className="mx-4 mt-1 border-t border-white/[0.06]" />
+      <div className="mx-4 mt-1 border-t border-white/[0.06] light:border-black/[0.06]" />
 
       {loading && (
         <div className="flex justify-center py-12 text-neutral-500">
@@ -159,8 +159,8 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
               <Thumb>
                 <LayoutGrid className="h-4 w-4" />
               </Thumb>
-              <span className="min-w-0 flex-1 truncate text-[14px] text-neutral-100">{c.label}</span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-neutral-600" />
+              <span className="min-w-0 flex-1 truncate text-[14px] text-neutral-100 light:text-neutral-900">{c.label}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-neutral-600 light:text-neutral-400" />
             </Link>
           ))}
         </Section>
@@ -174,10 +174,10 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
               <img
                 src={p.avatarUrl ?? "/icons/avatar-placeholder.svg"}
                 alt={p.name}
-                className="h-10 w-10 shrink-0 rounded-full bg-neutral-800 object-cover"
+                className="h-10 w-10 shrink-0 rounded-full bg-neutral-800 object-cover light:bg-neutral-100"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold text-neutral-100">{p.companyName ?? p.name}</p>
+                <p className="truncate text-[14px] font-semibold text-neutral-100 light:text-neutral-900">{p.companyName ?? p.name}</p>
                 <p className="truncate text-[12px] text-neutral-500">{p.offers ?? p.role}</p>
               </div>
             </Link>
@@ -193,7 +193,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
                 <Megaphone className="h-4 w-4" />
               </Thumb>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[14px] text-neutral-100">{d.summary}</p>
+                <p className="line-clamp-2 text-[14px] text-neutral-100 light:text-neutral-900">{d.summary}</p>
                 {(d.budgetMin || d.budgetMax) && (
                   <p className="text-[12px] text-neutral-500">
                     {d.currency} {d.budgetMin ?? "?"}–{d.budgetMax ?? "?"}
@@ -218,7 +218,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
                 </Thumb>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold text-neutral-100">{c.name}</p>
+                <p className="truncate text-[14px] font-semibold text-neutral-100 light:text-neutral-900">{c.name}</p>
                 <p className="truncate text-[12px] text-neutral-500">@{c.slug}</p>
               </div>
             </Link>
@@ -234,7 +234,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
                 <Newspaper className="h-4 w-4" />
               </Thumb>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[14px] text-neutral-100">{p.text}</p>
+                <p className="line-clamp-2 text-[14px] text-neutral-100 light:text-neutral-900">{p.text}</p>
                 <p className="text-[12px] text-neutral-500">
                   {p.sender.name} · {timeAgo(p.createdAt)}
                 </p>
@@ -252,7 +252,7 @@ export function SearchResults({ q, onNavigate }: { q: string; onNavigate?: () =>
                 <MessageCircle className="h-4 w-4" />
               </Thumb>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[14px] text-neutral-100">{m.text}</p>
+                <p className="line-clamp-2 text-[14px] text-neutral-100 light:text-neutral-900">{m.text}</p>
                 <p className="text-[12px] text-neutral-500">{timeAgo(m.createdAt)}</p>
               </div>
             </Link>
@@ -276,7 +276,7 @@ function Thumb({ children, round }: { children: ReactNode; round?: boolean }) {
   return (
     <span
       className={cn(
-        "flex h-10 w-10 shrink-0 items-center justify-center bg-white/[0.07] text-neutral-400",
+        "flex h-10 w-10 shrink-0 items-center justify-center bg-white/[0.07] text-neutral-400 light:bg-black/[0.04] light:text-neutral-500",
         round ? "rounded-full" : "rounded-xl",
       )}
     >
@@ -288,8 +288,8 @@ function Thumb({ children, round }: { children: ReactNode; round?: boolean }) {
 function EmptyState({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
   return (
     <div className="flex flex-col items-center px-8 py-14 text-center">
-      <span className="mb-3 grid h-14 w-14 place-items-center rounded-full bg-white/[0.06] text-neutral-500">{icon}</span>
-      <p className="text-[15px] font-semibold text-neutral-200">{title}</p>
+      <span className="mb-3 grid h-14 w-14 place-items-center rounded-full bg-white/[0.06] text-neutral-500 light:bg-black/[0.04]">{icon}</span>
+      <p className="text-[15px] font-semibold text-neutral-200 light:text-neutral-800">{title}</p>
       <p className="mt-1 text-[13px] text-neutral-500">{body}</p>
     </div>
   );

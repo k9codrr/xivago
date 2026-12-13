@@ -286,13 +286,14 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Calendar, Globe, Heart, Lock, MapPin, Star } from "lucide-react";
+import { Calendar, Globe, Heart, Lock, MapPin } from "lucide-react";
 import { getPublicProfileWithSocial } from "@/lib/profile";
 import { getOptionalUser } from "@/lib/guards";
 import { FollowButton } from "@/components/follow-button";
 import { MessageButton } from "@/components/message-button";
 import { MaskedBio } from "@/components/profile-bio";
-import { CommunityHighlights, ProfileContentTabs, profileTabsFor } from "@/components/profile/profile-content";
+import { CommunityHighlights, ProfileContentTabs } from "@/components/profile/profile-content";
+import { profileTabsFor } from "@/components/profile/profile-tabs";
 import { getProfileVisibility } from "@/lib/profile-privacy-server";
 import { SuggestedUsers } from "@/components/suggested-users";
 import { ProfileBackButton, ProfileShareButton, ProfileQrButton } from "@/components/profile-top-actions";
@@ -301,26 +302,31 @@ import { getUserTrust } from "@/lib/trust";
 import { FinePrint } from "@/components/ui/fine-print";
 import { DISCLAIMERS } from "@/lib/disclaimers";
 import type { OnboardingExtras } from "@/lib/onboarding";
-import {
-  BADGE_LABEL,
-  ROLE_LABEL as TRUST_ROLE_LABEL,
-  TIER_LABEL,
-  TIER_STYLE,
-  tierFor,
-  type TrustRoleCode,
-} from "@/lib/trust-labels";
+import { TIER_LABEL, TIER_STYLE, tierFor, type TrustRoleCode } from "@/lib/trust-labels";
+import { RatingMark, RatingStars, TierMedal, TrustBadge } from "@/components/profile/trust-badges";
+import { publicEnv } from "@/lib/env";
+import { SCENE_PARAM, qrScene, sceneHero } from "@/lib/qr-scenes";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const profile = await getPublicProfileWithSocial(id, null);
   if (!profile) return { title: "Profile not found" };
+  const title = profile.companyName ? `${profile.name} · ${profile.companyName}` : profile.name;
+  const description = profile.bio?.split("\n")[0] ?? "See their profile on xivago.";
+  // Link previews (WhatsApp, iMessage, ...) show the sharer's QR theme, like a payment QR.
+  const scene = qrScene(query[SCENE_PARAM]);
+  const base = publicEnv.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
+  const image = `${base}/u/${profile.id}/preview${scene ? `?${SCENE_PARAM}=${scene.id}` : ""}`;
   return {
-    title: profile.companyName ? `${profile.name} · ${profile.companyName}` : profile.name,
-    description: profile.bio ?? undefined,
+    title,
+    description,
+    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -330,8 +336,10 @@ const ROLE_LABEL: Record<string, string> = {
   ADMIN: "Official xivago account",
 };
 
-export default async function PublicProfilePage({ params }: PageProps) {
-  const { id } = await params;
+export default async function PublicProfilePage({ params, searchParams }: PageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  // Opened from a themed QR or shared link: dress the hero in the sharer's scene.
+  const scene = qrScene(query[SCENE_PARAM]);
   const viewer = await getOptionalUser();
   const profile = await getPublicProfileWithSocial(id, viewer?.id ?? null);
   if (!profile) notFound();
@@ -371,10 +379,13 @@ export default async function PublicProfilePage({ params }: PageProps) {
   ).filter(([role, r]) => r.ratingCount > 0 || tierFor(trust.tiers, role as TrustRoleCode) !== "NEW");
 
   return (
-    <main className="dark min-h-dvh bg-[#0a0a0a] pb-24 text-white">
+    <main className="dark min-h-dvh bg-[#0a0a0a] pb-24 text-white light:bg-neutral-50 light:text-neutral-900">
       {/* ── HERO ── */}
       <div className="relative h-[56dvh] min-h-[430px] w-full overflow-hidden">
-        {profile.avatarUrl ? (
+        {scene ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={sceneHero(scene)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+        ) : profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={profile.avatarUrl}
@@ -383,7 +394,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             className="absolute inset-0 h-full w-full scale-125 object-cover opacity-95"
           />
         ) : (
-          <div className="absolute inset-0 bg-neutral-900" />
+          <div className="absolute inset-0 bg-neutral-900 light:bg-white" />
         )}
         {/* scrim: darker top for the floating bar, fades to app background at bottom */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/15 to-[#0a0a0a]" />
@@ -392,7 +403,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
         <div className="absolute inset-x-0 top-0 z-20 flex items-center px-4 pt-[max(env(safe-area-inset-top),1rem)]">
           <ProfileBackButton />
           <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-1.5">
-            <span className="max-w-[200px] truncate text-base font-semibold text-white">
+            <span className="max-w-[200px] truncate text-base font-semibold text-white light:text-neutral-900">
               {profile.name}
             </span>
             {isVerified && (
@@ -412,29 +423,39 @@ export default async function PublicProfilePage({ params }: PageProps) {
             </Link>
             )}
             {profile.isViewerSelf && <ProfileQrButton userId={profile.id} name={profile.name} />}
-            <ProfileShareButton />
+            <ProfileShareButton selfId={profile.isViewerSelf ? profile.id : undefined} />
           </div>
         </div>
 
         {/* hero bottom content */}
         <div className="absolute inset-x-0 bottom-0 z-10 p-5 pb-7">
-          <h1 className="text-4xl font-bold tracking-tight text-white">{profile.name}</h1>
-          {profile.username && <p className="mt-0.5 text-[15px] text-neutral-400">@{profile.username}</p>}
-          <p className="mt-1.5 max-w-xs text-[15px] leading-5 text-neutral-300">
+          {scene && (
+            // The scene replaces the blown-up photo, so the face moves here.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatarUrl ?? "/icons/avatar-placeholder.svg"}
+              alt=""
+              aria-hidden
+              className="mb-3 h-20 w-20 rounded-full object-cover shadow-[0_10px_30px_rgba(0,0,0,0.5)] ring-2 ring-white/80"
+            />
+          )}
+          <h1 className="text-4xl font-bold tracking-tight text-white light:text-neutral-900">{profile.name}</h1>
+          {profile.username && <p className="mt-0.5 text-[15px] text-neutral-400 light:text-neutral-500">@{profile.username}</p>}
+          <p className="mt-1.5 max-w-xs text-[15px] leading-5 text-neutral-300 light:text-neutral-700">
             {profile.companyName ?? ROLE_LABEL[profile.role] ?? profile.role}
             {profile.bio && !isLocked ? ` · ${profile.bio.split("\n")[0]}` : ""}
           </p>
 
           {/* stats (the owner can hide follower counts) */}
           {isLocked ? (
-            <p className="mt-4 flex items-center gap-1.5 text-[14px] text-neutral-300">
+            <p className="mt-4 flex items-center gap-1.5 text-[14px] text-neutral-300 light:text-neutral-700">
               <Lock className="h-4 w-4" /> Private profile
             </p>
           ) : vis.showFollowCounts && (
           <div className="mt-4 w-full flex justify-between items-center px-4 text-[15px]">
-            <span className="font-bold text-white">{profile.followingCount} <span className="font-normal text-neutral-400">following</span></span>
-            <span className="font-bold text-white">{profile.followerCount} <span className="font-normal text-neutral-400">{profile.followerCount === 1 ? "follower" : "followers"}</span></span>
-            <span className="font-bold text-white">{profile.services.length} <span className="font-normal text-neutral-400">{profile.services.length === 1 ? "offer" : "offers"}</span></span>
+            <span className="font-bold text-white light:text-neutral-900">{profile.followingCount} <span className="font-normal text-neutral-400 light:text-neutral-500">following</span></span>
+            <span className="font-bold text-white light:text-neutral-900">{profile.followerCount} <span className="font-normal text-neutral-400 light:text-neutral-500">{profile.followerCount === 1 ? "follower" : "followers"}</span></span>
+            <span className="font-bold text-white light:text-neutral-900">{profile.services.length} <span className="font-normal text-neutral-400 light:text-neutral-500">{profile.services.length === 1 ? "offer" : "offers"}</span></span>
           </div>
           )}
 
@@ -458,12 +479,12 @@ export default async function PublicProfilePage({ params }: PageProps) {
       </div>
 
       {isLocked ? (
-        <div className="mx-5 mt-6 flex flex-col items-center rounded-3xl border border-white/[0.06] bg-neutral-950/60 px-6 py-10 text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/80">
-            <Lock className="h-7 w-7 text-white" strokeWidth={1.6} />
+        <div className="mx-5 mt-6 flex flex-col items-center rounded-3xl border border-white/[0.06] bg-neutral-950/60 px-6 py-10 text-center light:border-black/[0.06] light:bg-neutral-50/60">
+          <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/80 light:border-black/20">
+            <Lock className="h-7 w-7 text-white light:text-neutral-900" strokeWidth={1.6} />
           </span>
-          <p className="mt-4 text-[17px] font-semibold text-white">This profile is private</p>
-          <p className="mt-1 text-[14px] text-neutral-400">
+          <p className="mt-4 text-[17px] font-semibold text-white light:text-neutral-900">This profile is private</p>
+          <p className="mt-1 text-[14px] text-neutral-400 light:text-neutral-500">
             {profile.name} has chosen not to show their posts, offers or activity.
           </p>
         </div>
@@ -474,18 +495,18 @@ export default async function PublicProfilePage({ params }: PageProps) {
             <div className="relative z-20 mt-4 space-y-5 px-5">
               {profile.bio && (
                 <section>
-                  <h2 className="text-lg font-bold text-white">About</h2>
+                  <h2 className="text-lg font-bold text-white light:text-neutral-900">About</h2>
                   <MaskedBio bio={profile.bio} />
                 </section>
               )}
               {profile.services.length > 0 && (
                 <section>
-                  <h2 className="mb-2.5 text-lg font-bold text-white">Services</h2>
+                  <h2 className="mb-2.5 text-lg font-bold text-white light:text-neutral-900">Services</h2>
                   <div className="no-scrollbar flex gap-2 overflow-x-auto">
                     {profile.services.map((s) => (
                       <span
                         key={s}
-                        className="shrink-0 rounded-2xl border border-white/10 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300"
+                        className="shrink-0 rounded-2xl border border-white/10 bg-neutral-900 px-3.5 py-2 text-xs font-medium text-neutral-300 light:border-black/10 light:bg-white light:text-neutral-700"
                       >
                         {s}
                       </span>
@@ -516,7 +537,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
               <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {profile.location}</span>
             )}
             {profile.website && (
-              <a href={profile.website} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 text-neutral-400 hover:text-white">
+              <a href={profile.website} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 text-neutral-400 hover:text-white light:text-neutral-500 light:hover:text-neutral-900">
                 <Globe className="h-4 w-4" /> {profile.website.replace(/^https?:\/\//, "")}
               </a>
             )}
@@ -528,51 +549,52 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
           {/* ── Rating / trust ── */}
           <div className="mt-5 px-5">
-            <div className="rounded-2xl border border-neutral-800 bg-neutral-900/50 p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
-                  <span className="text-lg font-bold text-white">
-                    {ratingSummary.overall != null ? ratingSummary.overall.toFixed(1) : "—"}
-                  </span>
-                  <span className="text-sm text-neutral-500">({ratingSummary.ratingCount} ratings)</span>
+            <div className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07] light:bg-white light:shadow-[0_1px_2px_rgb(0_0_0/0.04)] light:ring-black/[0.05]">
+              <div className="flex items-center gap-3">
+                <span className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.03em] text-white light:text-neutral-900">
+                  {ratingSummary.overall != null ? ratingSummary.overall.toFixed(1) : "—"}
+                </span>
+                <div className="min-w-0">
+                  <RatingStars value={ratingSummary.overall ?? 0} size={15} />
+                  <p className="mt-1 text-[12px] leading-none text-neutral-400 light:text-neutral-500">
+                    {ratingSummary.ratingCount > 0
+                      ? `${ratingSummary.ratingCount} ${ratingSummary.ratingCount === 1 ? "rating" : "ratings"}`
+                      : "No ratings yet"}
+                  </p>
                 </div>
-                {roleRows.length === 0 && (
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TIER_STYLE.NEW}`}>{TIER_LABEL.NEW}</span>
-                )}
+                <span className="ml-auto flex items-center gap-1.5">
+                  <RatingMark badge={ratingSummary.badge} />
+                  {roleRows.length === 0 && (
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TIER_STYLE.NEW}`}>{TIER_LABEL.NEW}</span>
+                  )}
+                </span>
               </div>
 
               {roleRows.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {roleRows.map(([role, r]) => {
-                    const tier = tierFor(trust.tiers, role);
-                    return (
-                      <div key={role} className="flex items-center justify-between text-xs">
-                        <span className="text-neutral-400">
-                          As {TRUST_ROLE_LABEL[role].toLowerCase()} ·{" "}
-                          <span className="text-neutral-200">{r.overall != null ? r.overall.toFixed(1) : "—"}</span> ({r.ratingCount})
-                        </span>
-                        <span className={`rounded-full px-2.5 py-1 font-semibold ${TIER_STYLE[tier]}`}>
-                          {TRUST_ROLE_LABEL[role]} · {TIER_LABEL[tier]}
-                        </span>
-                      </div>
-                    );
-                  })}
+                <div className="mt-3.5 space-y-2 border-t border-white/[0.06] pt-3.5 light:border-black/[0.06]">
+                  {roleRows.map(([role, r]) => (
+                    <div key={role} className="flex items-center justify-between gap-2">
+                      <TierMedal role={role} tier={tierFor(trust.tiers, role)} />
+                      <span className="flex items-center gap-1.5 text-xs text-neutral-400 light:text-neutral-500">
+                        <RatingStars value={r.overall ?? 0} size={11} />
+                        <span className="tabular-nums text-neutral-200 light:text-neutral-800">{r.overall != null ? r.overall.toFixed(1) : "—"}</span>
+                        ({r.ratingCount})
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
 
               {trust.badges.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {trust.badges.map((code) => (
-                    <span key={code} className="rounded-full border border-neutral-700 px-2.5 py-1 text-[11px] font-medium text-neutral-200">
-                      {BADGE_LABEL[code] ?? code}
-                    </span>
+                    <TrustBadge key={code} code={code} />
                   ))}
                 </div>
               )}
 
               {ratingSummary.ratingCount > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400">
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400 light:text-neutral-500">
                   <span>Responsiveness · {ratingSummary.responsiveness?.toFixed(1)}</span>
                   <span>Quality · {ratingSummary.quality?.toFixed(1)}</span>
                   <span>Timeliness · {ratingSummary.timeliness?.toFixed(1)}</span>
@@ -583,11 +605,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
               <FinePrint d={DISCLAIMERS.ratings} inset={false} className="mt-3" />
 
               {recentRatings.length > 0 && (
-                <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3">
+                <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3 light:border-neutral-200">
                   {recentRatings.map((r, i) => (
-                    <div key={i} className="text-sm text-neutral-300">
-                      <span className="font-semibold text-neutral-100">{r.rater.name}</span>{" "}
-                      <span className="text-neutral-400">{r.comment}</span>
+                    <div key={i} className="text-sm text-neutral-300 light:text-neutral-700">
+                      <span className="font-semibold text-neutral-100 light:text-neutral-900">{r.rater.name}</span>{" "}
+                      <span className="text-neutral-400 light:text-neutral-500">{r.comment}</span>
                     </div>
                   ))}
                 </div>
@@ -599,11 +621,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
           {credentials.length > 0 && (
             <section className="mt-5 px-5">
               <h2 className="mb-2 px-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-neutral-500">Credentials</h2>
-              <div className="divide-y divide-neutral-800 rounded-2xl border border-neutral-800 bg-neutral-900/50">
+              <div className="divide-y divide-neutral-800 rounded-2xl border border-neutral-800 bg-neutral-900/50 light:divide-neutral-200 light:border-neutral-200 light:bg-white/50">
                 {credentials.map((c) => (
                   <div key={c.label} className="flex items-center justify-between px-4 py-3 text-[15px]">
-                    <span className="text-neutral-300">{c.label}</span>
-                    <span className="text-white">{c.value}</span>
+                    <span className="text-neutral-300 light:text-neutral-700">{c.label}</span>
+                    <span className="text-white light:text-neutral-900">{c.value}</span>
                   </div>
                 ))}
               </div>

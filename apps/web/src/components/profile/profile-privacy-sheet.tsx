@@ -61,18 +61,18 @@ export function ProfilePrivacySheet({
     <GlassSheet open={open} onClose={onClose} title="Profile privacy">
       <div className="space-y-5 px-4 pb-4 pt-1">
         {/* Master switch */}
-        <label className="flex cursor-pointer items-center gap-3 rounded-[20px] bg-white/[0.07] p-4 ring-1 ring-white/10">
+        <label className="flex cursor-pointer items-center gap-3 rounded-[20px] bg-white/[0.07] p-4 ring-1 ring-white/10 light:bg-black/[0.04] light:ring-black/10">
           <span
             className={cn(
               "grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors",
-              locked ? "bg-white text-black" : "bg-white/10 text-white",
+              locked ? "bg-white text-black light:bg-neutral-900 light:text-white" : "bg-white/10 text-white light:bg-black/[0.06] light:text-neutral-900",
             )}
           >
             <Lock className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-semibold">Private profile</span>
-            <span className="block text-[13px] leading-snug text-white/55">
+            <span className="block text-[13px] leading-snug text-white/55 light:text-black/55">
               {locked
                 ? "Visitors only see your name and photo."
                 : "Anyone can see your profile. Choose what's shown below."}
@@ -82,20 +82,20 @@ export function ProfilePrivacySheet({
         </label>
 
         <div>
-          <p className="mb-2 px-1 text-[13px] font-medium text-white/50">Show on your public profile</p>
+          <p className="mb-2 px-1 text-[13px] font-medium text-white/50 light:text-black/50">Show on your public profile</p>
           <div
             className={cn(
-              "divide-y divide-white/[0.08] overflow-hidden rounded-[20px] bg-white/[0.07] ring-1 ring-white/10 transition-opacity",
+              "divide-y divide-white/[0.08] overflow-hidden rounded-[20px] bg-white/[0.07] ring-1 ring-white/10 transition-opacity light:divide-black/[0.08] light:bg-black/[0.04] light:ring-black/10",
               locked && "pointer-events-none opacity-40",
             )}
             aria-disabled={locked}
           >
             {SECTIONS.map(({ key, label, hint, icon: Icon }) => (
               <label key={key} className="flex cursor-pointer items-center gap-3 px-4 py-3">
-                <Icon className="h-5 w-5 shrink-0 text-white/75" strokeWidth={1.8} />
+                <Icon className="h-5 w-5 shrink-0 text-white/75 light:text-black/75" strokeWidth={1.8} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium">{label}</span>
-                  <span className="block truncate text-[12px] text-white/45">{hint}</span>
+                  <span className="block truncate text-[12px] text-white/45 light:text-black/45">{hint}</span>
                 </span>
                 <Switch
                   size="sm"
@@ -107,7 +107,7 @@ export function ProfilePrivacySheet({
               </label>
             ))}
           </div>
-          <p className="mt-2 px-1 text-[12px] leading-snug text-white/40">
+          <p className="mt-2 px-1 text-[12px] leading-snug text-white/40 light:text-black/40">
             Your responses are always private. You always see everything on your own profile.
           </p>
         </div>

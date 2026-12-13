@@ -62,7 +62,7 @@ export function Sparkles({ count = 28, seed = 0, className }: { count?: number; 
       {dots.map((d, i) => (
         <span
           key={i}
-          className="gm-sparkle absolute rounded-full bg-white"
+          className="gm-sparkle absolute rounded-full bg-white light:bg-neutral-900"
           style={
             {
               left: d.left,

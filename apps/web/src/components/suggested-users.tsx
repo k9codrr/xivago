@@ -42,7 +42,7 @@ export function SuggestedUsers({ profileId }: { profileId: string }) {
   return (
     <section>
       <div className="mb-2.5 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Suggested for you</h2>
+        <h2 className="text-lg font-bold text-white light:text-neutral-900">Suggested for you</h2>
       </div>
       <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {visible.map((u) => (
@@ -82,12 +82,12 @@ function SuggestionCard({ user, onDismiss }: { user: SuggestedUser; onDismiss: (
   }
 
   return (
-    <div className="relative flex w-[148px] shrink-0 snap-start flex-col items-center rounded-3xl border border-white/10 bg-neutral-900/70 px-3 pb-3 pt-5 text-center">
+    <div className="relative flex w-[148px] shrink-0 snap-start flex-col items-center rounded-3xl border border-white/10 bg-neutral-900/70 px-3 pb-3 pt-5 text-center light:border-black/10 light:bg-white/70">
       <button
         type="button"
         onClick={onDismiss}
         aria-label={`Hide ${user.name}`}
-        className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-neutral-500 hover:text-neutral-300"
+        className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-neutral-500 hover:text-neutral-300 light:hover:text-neutral-700"
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -95,14 +95,14 @@ function SuggestionCard({ user, onDismiss }: { user: SuggestedUser; onDismiss: (
       <Link href={`/u/${user.id}`} className="flex w-full flex-col items-center">
         {user.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.avatarUrl} alt="" loading="lazy" className="h-16 w-16 rounded-full object-cover ring-1 ring-white/10" />
+          <img src={user.avatarUrl} alt="" loading="lazy" className="h-16 w-16 rounded-full object-cover ring-1 ring-white/10 light:ring-black/10" />
         ) : (
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-neutral-800 text-xl font-bold text-neutral-200">
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-neutral-800 text-xl font-bold text-neutral-200 light:bg-neutral-100 light:text-neutral-800">
             {user.name.charAt(0).toUpperCase()}
           </span>
         )}
         <span className="mt-2.5 flex w-full items-center justify-center gap-1">
-          <span className="truncate text-sm font-semibold text-white">{user.name}</span>
+          <span className="truncate text-sm font-semibold text-white light:text-neutral-900">{user.name}</span>
           {user.isVerified && (
             <span className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full bg-mint text-[8px] font-black text-white">✓</span>
           )}
@@ -116,7 +116,7 @@ function SuggestionCard({ user, onDismiss }: { user: SuggestedUser; onDismiss: (
         disabled={busy}
         className={cn(
           "mt-3 h-8 w-full rounded-full text-xs font-semibold transition-colors disabled:opacity-60",
-          following ? "border border-white/15 text-pearl" : "bg-pearl text-slate-navy",
+          following ? "border border-white/15 text-pearl light:border-black/15" : "bg-pearl text-slate-navy",
         )}
       >
         {following ? "Following" : "Follow"}
@@ -129,11 +129,11 @@ function SuggestionSkeleton() {
   return (
     <div className="-mx-5 flex gap-3 overflow-hidden px-5" aria-hidden>
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="flex w-[148px] shrink-0 flex-col items-center rounded-3xl border border-white/5 bg-neutral-900/50 px-3 pb-3 pt-5">
-          <span className="h-16 w-16 animate-pulse rounded-full bg-neutral-800" />
-          <span className="mt-3 h-3 w-20 animate-pulse rounded bg-neutral-800" />
-          <span className="mt-2 h-2.5 w-24 animate-pulse rounded bg-neutral-800" />
-          <span className="mt-3 h-8 w-full animate-pulse rounded-full bg-neutral-800" />
+        <div key={i} className="flex w-[148px] shrink-0 flex-col items-center rounded-3xl border border-white/5 bg-neutral-900/50 px-3 pb-3 pt-5 light:border-black/5 light:bg-white/50">
+          <span className="h-16 w-16 animate-pulse rounded-full bg-neutral-800 light:bg-neutral-100" />
+          <span className="mt-3 h-3 w-20 animate-pulse rounded bg-neutral-800 light:bg-neutral-100" />
+          <span className="mt-2 h-2.5 w-24 animate-pulse rounded bg-neutral-800 light:bg-neutral-100" />
+          <span className="mt-3 h-8 w-full animate-pulse rounded-full bg-neutral-800 light:bg-neutral-100" />
         </div>
       ))}
     </div>

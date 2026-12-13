@@ -137,7 +137,7 @@ export function AddCreditsModal({
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       {/* Opens on top of the post-demand drawer (z-[60]). */}
-      <DrawerContent className="!z-[70] border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5">
+      <DrawerContent className="!z-[70] border-neutral-800 bg-[#0a0a0a] text-white max-w-md mx-auto rounded-t-3xl p-5 light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900">
         <DrawerHeader className="px-0 pt-0 text-left">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
@@ -145,23 +145,23 @@ export function AddCreditsModal({
                 <Coins className="h-5 w-5" />
               </span>
               <div>
-                <DrawerTitle className="text-lg font-bold text-white">Wallet · Top up</DrawerTitle>
-                <DrawerDescription className="text-xs text-neutral-400">
+                <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">Wallet · Top up</DrawerTitle>
+                <DrawerDescription className="text-xs text-neutral-400 light:text-neutral-500">
                   1 Credit = ₹1 · Used for posting demands & grabbing slots
                 </DrawerDescription>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white"
+              className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white light:text-neutral-500 light:hover:bg-neutral-100 light:hover:text-neutral-900"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {currentBalance != null && (
-            <div className="mt-2.5 rounded-xl border border-neutral-800 bg-neutral-900/60 p-2.5 flex items-center justify-between">
-              <span className="text-xs text-neutral-400">Current Balance:</span>
+            <div className="mt-2.5 rounded-xl border border-neutral-800 bg-neutral-900/60 p-2.5 flex items-center justify-between light:border-neutral-200 light:bg-white/60">
+              <span className="text-xs text-neutral-400 light:text-neutral-500">Current Balance:</span>
               <span className="text-sm font-bold text-amber-400 flex items-center gap-1">
                 <Coins className="h-4 w-4" /> {currentBalance} Credits
               </span>
@@ -170,7 +170,7 @@ export function AddCreditsModal({
         </DrawerHeader>
 
         <div className="space-y-3 py-2">
-          <p className="text-xs font-semibold text-neutral-400">
+          <p className="text-xs font-semibold text-neutral-400 light:text-neutral-500">
             Select Credit Pack
           </p>
 
@@ -188,8 +188,8 @@ export function AddCreditsModal({
                   className={cn(
                     "relative flex flex-col items-center justify-center gap-1 rounded-2xl border p-3.5 transition-all text-center",
                     isSelected
-                      ? "border-amber-400 bg-neutral-800 ring-2 ring-amber-400/40 shadow-lg shadow-amber-400/10"
-                      : "border-neutral-800 bg-neutral-900/70 hover:border-neutral-700"
+                      ? "border-amber-400 bg-neutral-800 ring-2 ring-amber-400/40 shadow-lg shadow-amber-400/10 light:bg-neutral-100"
+                      : "border-neutral-800 bg-neutral-900/70 hover:border-neutral-700 light:border-neutral-200 light:bg-white/70 light:hover:border-neutral-300"
                   )}
                 >
                   {pack.popular && (
@@ -197,7 +197,7 @@ export function AddCreditsModal({
                       Popular
                     </span>
                   )}
-                  <span className="text-base font-bold text-white">{pack.label}</span>
+                  <span className="text-base font-bold text-white light:text-neutral-900">{pack.label}</span>
                   <span className="text-xs font-medium text-amber-400">₹{pack.price}</span>
                 </button>
               );
@@ -212,13 +212,13 @@ export function AddCreditsModal({
               className={cn(
                 "w-full flex items-center justify-between rounded-xl border p-3 text-left transition-all",
                 isCustom
-                  ? "border-amber-400 bg-neutral-800 ring-2 ring-amber-400/40"
-                  : "border-neutral-800 bg-neutral-900/50 hover:border-neutral-700"
+                  ? "border-amber-400 bg-neutral-800 ring-2 ring-amber-400/40 light:bg-neutral-100"
+                  : "border-neutral-800 bg-neutral-900/50 hover:border-neutral-700 light:border-neutral-200 light:bg-white/50 light:hover:border-neutral-300"
               )}
             >
               <div className="flex items-center gap-2">
-                <Plus className="h-4 w-4 text-neutral-400" />
-                <span className="text-xs font-medium text-neutral-300">Custom credits</span>
+                <Plus className="h-4 w-4 text-neutral-400 light:text-neutral-500" />
+                <span className="text-xs font-medium text-neutral-300 light:text-neutral-700">Custom credits</span>
               </div>
               {isCustom ? (
                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -230,9 +230,9 @@ export function AddCreditsModal({
                     value={customInput}
                     onChange={(e) => setCustomInput(e.target.value)}
                     autoFocus
-                    className="w-24 rounded-lg bg-black px-2 py-1 text-right text-xs font-bold text-amber-400 outline-none ring-1 ring-amber-400/50"
+                    className="w-24 rounded-lg bg-black px-2 py-1 text-right text-xs font-bold text-amber-400 outline-none ring-1 ring-amber-400/50 light:bg-neutral-50"
                   />
-                  <span className="text-xs text-neutral-400">credits</span>
+                  <span className="text-xs text-neutral-400 light:text-neutral-500">credits</span>
                 </div>
               ) : (
                 <span className="text-xs text-neutral-500">Enter amount</span>
@@ -262,7 +262,7 @@ export function AddCreditsModal({
           </button>
           <p className="pt-1 text-center text-[11.5px] text-neutral-500">
             By paying you agree to the{" "}
-            <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2">Terms and Refund Policy</a>.
+            <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700">Terms and Refund Policy</a>.
           </p>
         </DrawerFooter>
       </DrawerContent>

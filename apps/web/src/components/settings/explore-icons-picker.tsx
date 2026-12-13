@@ -27,9 +27,9 @@ const PREVIEW_ICONS = ["fire", "groups", "gift", "rocket"];
 /** Mini dark card with the set's real icons in a 2x2 grid. */
 function Preview({ set, disabled }: { set: ExploreIconSet; disabled: boolean }) {
   return (
-    <div className="relative grid aspect-square w-full grid-cols-2 place-items-center gap-1 rounded-[12px] bg-[#0b0b0d] p-2 ring-1 ring-white/[0.06]">
+    <div className="relative grid aspect-square w-full grid-cols-2 place-items-center gap-1 rounded-[12px] bg-[#0b0b0d] p-2 ring-1 ring-white/[0.06] light:bg-neutral-50 light:ring-black/[0.06]">
       {disabled ? (
-        <span className="col-span-2 row-span-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+        <span className="col-span-2 row-span-2 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40 light:text-black/40">
           Coming
           <br />
           soon

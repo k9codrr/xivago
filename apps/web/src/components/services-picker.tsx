@@ -66,8 +66,8 @@ export function ServicesPicker({ value, onChange }: ServicesPickerProps) {
             className={cn(
               "rounded-full px-3 py-1 text-xs font-medium",
               activeCategory === cat
-                ? "bg-neutral-900 text-white"
-                : "bg-neutral-100 text-neutral-600",
+                ? "bg-neutral-900 text-white light:bg-white light:text-neutral-900"
+                : "bg-neutral-100 text-neutral-600 light:text-neutral-400",
             )}
           >
             {cat}
@@ -88,7 +88,7 @@ export function ServicesPicker({ value, onChange }: ServicesPickerProps) {
                 "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40",
                 selected
                   ? "border-brand-500 bg-brand-500 text-white"
-                  : "border-neutral-200 bg-white text-neutral-600 hover:border-brand-300",
+                  : "border-neutral-200 bg-white text-neutral-600 hover:border-brand-300 light:bg-neutral-900 light:text-neutral-400",
               )}
             >
               {tag}
@@ -115,12 +115,12 @@ export function ServicesPicker({ value, onChange }: ServicesPickerProps) {
           type="button"
           onClick={addCustomTag}
           disabled={!customTag.trim() || value.length >= MAX_SERVICES}
-          className="h-10 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white disabled:opacity-40"
+          className="h-10 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white disabled:opacity-40 light:bg-white light:text-neutral-900"
         >
           Add
         </button>
       </div>
-      <p className="mt-1 text-xs text-neutral-400">
+      <p className="mt-1 text-xs text-neutral-400 light:text-neutral-500">
         {value.length}/{MAX_SERVICES} services selected
       </p>
     </div>

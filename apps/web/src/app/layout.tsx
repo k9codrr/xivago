@@ -66,7 +66,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, wordmark.variable)}>
-      <body className="min-h-dvh dark">
+      <body className="min-h-dvh">
         <ThemeProvider>
           <Providers>
             <PostModalProvider>

@@ -8,7 +8,6 @@ import { signOut } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUnreadNotifications } from "@/lib/use-unread-notifications";
 import {
-  AudioLines,
   Bell,
   Bookmark,
   Coins,
@@ -18,7 +17,6 @@ import {
   HelpCircle,
   LogOut,
   Wallet,
-  Rocket,
   Settings,
   User,
   Users,
@@ -104,7 +102,7 @@ function UnreadBadge({ count, className }: { count: number; className?: string }
     <span
       aria-hidden
       className={cn(
-        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-[#FF3B30] px-[4px] text-[10px] font-bold leading-none text-white tabular-nums",
+        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-black bg-[#FF3B30] light:border-white px-[4px] text-[10px] font-bold leading-none text-white tabular-nums",
         className,
       )}
     >
@@ -273,7 +271,6 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
               <Sidebar collapsible="none" className="h-full w-full bg-transparent text-inherit">
                 {/* ── User header ── */}
                 <SidebarHeader className="flex-row items-start justify-between gap-0 px-5 pb-0 pt-[max(env(safe-area-inset-top),1.25rem)]">
-                  {/* <ThemeToggle/> */}
                   <div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -314,15 +311,18 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
                     </button>
                   </div>
 
-                  {/* Close button */}
-                  <button
-                    type="button"
-                    aria-label="Close menu"
-                    onClick={close}
-                    className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <ThemeToggle />
+                    {/* Close button */}
+                    <button
+                      type="button"
+                      aria-label="Close menu"
+                      onClick={close}
+                      className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
                 </SidebarHeader>
 
                 {/* ── Menu ── */}
@@ -429,7 +429,6 @@ export function SideMenu({ user }: { user: SideMenuUser }) {
         name={user.name}
         unreadCount={unreadCount}
       />
-          {/* <ThemeToggle /> */}
 
       {/* On <body>: the header's backdrop-filter would otherwise trap this fixed panel inside it */}
       {mounted && createPortal(drawer, document.body)}

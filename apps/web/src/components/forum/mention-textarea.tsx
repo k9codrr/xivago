@@ -198,12 +198,12 @@ export const MentionTextarea = forwardRef<MentionTextareaHandle, MentionTextarea
           role="listbox"
           aria-label="Mention someone or a community"
           className={cn(
-            "mt-1 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-200",
+            "mt-1 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-200 light:border-black/10 light:bg-white/95",
             listClassName,
           )}
         >
           {loading && suggestions.length === 0 ? (
-            <div className="flex items-center gap-2 px-4 py-3 text-[13px] text-neutral-400">
+            <div className="flex items-center gap-2 px-4 py-3 text-[13px] text-neutral-400 light:text-neutral-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Finding people and communities…
             </div>
           ) : (
@@ -227,27 +227,27 @@ export const MentionTextarea = forwardRef<MentionTextareaHandle, MentionTextarea
                     onMouseEnter={() => setHighlight(i)}
                     className={cn(
                       "flex w-full items-center gap-3 px-4 py-2 text-left transition-colors",
-                      i === highlight ? "bg-white/[0.08]" : "hover:bg-white/[0.05]",
+                      i === highlight ? "bg-white/[0.08] light:bg-black/5" : "hover:bg-white/[0.05] light:hover:bg-black/[0.03]",
                     )}
                   >
                     {s.kind === "user" ? <UserRow s={s} /> : (
                       <>
-                        <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-800 ring-1 ring-white/10">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-neutral-800 ring-1 ring-white/10 light:bg-neutral-100 light:ring-black/10">
                           {s.coverImage ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={s.coverImage} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <span className="text-[14px] font-bold text-white/80">{s.name.charAt(0).toUpperCase()}</span>
+                            <span className="text-[14px] font-bold text-white/80 light:text-black/80">{s.name.charAt(0).toUpperCase()}</span>
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[14px] font-semibold text-white">{s.name}</span>
-                          <span className="block truncate text-[12px] text-neutral-400">
+                          <span className="block truncate text-[14px] font-semibold text-white light:text-neutral-900">{s.name}</span>
+                          <span className="block truncate text-[12px] text-neutral-400 light:text-neutral-500">
                             @{s.slug} · {s.memberCount} {s.memberCount === 1 ? "member" : "members"}
                           </span>
                         </span>
                         {s.isMember ? (
-                          <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-neutral-400">
+                          <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-neutral-400 light:text-neutral-500">
                             <Check className="h-3 w-3" /> Joined
                           </span>
                         ) : (
@@ -275,19 +275,19 @@ const RELATION_LABEL: Record<NonNullable<MentionUser["relation"]>, string> = {
 function UserRow({ s }: { s: MentionUser }) {
   return (
     <>
-      <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-800 ring-1 ring-white/10">
+      <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-800 ring-1 ring-white/10 light:bg-neutral-100 light:ring-black/10">
         {s.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={s.avatarUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="text-[14px] font-bold text-white/80">{s.name.charAt(0).toUpperCase()}</span>
+          <span className="text-[14px] font-bold text-white/80 light:text-black/80">{s.name.charAt(0).toUpperCase()}</span>
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold text-white">{s.name}</span>
-        <span className="block truncate text-[12px] text-neutral-400">@{s.username}</span>
+        <span className="block truncate text-[14px] font-semibold text-white light:text-neutral-900">{s.name}</span>
+        <span className="block truncate text-[12px] text-neutral-400 light:text-neutral-500">@{s.username}</span>
       </span>
-      {s.relation && <span className="shrink-0 text-[11px] font-medium text-neutral-400">{RELATION_LABEL[s.relation]}</span>}
+      {s.relation && <span className="shrink-0 text-[11px] font-medium text-neutral-400 light:text-neutral-500">{RELATION_LABEL[s.relation]}</span>}
     </>
   );
 }

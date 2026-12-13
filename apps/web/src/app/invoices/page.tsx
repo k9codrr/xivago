@@ -31,7 +31,7 @@ export default async function InvoicesPage() {
           {invoices.map((invoice) => (
             <li key={invoice.id}>
               <Link href={`/invoices/${invoice.id}`} className="card-shell flex items-center gap-3 p-4">
-                <Receipt className="h-5 w-5 shrink-0 text-neutral-400" />
+                <Receipt className="h-5 w-5 shrink-0 text-neutral-400 light:text-neutral-500" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-1 text-sm font-medium">{invoice.title}</span>
                   <span className="mt-0.5 block text-xs text-neutral-500">

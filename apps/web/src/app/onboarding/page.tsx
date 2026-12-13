@@ -432,7 +432,7 @@ function OnboardingFlow() {
   if (!prefill) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-white dark:bg-black">
-        <Loader2 className="h-6 w-6 animate-spin text-neutral-400" aria-label="Loading" />
+        <Loader2 className="h-6 w-6 animate-spin text-neutral-400 light:text-neutral-500" aria-label="Loading" />
       </main>
     );
   }
@@ -706,7 +706,7 @@ function OnboardingFlow() {
                   <input id="ob-un" className="h-full flex-1 bg-transparent outline-none" autoCapitalize="none" autoCorrect="off"
                     spellCheck={false} maxLength={30} value={form.username}
                     onChange={(e) => set("username", e.target.value.replace(/^@/, "").toLowerCase())} />
-                  {usernameStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-neutral-400" aria-hidden />}
+                  {usernameStatus === "checking" && <Loader2 className="h-4 w-4 animate-spin text-neutral-400 light:text-neutral-500" aria-hidden />}
                 </div>
                 {usernameStatus === "ok" && form.username && !errors.username && (
                   <p className="mt-2 text-[12.5px] text-emerald-600 dark:text-emerald-400">Available. People can mention you as @{form.username}.</p>
@@ -965,7 +965,7 @@ function ChoiceCard({ selected, onClick, icon, tone, title, description, tags, c
           </span>
         )}
       </span>
-      {chevron && <ChevronRight className="mt-3 h-5 w-5 shrink-0 text-neutral-400" aria-hidden />}
+      {chevron && <ChevronRight className="mt-3 h-5 w-5 shrink-0 text-neutral-400 light:text-neutral-500" aria-hidden />}
     </button>
   );
 }
@@ -1117,7 +1117,7 @@ function SpecialityPicker({ subIds, providerIds, error, onChange }: {
             <button type="button" aria-pressed={on} onClick={() => toggleSub(sub.id)} className="flex w-full items-start gap-3 text-left">
               <span className={cn("mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border-2",
                 on ? "border-brand-600 bg-brand-600" : "border-neutral-400 dark:border-neutral-600")}>
-                {on && <Check className="h-3.5 w-3.5 text-white" aria-hidden />}
+                {on && <Check className="h-3.5 w-3.5 text-white light:text-neutral-900" aria-hidden />}
               </span>
               <span className="flex-1">
                 <span className="mb-0.5 block text-[15px] font-bold">{sub.name}</span>
@@ -1281,7 +1281,7 @@ function NextLink({ href, icon, title, description }: { href: string; icon: Reac
         <span className="block text-[15px] font-semibold">{title}</span>
         <span className="block text-[12.5px] text-neutral-500 dark:text-neutral-400">{description}</span>
       </span>
-      <ChevronRight className="h-5 w-5 text-neutral-400" aria-hidden />
+      <ChevronRight className="h-5 w-5 text-neutral-400 light:text-neutral-500" aria-hidden />
     </Link>
   );
 }

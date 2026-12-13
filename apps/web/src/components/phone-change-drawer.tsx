@@ -19,9 +19,9 @@ async function post(url: string, body: unknown) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-base outline-none focus:border-amber-400";
+  "w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-base outline-none focus:border-amber-400 light:border-neutral-200 light:bg-white";
 const primaryClass =
-  "flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98] disabled:opacity-50";
+  "flex w-full items-center justify-center rounded-2xl bg-white py-3.5 text-sm font-bold text-black active:scale-[0.98] disabled:opacity-50 light:bg-neutral-900 light:text-white";
 
 export function PhoneChangeDrawer({
   open,
@@ -79,10 +79,10 @@ export function PhoneChangeDrawer({
 
   return (
     <Drawer open={open} onOpenChange={(next) => !next && onClose()}>
-      <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] text-white">
+      <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] text-white light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900">
         <DrawerHeader className="text-left">
-          <DrawerTitle className="text-lg font-bold text-white">Verify your number</DrawerTitle>
-          <DrawerDescription className="text-neutral-400">
+          <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">Verify your number</DrawerTitle>
+          <DrawerDescription className="text-neutral-400 light:text-neutral-500">
             {sent
               ? `Enter the code we sent on WhatsApp to ${phone}.`
               : "We'll send a code on WhatsApp. This number will also be used for WhatsApp login and T-PIN resets."}
@@ -119,7 +119,7 @@ export function PhoneChangeDrawer({
               />
               {sent.tpinRequired && (
                 <div>
-                  <p className="mb-2 text-center text-sm text-neutral-400">Your current T-PIN</p>
+                  <p className="mb-2 text-center text-sm text-neutral-400 light:text-neutral-500">Your current T-PIN</p>
                   <PinInput value={tpin} onChange={setTpin} autoFocus={false} />
                 </div>
               )}

@@ -29,7 +29,7 @@ export default async function SubCategoryPage({ params }: { params: Promise<{ id
           {sub.providers.map((provider) => (
             <FlowCard key={provider.id} href={`/niche/${parent.id}/${sub.id}/${provider.id}`}>
               <p className="text-[15px] font-semibold">{provider.name}</p>
-              <ul className="mt-2 space-y-1 text-[13px] text-[#EBEBF5]/60">
+              <ul className="mt-2 space-y-1 text-[13px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
                 {provider.problems.map((problem) => (
                   <li key={problem.id} className="line-clamp-1">
                     · {problem.title}

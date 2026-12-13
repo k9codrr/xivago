@@ -67,7 +67,7 @@ export function DemandLocationMap({ lat, lng, locationLabel }: DemandLocationMap
           </div>
         )}
       </div>
-      <p className="px-4 py-2.5 text-[11px] text-neutral-400">Location is approximate to protect the poster&apos;s privacy.</p>
+      <p className="px-4 py-2.5 text-[11px] text-neutral-400 light:text-neutral-500">Location is approximate to protect the poster&apos;s privacy.</p>
     </section>
   );
 }

@@ -155,11 +155,11 @@ export function ScreenshotGuard({
         (createPortal(
           <div
             aria-hidden
-            className="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center gap-3 bg-black px-8 text-center text-white"
+            className="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center gap-3 bg-black px-8 text-center text-white light:bg-neutral-50 light:text-neutral-900"
           >
-            <EyeOff className="h-8 w-8 text-white/80" />
+            <EyeOff className="h-8 w-8 text-white/80 light:text-black/80" />
             <p className="text-base font-semibold">Screenshots are not allowed</p>
-            <p className="max-w-xs text-sm text-white/60">
+            <p className="max-w-xs text-sm text-white/60 light:text-black/60">
               This post is protected and can&apos;t be captured.
             </p>
           </div>,

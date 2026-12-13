@@ -282,7 +282,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
             ? "none"
             : `top ${morph}, left ${morph}, width ${morph}, height ${morph}, border-radius ${morph}, background-color ${DRAWER_ANIM_MS}ms ease, transform ${morph}`,
         }}
-        className="fixed z-[9991] flex flex-col overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.08]"
+        className="fixed z-[9991] flex flex-col overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.08] light:ring-black/[0.08]"
       >
         {/* ── Search bar ── */}
         <div
@@ -300,12 +300,12 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
               transition: `height ${morph}, padding ${morph}, background-color ${DRAWER_ANIM_MS}ms ease`,
             }}
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] pr-3 text-white",
-              expanded ? "bg-white/[0.08] ring-1 ring-white/[0.08] focus-within:ring-brand-500/60" : "bg-transparent",
+              "flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] pr-3 text-white light:text-neutral-900",
+              expanded ? "bg-white/[0.08] ring-1 ring-white/[0.08] focus-within:ring-brand-500/60 light:bg-black/5 light:ring-black/[0.08]" : "bg-transparent",
             )}
           >
             <Search
-              className={cn("shrink-0", expanded || !iconOnly ? "h-[18px] w-[18px] text-white/55" : "h-[20px] w-[20px] text-white")}
+              className={cn("shrink-0", expanded || !iconOnly ? "h-[18px] w-[18px] text-white/55 light:text-black/55" : "h-[20px] w-[20px] text-white light:text-neutral-900")}
               strokeWidth={2}
             />
             <input
@@ -317,7 +317,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
               autoComplete="off"
               style={{ transition: `opacity 200ms ease ${expanded ? 120 : 0}ms` }}
               className={cn(
-                "min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-white/40 outline-none",
+                "min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-white/40 outline-none light:text-neutral-900 light:placeholder:text-black/40",
                 !expanded && "opacity-0",
               )}
             />
@@ -329,7 +329,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/25 text-black"
+                className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/25 text-black light:bg-black/15"
               >
                 <X className="h-3 w-3" strokeWidth={3} />
               </button>
@@ -369,11 +369,11 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
           onTouchEnd={onDragEnd}
           onTouchCancel={onDragEnd}
           className={cn(
-            "flex shrink-0 touch-none justify-center border-t border-white/[0.06] pb-3 pt-2.5 transition-opacity",
+            "flex shrink-0 touch-none justify-center border-t border-white/[0.06] pb-3 pt-2.5 transition-opacity light:border-black/[0.06]",
             expanded ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          <span className="h-[5px] w-10 rounded-full bg-white/25" />
+          <span className="h-[5px] w-10 rounded-full bg-white/25 light:bg-black/15" />
         </button>
       </div>
     </>,

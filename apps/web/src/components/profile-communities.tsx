@@ -50,7 +50,7 @@ export function ProfileCommunities({ userId, isSelf }: { userId: string; isSelf:
   return (
     <section>
       <div className="mb-2.5 flex items-baseline justify-between">
-        <h2 className="text-lg font-bold text-white">
+        <h2 className="text-lg font-bold text-white light:text-neutral-900">
           Communities <span className="text-sm font-medium text-neutral-500">{communities.length}</span>
         </h2>
         {isSelf && (
@@ -61,8 +61,8 @@ export function ProfileCommunities({ userId, isSelf }: { userId: string; isSelf:
       </div>
 
       {communities.length === 0 ? (
-        <div className="rounded-3xl border border-white/5 bg-neutral-950/60 px-6 py-8 text-center">
-          <Users className="mx-auto h-6 w-6 text-neutral-600" />
+        <div className="rounded-3xl border border-white/5 bg-neutral-950/60 px-6 py-8 text-center light:border-black/5 light:bg-neutral-50/60">
+          <Users className="mx-auto h-6 w-6 text-neutral-600 light:text-neutral-400" />
           <p className="mt-2 text-sm text-neutral-500">
             {isSelf ? "You haven't joined any communities yet." : "Hasn't joined any communities yet."}
           </p>
@@ -73,7 +73,7 @@ export function ProfileCommunities({ userId, isSelf }: { userId: string; isSelf:
           )}
         </div>
       ) : (
-        <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60 px-4">
+        <div className="divide-y divide-white/5 rounded-3xl border border-white/5 bg-neutral-950/60 px-4 light:divide-black/5 light:border-black/5 light:bg-neutral-50/60">
           {shown.map((c) => {
             const topic = blurb(c.description);
             return (
@@ -89,11 +89,11 @@ export function ProfileCommunities({ userId, isSelf }: { userId: string; isSelf:
                     />
                   ) : (
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700">
-                      <Users className="h-5 w-5 text-white/80" />
+                      <Users className="h-5 w-5 text-white/80 light:text-black/80" />
                     </span>
                   )}
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-neutral-100">{c.name}</span>
+                    <span className="block truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">{c.name}</span>
                     {topic && <span className="block truncate text-xs text-neutral-500">{topic}</span>}
                     <span className="block text-xs text-neutral-500">
                       {c.memberCount} {c.memberCount === 1 ? "member" : "members"}

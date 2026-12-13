@@ -132,21 +132,21 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
         }
       }}
     >
-      <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] p-5 text-white">
+      <DrawerContent className="mx-auto max-w-md rounded-t-3xl border-neutral-800 bg-[#0a0a0a] p-5 text-white light:border-neutral-200 light:bg-neutral-50 light:text-neutral-900">
         <DrawerHeader className="px-0 pt-0 text-left">
           <div className="mb-3 flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={data.otherParty.avatarUrl ?? "/icons/avatar-placeholder.svg"}
               alt={otherName}
-              className="h-11 w-11 rounded-full bg-[#262626] object-cover"
+              className="h-11 w-11 rounded-full bg-[#262626] object-cover light:bg-neutral-100"
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-neutral-100">{otherName}</p>
+              <p className="truncate text-sm font-semibold text-neutral-100 light:text-neutral-900">{otherName}</p>
               <p className="truncate text-xs text-neutral-500">{data.demandSummary}</p>
             </div>
           </div>
-          <DrawerTitle className="text-lg font-bold text-white">
+          <DrawerTitle className="text-lg font-bold text-white light:text-neutral-900">
             {status === "IN_PROGRESS"
               ? `How's it going with ${firstName}?`
               : status === "COMPLETED"
@@ -155,7 +155,7 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
                   ? "What's going wrong?"
                   : `Quick check-in about ${firstName}`}
           </DrawerTitle>
-          <DrawerDescription className="text-xs text-neutral-400">
+          <DrawerDescription className="text-xs text-neutral-400 light:text-neutral-500">
             {status === "PROBLEM"
               ? "Only the xivago team sees this. We may reach out to help."
               : status
@@ -173,12 +173,12 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
                 disabled={submitting}
                 onClick={() => pick(o.status)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left transition active:scale-[0.98] disabled:opacity-50",
+                  "flex w-full items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left transition active:scale-[0.98] disabled:opacity-50 light:border-neutral-200 light:bg-white/60",
                   data.latestStatus === o.status && "border-amber-400/40",
                 )}
               >
                 <span>
-                  <span className="block text-sm font-medium text-neutral-100">{o.label}</span>
+                  <span className="block text-sm font-medium text-neutral-100 light:text-neutral-900">{o.label}</span>
                   <span className="block text-xs text-neutral-500">{o.hint}</span>
                 </span>
                 {data.latestStatus === o.status && <span className="text-[10px] text-amber-400">Last answer</span>}
@@ -198,11 +198,11 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
                     onClick={() => setMood(m.value)}
                     className={cn(
                       "flex w-14 flex-col items-center gap-1 rounded-2xl py-2 transition",
-                      mood === m.value ? "bg-amber-400/15 ring-1 ring-amber-400/50" : "bg-neutral-900/60",
+                      mood === m.value ? "bg-amber-400/15 ring-1 ring-amber-400/50" : "bg-neutral-900/60 light:bg-white/60",
                     )}
                   >
                     <span className="text-2xl">{m.emoji}</span>
-                    <span className="text-[10px] text-neutral-400">{m.label}</span>
+                    <span className="text-[10px] text-neutral-400 light:text-neutral-500">{m.label}</span>
                   </button>
                 ))}
               </div>
@@ -213,7 +213,7 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
               maxLength={500}
               rows={3}
               placeholder={status === "PROBLEM" ? "Tell us what happened" : "Anything to add? (optional)"}
-              className="w-full rounded-xl border border-neutral-800 bg-neutral-900/70 p-3 text-sm text-neutral-100 outline-none placeholder:text-neutral-500 focus-visible:border-neutral-700"
+              className="w-full rounded-xl border border-neutral-800 bg-neutral-900/70 p-3 text-sm text-neutral-100 outline-none placeholder:text-neutral-500 focus-visible:border-neutral-700 light:border-neutral-200 light:bg-white/70 light:text-neutral-900 light:focus-visible:border-neutral-300"
             />
           </div>
         )}
@@ -225,7 +225,7 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
                 type="button"
                 onClick={() => setStatus(null)}
                 aria-label="Back"
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 text-neutral-300"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-800 text-neutral-300 light:border-neutral-200 light:text-neutral-700"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -243,7 +243,7 @@ export function DealCheckInDrawer({ open, onClose, data, onAnswered }: DealCheck
               type="button"
               disabled={submitting}
               onClick={snooze}
-              className="w-full py-2 text-xs font-medium text-neutral-500 hover:text-neutral-300"
+              className="w-full py-2 text-xs font-medium text-neutral-500 hover:text-neutral-300 light:hover:text-neutral-700"
             >
               Ask me later
             </button>

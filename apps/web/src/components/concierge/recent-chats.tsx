@@ -60,7 +60,7 @@ export function RecentChatList({
 }) {
   const shown = limit ? chats.slice(0, limit) : chats;
   return (
-    <ul className={cn("divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/70", className)}>
+    <ul className={cn("divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/70 light:divide-black/[0.06] light:border-black/10 light:bg-white/70", className)}>
       {shown.map((c) => (
         <li key={c.id}>
           <button
@@ -68,14 +68,14 @@ export function RecentChatList({
             onClick={() => onOpen(c.id)}
             aria-current={c.id === activeId ? "true" : undefined}
             className={cn(
-              "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none",
-              c.id === activeId && "bg-white/[0.04]",
+              "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none light:hover:bg-black/[0.03] light:focus-visible:bg-black/[0.03]",
+              c.id === activeId && "bg-white/[0.04] light:bg-black/[0.02]",
             )}
           >
-            <MessageSquareText className="size-4 shrink-0 text-neutral-400" aria-hidden />
+            <MessageSquareText className="size-4 shrink-0 text-neutral-400 light:text-neutral-500" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] text-white">{c.title || "Untitled chat"}</span>
-              <span className="block text-xs text-neutral-400">{timeAgo(c.updatedAt)}</span>
+              <span className="block truncate text-[15px] text-white light:text-neutral-900">{c.title || "Untitled chat"}</span>
+              <span className="block text-xs text-neutral-400 light:text-neutral-500">{timeAgo(c.updatedAt)}</span>
             </span>
             <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden />
           </button>

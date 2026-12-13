@@ -67,7 +67,7 @@ export function QrThemeSheet({ open, onOpenChange, theme, onSave, qrValue, avata
         <DrawerHeader className="pb-1 text-left">
           <DrawerTitle className="text-[17px] font-semibold text-white">Customise your QR</DrawerTitle>
           <DrawerDescription className="text-[12.5px] text-white/50">
-            Only you see this look. It&apos;s saved on this device.
+            Saved on this device. Picture themes also dress the profile link you share.
           </DrawerDescription>
         </DrawerHeader>
 

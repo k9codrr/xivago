@@ -47,7 +47,7 @@ export function FollowButton({ userId, initialFollowing, onChange }: FollowButto
   variant="ghost"
   onClick={toggle}
   disabled={busy}
-  className="h-11 rounded-full w-[50%] px-3 text-sm font-semibold text-white hover:bg-white/10 hover:text-white"
+  className="h-11 rounded-full w-[50%] px-3 text-sm font-semibold text-white hover:bg-white/10 hover:text-white light:text-neutral-900 light:hover:bg-black/[0.06] light:hover:text-neutral-900"
 >
   {following ? "Following" : "Follow"}
 </Button>

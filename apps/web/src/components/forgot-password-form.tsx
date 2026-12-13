@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 
 const darkInput =
-  "mt-1.5 h-12 rounded-2xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/25 focus-visible:border-white/30 focus-visible:ring-white/20";
+  "mt-1.5 h-12 rounded-2xl border-white/10 bg-white/5 px-4 text-white placeholder:text-white/25 focus-visible:border-white/30 focus-visible:ring-white/20 light:border-black/10 light:bg-black/[0.03] light:text-neutral-900 light:placeholder:text-black/25 light:focus-visible:border-black/20 light:focus-visible:ring-black/20";
 
 type Step = "identify" | "reset";
 type Channel = "email" | "whatsapp";
@@ -88,7 +88,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
         }}
       >
         <div>
-          <Label htmlFor="reset-identifier" className="text-white/60">Email or mobile number</Label>
+          <Label htmlFor="reset-identifier" className="text-white/60 light:text-black/60">Email or mobile number</Label>
           <Input
             id="reset-identifier"
             autoComplete="username"
@@ -99,10 +99,10 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
           />
           <FieldError message={error ?? undefined} />
         </div>
-        <p className="text-[13px] leading-relaxed text-white/45">
+        <p className="text-[13px] leading-relaxed text-white/45 light:text-black/45">
           We&apos;ll send a 6-digit code to your email, or to the WhatsApp number verified on your account.
         </p>
-        <Button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90">
+        <Button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90 light:bg-neutral-900 light:text-white light:hover:bg-neutral-900/90">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send code"}
         </Button>
       </form>
@@ -118,12 +118,12 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
         void reset();
       }}
     >
-      <p className="text-sm text-white/60">
+      <p className="text-sm text-white/60 light:text-black/60">
         Enter the code we sent {channel === "email" ? "to" : "on WhatsApp to"}{" "}
-        <span className="font-medium text-white">{maskedTarget}</span>.
+        <span className="font-medium text-white light:text-neutral-900">{maskedTarget}</span>.
       </p>
       <div>
-        <Label htmlFor="reset-code" className="text-white/60">Code</Label>
+        <Label htmlFor="reset-code" className="text-white/60 light:text-black/60">Code</Label>
         <Input
           id="reset-code"
           inputMode="numeric"
@@ -136,7 +136,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
         />
       </div>
       <div>
-        <Label htmlFor="reset-password" className="text-white/60">New password</Label>
+        <Label htmlFor="reset-password" className="text-white/60 light:text-black/60">New password</Label>
         <Input
           id="reset-password"
           type="password"
@@ -148,7 +148,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
         />
       </div>
       <div>
-        <Label htmlFor="reset-confirm" className="text-white/60">Confirm new password</Label>
+        <Label htmlFor="reset-confirm" className="text-white/60 light:text-black/60">Confirm new password</Label>
         <Input
           id="reset-confirm"
           type="password"
@@ -159,7 +159,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
         />
         <FieldError message={error ?? undefined} />
       </div>
-      <Button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90">
+      <Button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-white text-[15px] font-semibold text-black hover:bg-white/90 light:bg-neutral-900 light:text-white light:hover:bg-neutral-900/90">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Reset password"}
       </Button>
       <div className="flex justify-center gap-5">
@@ -167,7 +167,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
           type="button"
           disabled={busy}
           onClick={() => void sendCode(channel)}
-          className="text-sm font-medium text-white/60 transition-colors hover:text-white"
+          className="text-sm font-medium text-white/60 transition-colors hover:text-white light:text-black/60 light:hover:text-neutral-900"
         >
           Resend code
         </button>
@@ -176,7 +176,7 @@ export function ForgotPasswordForm({ initialIdentifier = "", onDone }: { initial
             type="button"
             disabled={busy}
             onClick={() => void sendCode(channel === "email" ? "whatsapp" : "email")}
-            className="text-sm font-medium text-white/60 transition-colors hover:text-white"
+            className="text-sm font-medium text-white/60 transition-colors hover:text-white light:text-black/60 light:hover:text-neutral-900"
           >
             {channel === "email" ? "Send on WhatsApp instead" : "Send by email instead"}
           </button>

@@ -152,7 +152,7 @@ export default function SignupPage() {
           </Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-neutral-400">
+        <div className="my-5 flex items-center gap-3 text-xs text-neutral-400 light:text-neutral-500">
           <div className="h-px flex-1 bg-neutral-200" />
           OR
           <div className="h-px flex-1 bg-neutral-200" />

@@ -8,7 +8,8 @@ import { haptic } from "@/lib/haptics";
 import { InlineQrScanner } from "@/components/inline-qr-scanner";
 import { CardHalo, QrCard } from "./qr-card";
 import { QrThemeSheet } from "./qr-theme-sheet";
-import { BACKDROPS, imageBackground, patternStyle, useCustomImage, useQrTheme } from "./qr-theme";
+import { BACKDROPS, imageBackground, patternStyle, themeScene, useCustomImage, useQrTheme } from "./qr-theme";
+import { SCENE_PARAM } from "@/lib/qr-scenes";
 
 /* ───────── Promo designs that rotate under the card ───────── */
 
@@ -46,6 +47,9 @@ export function ExploreHero({ header, profileUrl, avatarUrl, initial }: ExploreH
   const backdrop = BACKDROPS[theme.backdrop];
   const customHero = useCustomImage("hero");
   const heroImage = imageBackground(theme.heroImage, "hero", customHero);
+  // A picture scene rides along in the link, so whoever scans it lands on a profile dressed the same way.
+  const scene = themeScene(theme);
+  const qrValue = profileUrl && scene ? `${profileUrl}?${SCENE_PARAM}=${scene}` : profileUrl;
 
   // Scrolling the scanner (mostly) off-screen flips the tile back to the QR and stops the camera.
   useEffect(() => {
@@ -113,7 +117,7 @@ export function ExploreHero({ header, profileUrl, avatarUrl, initial }: ExploreH
                 press.pressing ? "scale-[0.94] duration-[450ms]" : "scale-100 duration-200",
               )}
             >
-              <QrCard theme={theme} size={224} value={profileUrl} avatarUrl={avatarUrl} initial={initial} />
+              <QrCard theme={theme} size={224} value={qrValue} avatarUrl={avatarUrl} initial={initial} />
             </button>
           )}
         </div>
@@ -128,7 +132,7 @@ export function ExploreHero({ header, profileUrl, avatarUrl, initial }: ExploreH
         onOpenChange={setSheetOpen}
         theme={theme}
         onSave={setTheme}
-        qrValue={profileUrl}
+        qrValue={qrValue}
         avatarUrl={avatarUrl}
         initial={initial}
       />

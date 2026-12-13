@@ -26,7 +26,7 @@ export function FollowList({ userId, kind }: { userId: string; kind: "followers"
 
   if (users === null) {
     return (
-      <div className="flex justify-center py-10 text-neutral-400">
+      <div className="flex justify-center py-10 text-neutral-400 light:text-neutral-500">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -53,7 +53,7 @@ export function FollowList({ userId, kind }: { userId: string; kind: "followers"
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold dark:text-neutral-100">{u.companyName ?? u.name}</p>
-              <p className="truncate text-xs text-neutral-400">{u.name}</p>
+              <p className="truncate text-xs text-neutral-400 light:text-neutral-500">{u.name}</p>
             </div>
           </Link>
           <FollowButton userId={u.id} initialFollowing={u.isFollowedByViewer} />

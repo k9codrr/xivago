@@ -221,7 +221,7 @@ export default function ProfileEditPage() {
 
       {loading ? (
         <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-[15px] text-neutral-500">
-          <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
+          <Loader2 className="h-6 w-6 animate-spin text-neutral-400 light:text-neutral-500" />
           Loading your profile…
         </div>
       ) : (
@@ -312,7 +312,7 @@ export default function ProfileEditPage() {
               />
               <div className="flex items-center justify-between">
                 <FieldError message={errors.bio?.message} />
-                <span className="ml-auto text-[12px] tabular-nums text-neutral-400">{bio.length}/300</span>
+                <span className="ml-auto text-[12px] tabular-nums text-neutral-400 light:text-neutral-500">{bio.length}/300</span>
               </div>
             </div>
           </Group>
