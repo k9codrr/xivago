@@ -5,6 +5,8 @@ type LiquidGlassAttributes = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTML
   backdrop?: string;
   dim?: string | number;
   sheen?: string | number;
+  /** Blur radius, in CSS px, of the view through the glass (default 0: clear). */
+  frost?: string | number;
   /** Extra canvas around the element for the shadow, in px (default 24). */
   bleed?: string | number;
   class?: string;

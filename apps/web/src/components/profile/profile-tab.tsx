@@ -14,7 +14,7 @@ export async function ProfileTab() {
   const sessionUser = await getOptionalUser();
   if (!sessionUser) return null;
 
-  const [user, postCount, followerCount, followingCount, rating, trust] = await Promise.all([
+  const [user, postCount, followerCount, followingCount, rating, trust, reviews] = await Promise.all([
     prisma.user.findUnique({
       where: { id: sessionUser.id },
       select: {
@@ -40,6 +40,12 @@ export async function ProfileTab() {
     prisma.follow.count({ where: { followerId: sessionUser.id } }),
     getUserRatingSummary(prisma, sessionUser.id),
     getUserTrust(sessionUser.id),
+    prisma.rating.findMany({
+      where: { ratedUserId: sessionUser.id, comment: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: { comment: true, createdAt: true, rater: { select: { name: true, avatarUrl: true } } },
+    }),
   ]);
 
   if (!user) return null;
@@ -73,6 +79,18 @@ export async function ProfileTab() {
             .filter((t) => t.tier !== "NEW")
             .map((t) => ({ role: t.role, tier: t.tier as TrustTierCode })),
           badges: trust.badges,
+          criteria: {
+            responsiveness: rating.responsiveness,
+            quality: rating.quality,
+            timeliness: rating.timeliness,
+            value: rating.value,
+          },
+          reviews: reviews.map((r) => ({
+            name: r.rater.name,
+            avatarUrl: r.rater.avatarUrl,
+            comment: r.comment ?? "",
+            createdAt: r.createdAt.toISOString(),
+          })),
         },
       }}
     />

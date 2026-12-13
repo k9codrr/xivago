@@ -176,10 +176,15 @@ export function ConciergeChat({
   initialQuery,
   initialConversationId,
   initialMode,
+  variant = "page",
+  onClose,
 }: {
   initialQuery?: string;
   initialConversationId?: string;
   initialMode?: ChatMode;
+  /** "sheet": fills the Ask xivago sheet (components/concierge/ask-xivago-sheet.tsx) and closes with onClose. */
+  variant?: "page" | "sheet";
+  onClose?: () => void;
 }) {
   const saved = useUserLocation();
   const location: ChatLocation | null = saved ? { lat: saved.lat, lng: saved.lng, label: saved.name } : null;
@@ -289,49 +294,62 @@ export function ConciergeChat({
 
   const empty = chat.messages.length === 0 && !chat.loadingHistory;
 
+  const menu = (
+    <div className="relative">
+      <button
+        type="button"
+        aria-label="Chat options"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((o) => !o)}
+        className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-900 light:hover:bg-black/[0.06]"
+      >
+        <MoreHorizontal className="size-5" aria-hidden />
+      </button>
+      {menuOpen && (
+        <div role="menu" className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 py-1 shadow-xl light:border-black/10 light:bg-white">
+          <button role="menuitem" type="button" onClick={newChat} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]">
+            <SquarePen className="size-4" aria-hidden /> New chat
+          </button>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setHistoryOpen(true);
+              void recent.refresh();
+            }}
+            className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]"
+          >
+            <History className="size-4" aria-hidden /> Recent chats
+          </button>
+          <button role="menuitem" type="button" onClick={clearHistory} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-red-300 hover:bg-white/5 light:hover:bg-black/[0.03]">
+            <Trash2 className="size-4" aria-hidden /> Clear history
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex h-dvh flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900">
-      <PageHeader
-        title="Ask xivago"
-        fallbackHref="/"
-        className="border-b border-white/10 light:border-black/10"
-        action={
-          <div className="relative">
-            <button
-              type="button"
-              aria-label="Chat options"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((o) => !o)}
-              className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-900 light:hover:bg-black/[0.06]"
-            >
-              <MoreHorizontal className="size-5" aria-hidden />
-            </button>
-            {menuOpen && (
-              <div role="menu" className="absolute right-0 top-12 z-50 w-52 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 py-1 shadow-xl light:border-black/10 light:bg-white">
-                <button role="menuitem" type="button" onClick={newChat} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]">
-                  <SquarePen className="size-4" aria-hidden /> New chat
-                </button>
-                <button
-                  role="menuitem"
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setHistoryOpen(true);
-                    void recent.refresh();
-                  }}
-                  className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm hover:bg-white/5 light:hover:bg-black/[0.03]"
-                >
-                  <History className="size-4" aria-hidden /> Recent chats
-                </button>
-                <button role="menuitem" type="button" onClick={clearHistory} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-sm text-red-300 hover:bg-white/5 light:hover:bg-black/[0.03]">
-                  <Trash2 className="size-4" aria-hidden /> Clear history
-                </button>
-              </div>
-            )}
-          </div>
-        }
-      />
+    <div className={cn("flex flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900", variant === "sheet" ? "h-full" : "h-dvh")}>
+      {variant === "sheet" ? (
+        <div className="relative flex shrink-0 items-center justify-between border-b border-white/10 px-2 pb-1.5 pt-2 light:border-black/10">
+          <span aria-hidden className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-white/25 light:bg-black/20" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="mt-1.5 grid size-11 place-items-center rounded-full text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-900 light:hover:bg-black/[0.06]"
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+          <h2 className="mt-1.5 text-[17px] font-semibold tracking-tight">Ask xivago</h2>
+          <div className="mt-1.5">{menu}</div>
+        </div>
+      ) : (
+        <PageHeader title="Ask xivago" fallbackHref="/" className="border-b border-white/10 light:border-black/10" action={menu} />
+      )}
 
       {!online && (
         <p role="status" className="flex items-center justify-center gap-2 bg-amber-500/15 px-4 py-2 text-sm text-amber-100">

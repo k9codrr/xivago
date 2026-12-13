@@ -286,7 +286,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Calendar, Globe, Heart, Lock, MapPin } from "lucide-react";
+import { Calendar, Eye, Globe, Heart, Lock, MapPin } from "lucide-react";
 import { getPublicProfileWithSocial } from "@/lib/profile";
 import { getOptionalUser } from "@/lib/guards";
 import { FollowButton } from "@/components/follow-button";
@@ -302,8 +302,8 @@ import { getUserTrust } from "@/lib/trust";
 import { FinePrint } from "@/components/ui/fine-print";
 import { DISCLAIMERS } from "@/lib/disclaimers";
 import type { OnboardingExtras } from "@/lib/onboarding";
-import { TIER_LABEL, TIER_STYLE, tierFor, type TrustRoleCode } from "@/lib/trust-labels";
-import { RatingMark, RatingStars, TierMedal, TrustBadge } from "@/components/profile/trust-badges";
+import { tierFor, type TrustRoleCode } from "@/lib/trust-labels";
+import { TrustCard } from "@/components/profile/trust-badges";
 import { publicEnv } from "@/lib/env";
 import { SCENE_PARAM, qrScene, sceneHero } from "@/lib/qr-scenes";
 
@@ -340,9 +340,18 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   const [{ id }, query] = await Promise.all([params, searchParams]);
   // Opened from a themed QR or shared link: dress the hero in the sharer's scene.
   const scene = qrScene(query[SCENE_PARAM]);
-  const viewer = await getOptionalUser();
-  const profile = await getPublicProfileWithSocial(id, viewer?.id ?? null);
+  const signedIn = await getOptionalUser();
+  // ?view=public on your own profile: render it exactly as a signed-out visitor sees it.
+  const wantsPublic = query.view === "public" && signedIn != null;
+  let profile = await getPublicProfileWithSocial(id, wantsPublic ? null : signedIn?.id ?? null);
   if (!profile) notFound();
+  const asVisitor = wantsPublic && profile.id === signedIn!.id;
+  if (wantsPublic && !asVisitor) {
+    // Someone else's profile: ?view=public means nothing there.
+    profile = await getPublicProfileWithSocial(id, signedIn!.id);
+    if (!profile) notFound();
+  }
+  const viewer = asVisitor ? null : signedIn;
 
   const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings, visibility, account] = await Promise.all([
     getUserRatingSummary(prisma, profile.id),
@@ -380,6 +389,17 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
   return (
     <main className="dark min-h-dvh bg-[#0a0a0a] pb-24 text-white light:bg-neutral-50 light:text-neutral-900">
+      {asVisitor && (
+        <div className="fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),0.75rem)+5.5rem)] z-50 flex justify-center px-4">
+          <div className="flex items-center gap-3 rounded-full bg-neutral-900/90 py-2 pl-4 pr-2 text-[13px] text-white shadow-[0_10px_30px_rgb(0_0_0/0.45)] ring-1 ring-white/10 backdrop-blur-xl light:bg-white/90 light:text-neutral-900 light:ring-black/10">
+            <Eye className="h-4 w-4 shrink-0 opacity-70" />
+            <span>This is how others see your profile</span>
+            <Link href="/profile" className="rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-black light:bg-neutral-900 light:text-white">
+              Done
+            </Link>
+          </div>
+        </div>
+      )}
       {/* ── HERO ── */}
       <div className="relative h-[56dvh] min-h-[430px] w-full overflow-hidden">
         {scene ? (
@@ -549,72 +569,33 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
           {/* ── Rating / trust ── */}
           <div className="mt-5 px-5">
-            <div className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07] light:bg-white light:shadow-[0_1px_2px_rgb(0_0_0/0.04)] light:ring-black/[0.05]">
-              <div className="flex items-center gap-3">
-                <span className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.03em] text-white light:text-neutral-900">
-                  {ratingSummary.overall != null ? ratingSummary.overall.toFixed(1) : "—"}
-                </span>
-                <div className="min-w-0">
-                  <RatingStars value={ratingSummary.overall ?? 0} size={15} />
-                  <p className="mt-1 text-[12px] leading-none text-neutral-400 light:text-neutral-500">
-                    {ratingSummary.ratingCount > 0
-                      ? `${ratingSummary.ratingCount} ${ratingSummary.ratingCount === 1 ? "rating" : "ratings"}`
-                      : "No ratings yet"}
-                  </p>
-                </div>
-                <span className="ml-auto flex items-center gap-1.5">
-                  <RatingMark badge={ratingSummary.badge} />
-                  {roleRows.length === 0 && (
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TIER_STYLE.NEW}`}>{TIER_LABEL.NEW}</span>
-                  )}
-                </span>
-              </div>
-
-              {roleRows.length > 0 && (
-                <div className="mt-3.5 space-y-2 border-t border-white/[0.06] pt-3.5 light:border-black/[0.06]">
-                  {roleRows.map(([role, r]) => (
-                    <div key={role} className="flex items-center justify-between gap-2">
-                      <TierMedal role={role} tier={tierFor(trust.tiers, role)} />
-                      <span className="flex items-center gap-1.5 text-xs text-neutral-400 light:text-neutral-500">
-                        <RatingStars value={r.overall ?? 0} size={11} />
-                        <span className="tabular-nums text-neutral-200 light:text-neutral-800">{r.overall != null ? r.overall.toFixed(1) : "—"}</span>
-                        ({r.ratingCount})
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {trust.badges.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {trust.badges.map((code) => (
-                    <TrustBadge key={code} code={code} />
-                  ))}
-                </div>
-              )}
-
-              {ratingSummary.ratingCount > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-neutral-400 light:text-neutral-500">
-                  <span>Responsiveness · {ratingSummary.responsiveness?.toFixed(1)}</span>
-                  <span>Quality · {ratingSummary.quality?.toFixed(1)}</span>
-                  <span>Timeliness · {ratingSummary.timeliness?.toFixed(1)}</span>
-                  <span>Value · {ratingSummary.value?.toFixed(1)}</span>
-                </div>
-              )}
-
-              <FinePrint d={DISCLAIMERS.ratings} inset={false} className="mt-3" />
-
-              {recentRatings.length > 0 && (
-                <div className="mt-4 space-y-3 border-t border-neutral-800 pt-3 light:border-neutral-200">
-                  {recentRatings.map((r, i) => (
-                    <div key={i} className="text-sm text-neutral-300 light:text-neutral-700">
-                      <span className="font-semibold text-neutral-100 light:text-neutral-900">{r.rater.name}</span>{" "}
-                      <span className="text-neutral-400 light:text-neutral-500">{r.comment}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <TrustCard
+              trust={{
+                overall: ratingSummary.overall,
+                ratingCount: ratingSummary.ratingCount,
+                badge: ratingSummary.badge,
+                roles: roleRows.map(([role, r]) => ({
+                  role,
+                  tier: tierFor(trust.tiers, role),
+                  overall: r.overall,
+                  ratingCount: r.ratingCount,
+                })),
+                badges: trust.badges,
+                criteria: {
+                  responsiveness: ratingSummary.responsiveness,
+                  quality: ratingSummary.quality,
+                  timeliness: ratingSummary.timeliness,
+                  value: ratingSummary.value,
+                },
+                reviews: recentRatings.map((r) => ({
+                  name: r.rater.name,
+                  avatarUrl: r.rater.avatarUrl,
+                  comment: r.comment ?? "",
+                  createdAt: r.createdAt.toISOString(),
+                })),
+              }}
+              footer={<FinePrint d={DISCLAIMERS.ratings} inset={false} className="mt-3" />}
+            />
           </div>
 
           {/* ── Credentials (self-declared in onboarding) ── */}

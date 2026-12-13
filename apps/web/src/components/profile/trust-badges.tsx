@@ -1,4 +1,5 @@
 import { BadgeCheck, Clock, Repeat2, ShieldCheck, Sparkles, Star, Zap, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
   BADGE_LABEL,
@@ -129,40 +130,130 @@ export interface TrustSummary {
   overall: number | null;
   ratingCount: number;
   badge: "NEW" | "RISING" | "TOP_RATED";
-  roles: Array<{ role: TrustRoleCode; tier: TrustTierCode }>;
+  /** Each role's tier, with that role's own rating when there is one. */
+  roles: Array<{ role: TrustRoleCode; tier: TrustTierCode; overall?: number | null; ratingCount?: number }>;
   badges: BadgeCode[];
+  /** Averages of the four things every rating scores. */
+  criteria?: { responsiveness: number | null; quality: number | null; timeliness: number | null; value: number | null };
+  /** Latest written reviews, newest first. */
+  reviews?: Array<{ name: string; avatarUrl: string | null; comment: string; createdAt: string }>;
 }
 
-/** Rating + tiers + badges in one calm card. */
-export function TrustCard({ trust, className }: { trust: TrustSummary; className?: string }) {
+const CRITERIA: Array<{ key: keyof NonNullable<TrustSummary["criteria"]>; label: string }> = [
+  { key: "responsiveness", label: "Responsive" },
+  { key: "quality", label: "Quality" },
+  { key: "timeliness", label: "On time" },
+  { key: "value", label: "Value" },
+];
+
+const CARD =
+  "rounded-[22px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] light:bg-white light:shadow-[0_1px_2px_rgb(0_0_0/0.04)] light:ring-black/[0.05]";
+
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/**
+ * Ratings & trust, App Store style: the score and its count on the left, the four
+ * rated qualities as bars on the right, then role medals, badges and the latest
+ * reviews as cards that scroll sideways.
+ */
+export function TrustCard({ trust, footer, className }: { trust: TrustSummary; footer?: ReactNode; className?: string }) {
   const rated = trust.ratingCount > 0 && trust.overall != null;
+  const criteria = trust.criteria;
+  const reviews = trust.reviews ?? [];
+
   return (
-    <div
-      className={cn(
-        "rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07] light:bg-white light:shadow-[0_1px_2px_rgb(0_0_0/0.04)] light:ring-black/[0.05]",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-3">
-        <span className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.03em]">{rated ? trust.overall!.toFixed(1) : "—"}</span>
-        <div className="min-w-0">
-          <RatingStars value={rated ? trust.overall : 0} size={15} />
-          <p className="mt-1 text-[12px] leading-none text-white/55 light:text-black/50">
-            {rated ? `${trust.ratingCount} ${trust.ratingCount === 1 ? "rating" : "ratings"}` : "No ratings yet"}
-          </p>
-        </div>
-        <span className="ml-auto">
+    <div className={cn("space-y-2.5", className)}>
+      <div className={cn(CARD, "p-4")}>
+        <div className="flex items-center justify-between">
+          <p className="text-[15px] font-semibold tracking-[-0.01em]">Ratings &amp; trust</p>
           <RatingMark badge={trust.badge} />
-        </span>
+        </div>
+
+        {rated ? (
+          <div className="mt-3 flex items-stretch gap-4">
+            <div className="flex w-[92px] shrink-0 flex-col items-center justify-center rounded-2xl bg-white/[0.05] py-3 light:bg-black/[0.03]">
+              <span className="text-[38px] font-bold leading-none tabular-nums tracking-[-0.04em]">{trust.overall!.toFixed(1)}</span>
+              <RatingStars value={trust.overall} size={11} className="mt-1.5" />
+              <span className="mt-1.5 text-[11px] leading-none text-white/50 light:text-black/45">
+                {trust.ratingCount} {trust.ratingCount === 1 ? "rating" : "ratings"}
+              </span>
+            </div>
+            {criteria && (
+              <dl className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+                {CRITERIA.map(({ key, label }) => {
+                  const v = criteria[key];
+                  return (
+                    <div key={key} className="flex items-center gap-2.5">
+                      <dt className="w-[66px] shrink-0 text-[12px] text-white/60 light:text-black/55">{label}</dt>
+                      <dd className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.08] light:bg-black/[0.06]">
+                        <span className="block h-full rounded-full bg-amber-400" style={{ width: `${((v ?? 0) / 5) * 100}%` }} />
+                      </dd>
+                      <span className="w-6 shrink-0 text-right text-[12px] font-semibold tabular-nums">{v != null ? v.toFixed(1) : "—"}</span>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 light:bg-black/[0.03]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-400">
+              <Star className="h-5 w-5" fill="currentColor" strokeWidth={0} />
+            </span>
+            <p className="text-[13px] leading-snug text-white/60 light:text-black/55">
+              No ratings yet. They show up here after a deal is done and the other side rates it.
+            </p>
+          </div>
+        )}
+
+        {trust.roles.length > 0 && (
+          <div className="mt-3.5 space-y-2 border-t border-white/[0.06] pt-3.5 light:border-black/[0.06]">
+            {trust.roles.map((r) => (
+              <div key={r.role} className="flex items-center justify-between gap-2">
+                <TierMedal role={r.role} tier={r.tier} />
+                {r.ratingCount ? (
+                  <span className="flex items-center gap-1 text-[12px] text-white/55 light:text-black/50">
+                    <Star className="h-3 w-3 text-amber-400" fill="currentColor" strokeWidth={0} />
+                    <span className="font-semibold tabular-nums text-white light:text-neutral-900">{r.overall != null ? r.overall.toFixed(1) : "—"}</span>
+                    ({r.ratingCount})
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {trust.badges.length > 0 && (
+          <div className={cn("flex flex-wrap gap-1.5", trust.roles.length > 0 ? "mt-3" : "mt-3.5 border-t border-white/[0.06] pt-3.5 light:border-black/[0.06]")}>
+            {trust.badges.map((code) => (
+              <TrustBadge key={code} code={code} />
+            ))}
+          </div>
+        )}
+
+        {footer}
       </div>
 
-      {(trust.roles.length > 0 || trust.badges.length > 0) && (
-        <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-white/[0.06] pt-3.5 light:border-black/[0.06]">
-          {trust.roles.map((r) => (
-            <TierMedal key={r.role} role={r.role} tier={r.tier} />
-          ))}
-          {trust.badges.map((code) => (
-            <TrustBadge key={code} code={code} />
+      {reviews.length > 0 && (
+        <div className="-mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {reviews.map((r, i) => (
+            <figure key={i} className={cn(CARD, "w-[78%] max-w-[300px] shrink-0 snap-start p-3.5")}>
+              <figcaption className="flex items-center gap-2">
+                {r.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
+                ) : (
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-[12px] font-semibold light:bg-black/[0.06]">
+                    {r.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{r.name}</span>
+                <span className="shrink-0 text-[11px] text-white/45 light:text-black/40">{shortDate(r.createdAt)}</span>
+              </figcaption>
+              <blockquote className="mt-2 line-clamp-3 text-[13px] leading-snug text-white/75 light:text-black/70">{r.comment}</blockquote>
+            </figure>
           ))}
         </div>
       )}

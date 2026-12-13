@@ -10,6 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { formatBudgetRange } from "@/lib/money";
 import { formatCount } from "@/lib/format-count";
 import { usePostModal } from "@/components/post-modal-provider";
+import { useAskXivago } from "@/components/concierge/ask-xivago-sheet";
 import { trackFeatured } from "@/components/featured/track";
 import { FeedInteractiveSection, type CategoryCardItem } from "@/components/feed-interactive-section";
 import type { HeroSlideData } from "@/components/featured/hero-slider";
@@ -84,6 +85,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
   const { header, slides, storefront, categories, conciergeEnabled, concierge } = props;
   const rootRef = React.useRef<HTMLElement>(null);
   const postModal = usePostModal();
+  const askXivago = useAskXivago();
 
   const [category, setCategory] = React.useState<string | null>(null);
   const [slideIndex, setSlideIndex] = React.useState(0);
@@ -302,7 +304,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
           type="button"
           onClick={() => {
             void haptic("light");
-            if (conciergeEnabled) window.location.assign("/assistant");
+            if (conciergeEnabled) askXivago.openAskXivago();
             else postModal.openPostModal();
           }}
           className="press relative flex w-full items-center gap-4 overflow-hidden rounded-[20px] bg-[#F2A93B] p-5 text-left shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]"

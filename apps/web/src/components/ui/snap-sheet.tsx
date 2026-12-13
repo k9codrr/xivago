@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { animate, motion, useMotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 import { useKeyboardFit } from "@/components/ui/family-drawer";
 import type { SheetStyle } from "@/lib/sheet-style";
@@ -68,8 +68,9 @@ export function SheetScrollArea({ className, children }: { className?: string; c
   );
 }
 
-const THEMES: Record<SheetStyle, { sheet: string; style?: CSSProperties; backdrop: string; handle: string }> = {
+const THEMES: Record<SheetStyle, { sheet: string; radius: number; style?: CSSProperties; backdrop: string; handle: string }> = {
   default: {
+    radius: 32,
     sheet: "rounded-[2rem] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_-20px_80px_rgba(0,0,0,0.6)] light:border-black/[0.16]",
     style: {
       background: "linear-gradient(180deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.03) 100%), rgb(24 24 28 / 0.52)",
@@ -80,18 +81,23 @@ const THEMES: Record<SheetStyle, { sheet: string; style?: CSSProperties; backdro
     handle: "bg-white/30 light:bg-black/[0.18]",
   },
   spotify: {
+    radius: 18,
     sheet: "rounded-[18px] border border-white/[0.06] shadow-[0_-10px_60px_rgba(0,0,0,0.75)] light:border-black/[0.06]",
     style: { background: "linear-gradient(180deg, #2b2b2b 0px, #1f1f1f 160px, #181818 100%)" },
     backdrop: "bg-black/60",
     handle: "bg-[#b3b3b3]/60",
   },
   glass: {
+    radius: 36,
     sheet: "rounded-[36px]",
-    // No blur or tint here: <CrystalSheetGlass> refracts the page in WebGL, and a
-    // backdrop blur on the sheet would frost over it. The shader draws the rim.
+    // <CrystalSheetGlass> refracts and frosts the page in WebGL and draws the rim.
+    // This CSS blur only shows for the moment before its page copy is ready (the
+    // WebGL glass is opaque once it is), so the page never shows through sharp.
     style: {
       background: "transparent",
       boxShadow: "0 30px 80px rgb(0 0 0 / 0.40)",
+      backdropFilter: "blur(18px) saturate(160%)",
+      WebkitBackdropFilter: "blur(18px) saturate(160%)",
     },
     backdrop: "bg-black/25",
     handle: "bg-white/45 light:bg-black/[0.27]",
@@ -100,8 +106,9 @@ const THEMES: Record<SheetStyle, { sheet: string; style?: CSSProperties; backdro
 
 /**
  * WebGL liquid glass behind the sheet: Snell refraction of a still copy of the
- * page (the page is locked while the sheet is open), no blur and no tint. The
- * dim keeps the form readable; it darkens, it never fogs.
+ * page (the page is locked while the sheet is open), frosted so what's behind
+ * reads as soft shapes and the form on top stays clear. A light dim keeps white
+ * text readable without turning the glass black.
  */
 function CrystalSheetGlass() {
   const { resolvedTheme } = useTheme();
@@ -109,13 +116,14 @@ function CrystalSheetGlass() {
   return (
     <liquid-glass
       backdrop="page"
-      dim={resolvedTheme === "light" ? "0.06" : "0.7"}
+      dim={resolvedTheme === "light" ? "0.06" : "0.42"}
       sheen="0.82"
-      bleed="0"
+      frost="9"
+      bleed="2"
       aria-hidden
       className="pointer-events-none absolute inset-0 rounded-[inherit]"
     >
-      <div glass="" className="absolute inset-0 rounded-[36px]" style={CRYSTAL_GLASS} />
+      <div glass="" className="absolute inset-0 rounded-[inherit]" style={CRYSTAL_GLASS} />
     </liquid-glass>
   );
 }
@@ -142,6 +150,7 @@ export function SnapSheet({
   label,
   theme = "default",
   className,
+  expandFullWidth = false,
   children,
 }: {
   open: boolean;
@@ -150,6 +159,11 @@ export function SnapSheet({
   label: string;
   theme?: SheetStyle;
   className?: string;
+  /**
+   * Fully expanded, drop the side and bottom gaps so the sheet meets the screen
+   * edges. The gaps shrink as it is dragged up and come back as it is pulled down.
+   */
+  expandFullWidth?: boolean;
   children: ReactNode;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -157,6 +171,14 @@ export function SnapSheet({
   const [snap, setSnapState] = useState<Snap>("half");
   const height = useMotionValue(0);
   const y = useMotionValue(0);
+  /** 1 = floating with gaps (half), 0 = edge to edge (full, with expandFullWidth). */
+  const float = useMotionValue(1);
+  const inset = useTransform(float, (f) => f * GAP);
+  const radiusRef = useRef(THEMES[theme].radius);
+  radiusRef.current = THEMES[theme].radius;
+  const bottomRadius = useTransform(float, (f) => f * radiusRef.current);
+  const widenRef = useRef(expandFullWidth);
+  widenRef.current = expandFullWidth;
   const sheetRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -190,8 +212,9 @@ export function SnapSheet({
       setSnapState(target);
       animate(height, sizes()[target], SPRING);
       animate(y, 0, SPRING);
+      if (widenRef.current) animate(float, target === "full" ? 0 : 1, SPRING);
     },
-    [height, y, sizes],
+    [height, y, float, sizes],
   );
   const setSnap = useCallback((s: Snap) => settle(s), [settle]);
 
@@ -213,6 +236,7 @@ export function SnapSheet({
   useLayoutEffect(() => {
     if (!open || !visible) return;
     setSnapState("half");
+    float.set(1);
     height.set(sizes().half);
     y.set(window.innerHeight);
     animate(y, 0, SPRING);
@@ -229,6 +253,7 @@ export function SnapSheet({
     } else {
       animate(height, sizes()[snapRef.current], SPRING);
     }
+    if (widenRef.current) animate(float, fit || snapRef.current === "full" ? 0 : 1, SPRING);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyboardOpen, fit?.height]);
 
@@ -330,6 +355,7 @@ export function SnapSheet({
         height.set(half);
         y.set(half - extent);
       }
+      if (widenRef.current && full > half) float.set(Math.min(1, Math.max(0, (full - extent) / (full - half))));
 
       const dt = Math.max(1, t - g.lastT);
       g.velocity = g.velocity * 0.6 + ((yPos - g.lastY) / dt) * 0.4;
@@ -413,11 +439,12 @@ export function SnapSheet({
       window.removeEventListener("pointermove", onMouseMove);
       window.removeEventListener("pointerup", onMouseUp);
     };
-  }, [visible, height, y, sizes, settle]);
+  }, [visible, height, y, float, sizes, settle]);
 
   if (!mounted || !visible) return null;
 
   const look = THEMES[theme];
+  const widen = expandFullWidth && !fit;
 
   return <>{createPortal(
     <SheetContext.Provider value={{ snap, setSnap }}>
@@ -456,7 +483,13 @@ export function SnapSheet({
           look.sheet,
           className,
         )}
-        style={{ ...look.style, height, y, bottom: fit ? fit.bottom : GAP }}
+        style={{
+          ...look.style,
+          height,
+          y,
+          bottom: fit ? fit.bottom : widen ? inset : GAP,
+          ...(widen && { left: inset, right: inset, borderBottomLeftRadius: bottomRadius, borderBottomRightRadius: bottomRadius }),
+        }}
       >
         {theme === "glass" && <CrystalSheetGlass />}
         <div className="relative flex min-h-0 flex-1 flex-col">

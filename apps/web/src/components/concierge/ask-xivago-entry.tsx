@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAskXivago } from "@/components/concierge/ask-xivago-sheet";
 import { ArrowUp, Briefcase, FilePlus2, History, Megaphone, Search, Sparkles, type LucideIcon } from "lucide-react";
 import { timeAgo, useRecentChats } from "@/components/concierge/recent-chats";
 import { CHAT_MODE_INFO, CHAT_MODES, type ChatMode } from "@/lib/concierge/modes";
@@ -16,7 +15,7 @@ const MODE_ICONS: Record<ChatMode, LucideIcon> = { find: Search, work: Briefcase
  * your last chat.
  */
 export function AskXivagoEntry() {
-  const router = useRouter();
+  const { openAskXivago } = useAskXivago();
   const [text, setText] = useState("");
   const [mode, setMode] = useState<ChatMode | null>(null);
   const { chats } = useRecentChats();
@@ -24,11 +23,15 @@ export function AskXivagoEntry() {
 
   const go = () => {
     const q = text.trim();
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (mode) params.set("mode", mode);
-    // No text and no mode: open the assistant, which reopens a recent chat if there is one.
-    router.push(params.size ? `/assistant?${params}` : "/assistant");
+    if (q || mode) {
+      openAskXivago({ q: q || undefined, mode: mode ?? undefined });
+      setText("");
+      setMode(null);
+      return;
+    }
+    // No text and no mode: carry on with a chat used in the last day, like /assistant does.
+    const recent = last && Date.now() - new Date(last.updatedAt).getTime() < 24 * 60 * 60 * 1000;
+    openAskXivago(recent ? { c: last.id } : {});
   };
 
   return (
@@ -87,16 +90,17 @@ export function AskXivagoEntry() {
       </div>
 
       {last && (
-        <Link
-          href={`/assistant?c=${encodeURIComponent(last.id)}`}
-          className="mt-2 flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm text-neutral-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-700 light:hover:text-neutral-900"
+        <button
+          type="button"
+          onClick={() => openAskXivago({ c: last.id })}
+          className="mt-2 flex min-h-11 w-full items-center text-left gap-2 rounded-xl px-1 text-sm text-neutral-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 light:text-neutral-700 light:hover:text-neutral-900"
         >
           <History className="size-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate">
             Continue: <span className="text-white light:text-neutral-900">{last.title || "your last chat"}</span>
           </span>
           <span className="shrink-0 text-xs text-neutral-400 light:text-neutral-500">{timeAgo(last.updatedAt)}</span>
-        </Link>
+        </button>
       )}
     </section>
   );

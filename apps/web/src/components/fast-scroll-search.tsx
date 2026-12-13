@@ -126,6 +126,12 @@ interface OriginBox {
  * button first (it's on every page), then any other tagged search button, as long
  * as it's on screen. Falls back to the pinned-bar spot at the top.
  */
+/** The open drawer's colour. It is also where the morph starts when the button is
+ *  glass (no colour of its own), so opening and closing only change size and shape. */
+function drawerBackground() {
+  return document.documentElement.classList.contains("light") ? "#f2f2f7" : "#0c0c0e";
+}
+
 function findSearchOrigin(): OriginBox {
   const vw = window.innerWidth;
   const candidates = [
@@ -144,12 +150,12 @@ function findSearchOrigin(): OriginBox {
       width: r.width,
       height: r.height,
       radius: Math.min(r.width, r.height) / 2,
-      background: bg && bg !== "rgba(0, 0, 0, 0)" ? bg : "rgba(92, 102, 80, 0.9)",
+      background: bg && bg !== "rgba(0, 0, 0, 0)" ? bg : drawerBackground(),
       el,
     };
   }
   const width = Math.min(vw, 430) - 32;
-  return { top: 8, left: (vw - width) / 2, width, height: 52, radius: 26, background: "rgba(92, 102, 80, 0.9)", el: null };
+  return { top: 8, left: (vw - width) / 2, width, height: 52, radius: 26, background: drawerBackground(), el: null };
 }
 
 /** Search drawer that grows out of the page's search button, with the same search input and results. */
@@ -276,7 +282,7 @@ export function FastScrollSearchDrawer({ onClose }: { onClose: () => void }) {
           width: expanded ? drawerWidth : origin.width,
           height: expanded ? "88dvh" : origin.height,
           borderRadius: expanded ? "0 0 28px 28px" : origin.radius,
-          backgroundColor: expanded ? "#0c0c0e" : origin.background,
+          backgroundColor: expanded ? drawerBackground() : origin.background,
           transform: `translateY(${dragY}px)`,
           transition: dragging
             ? "none"

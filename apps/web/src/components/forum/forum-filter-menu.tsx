@@ -32,9 +32,9 @@ export function ForumFilterMenu({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label={`Filter posts: ${label}`}
-        className="flex items-center justify-center gap-1.5 rounded-full border border-neutral-200  h-12 w-12 text-xs font-semibold text-neutral-700 outline-none data-[state=open]:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:data-[state=open]:bg-neutral-800"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-white outline-none transition-[background-color,transform] active:scale-90 data-[state=open]:bg-white/[0.16] light:text-neutral-900 light:data-[state=open]:bg-black/[0.08]"
       >
-        <ListFilter className="size-5" />
+        <ListFilter className="size-[18px]" strokeWidth={2.2} />
         {/* {label} */}
         {/* <ChevronDown className="h-3.5 w-3.5 text-neutral-400 light:text-neutral-500" /> */}
       </DropdownMenu.Trigger>

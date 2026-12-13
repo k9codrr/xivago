@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { formatCount } from "@/lib/format-count";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import { CRYSTAL_GLASS, defineLiquidGlass } from "@/lib/liquid-glass";
+import { GlassSlab, GlassStage } from "@/components/ui/glass-stage";
 import { SideMenu, type SideMenuUser } from "@/components/side-menu";
 import { useSearchDrawer } from "@/components/fast-scroll-search";
 import { XivagoLogo, type XivagoLogoHandle } from "@/components/xivago-logo";
@@ -95,7 +96,8 @@ export function AppHeader({
       {/* WebGL liquid glass (lib/liquid-glass.ts): Snell refraction of the page
           scrolling under it, no blur or tint. The dim keeps the icon readable. */}
       <liquid-glass backdrop="page-scroll" dim={light ? "0.04" : "0.28"} sheen="0.82" className="rounded-full">
-      <div glass="" className="rounded-full" style={CRYSTAL_GLASS}>
+      {/* No contact shadow: docked under the notch it read as a smudge below the pill. */}
+      <div glass="" className="rounded-full" style={{ ...CRYSTAL_GLASS, "--glass-shadow": "0" } as CSSProperties}>
         <button
           type="button"
           onClick={search.open}
@@ -129,14 +131,18 @@ export function AppHeader({
 
       <div className="flex items-center gap-2">
         {credits !== undefined && (
-          <Link
-            href="/credits"
-            aria-label={`${credits} credits`}
-            className={cn("press flex h-11 items-center gap-1.5 rounded-full pl-3 pr-3.5", GLASS)}
-          >
-            <Wallet className="h-[18px] w-[18px] shrink-0 text-white light:text-neutral-900" strokeWidth={2.2} />
-            {/* <span className="text-[14px] font-semibold tabular-nums text-white light:text-neutral-900">{formatCount(credits)}</span> */}
-          </Link>
+          <GlassStage>
+            <GlassSlab shadow={false} className="rounded-full">
+              <Link
+                href="/credits"
+                aria-label={`${credits} credits`}
+                className="press flex h-11 items-center gap-1.5 rounded-full pl-3 pr-3.5"
+              >
+                <Wallet className="h-[18px] w-[18px] shrink-0 text-white light:text-neutral-900" strokeWidth={2.2} />
+                {/* <span className="text-[14px] font-semibold tabular-nums text-white light:text-neutral-900">{formatCount(credits)}</span> */}
+              </Link>
+            </GlassSlab>
+          </GlassStage>
         )}
         {/* Keeps the header's shape while the button is docked */}
         {showSearch && <div className="flex h-11 w-11 items-center justify-center">{!docked && searchButton}</div>}

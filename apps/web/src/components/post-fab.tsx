@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Plus } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { usePostModal } from "@/components/post-modal-provider";
+import { GlassSlab, GlassStage } from "@/components/ui/glass-stage";
+
+/** Brand-tinted glass (brand-600) so the main action still reads as the main action. */
+const FAB_GLASS = { "--glass-tint": "rgba(79, 70, 229, 0.62)" } as CSSProperties;
 
 /** Pages that get the floating button. Post moved here from the bottom nav. */
 const FAB_PAGES = new Set(["/", "/forum", "/explore", "/profile"]);
@@ -68,7 +72,8 @@ export function PostFab() {
           exit={ENTER}
           transition={SPRING}
         >
-          <div data-tour="post" className="relative h-11 w-11">
+          <GlassStage>
+          <GlassSlab data-tour="post" className="relative h-12 w-12 rounded-full" style={FAB_GLASS}>
             <AnimatePresence initial={false}>
               <motion.button
                 key={toTop ? "top" : "post"}
@@ -89,12 +94,13 @@ export function PostFab() {
                 exit={ENTER}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING}
-                className="pointer-events-auto absolute inset-0 flex items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_24px_rgba(10,132,255,0.45)] ring-1 ring-white/15"
+                className="pointer-events-auto absolute inset-0 flex items-center justify-center rounded-full text-white"
               >
                 {toTop ? <ArrowUp className="h-5 w-5" strokeWidth={2.6} /> : <Plus className="h-6 w-6" strokeWidth={2.6} />}
               </motion.button>
             </AnimatePresence>
-          </div>
+          </GlassSlab>
+          </GlassStage>
         </motion.div>
       )}
     </AnimatePresence>

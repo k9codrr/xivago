@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   ChevronRight,
   Crown,
+  Eye,
   Globe,
   Lock,
   MapPin,
@@ -231,6 +232,15 @@ export function OwnProfile({ user }: { user: OwnProfileData }) {
         >
           <Share2 className="h-4 w-4" strokeWidth={2.4} /> Share
         </button>
+        <Link
+          href={`/u/${user.id}?view=public`}
+          onClick={() => void haptic("light")}
+          aria-label="View your public profile"
+          title="View as others see it"
+          className="grid h-10 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.1] text-white transition active:scale-[0.94] light:bg-black/[0.06] light:text-neutral-900"
+        >
+          <Eye className="h-[18px] w-[18px]" />
+        </Link>
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}

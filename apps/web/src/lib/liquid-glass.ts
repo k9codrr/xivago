@@ -31,10 +31,14 @@
  *   --glass-pull   gooey merge radius between slabs (0: razor sharp)
  *   --glass-shadow contact shadow strength
  *   --glass-tint   rgba laid over the refraction (keep alpha 0 for clarity)
- *   --glass-frost  ignored: this glass never blurs
+ *   --glass-frost  ignored: use the element's frost attribute instead
  *
  * A [glass] element with no size (transform: scale(0), display: none) is not
  * drawn, so hidden glass leaves no ghost outline.
+ *
+ * frost: blur radius in CSS px for what is seen through the glass (default 0,
+ * perfectly clear). It is full across the flat middle and lighter on the rim, so
+ * the refraction there still reads as liquid. Content on top stays sharp.
  *
  * Mark nodes to leave out of page copies with data-glass-skip.
  */
@@ -83,6 +87,7 @@ uniform float uStage;      // 1: draw the backdrop outside the glass too
 uniform vec3 uGround;      // stage ground colour
 uniform float uDim;
 uniform float uSheen;
+uniform float uFrost;      // blur radius (CSS px) of the view through the glass
 uniform float uPx;         // one device pixel, in CSS px
 uniform int uCount;
 uniform vec4 uRect[${MAX_SHAPES}];  // centre x, y, half w, half h (viewport px)
@@ -132,6 +137,24 @@ vec3 backdrop(vec2 q) {
   return texture2D(uTex, clamp(uv, vec2(0.0), vec2(1.0))).rgb;
 }
 
+// Frosted view: a jittered golden-angle disc around q. The per-pixel rotation turns
+// the taps' ghost copies into fine grain, like real frosted glass.
+vec3 frosted(vec2 q, float radius) {
+  vec3 acc = backdrop(q);
+  if (radius < 0.5) return acc;
+  float total = 1.0;
+  float spin = fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453) * 6.2831853;
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i) + 0.5;
+    float r = radius * sqrt(fi / 16.0);
+    float a = fi * 2.3999632 + spin;
+    float w = 1.0 - 0.55 * fi / 16.0;
+    acc += backdrop(q + vec2(cos(a), sin(a)) * r) * w;
+    total += w;
+  }
+  return acc / total;
+}
+
 vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 
 void main() {
@@ -176,7 +199,12 @@ void main() {
   vec2 orr = clamp(rr.xy * travel / max(-rr.z, 0.05), -lim, lim);
   vec2 org = clamp(rg.xy * travel / max(-rg.z, 0.05), -lim, lim);
   vec2 orb = clamp(rb.xy * travel / max(-rb.z, 0.05), -lim, lim);
-  vec3 refr = vec3(backdrop(p + orr).r, backdrop(p + org).g, backdrop(p + orb).b);
+  // Blur the green ray's view, then add back the red/blue split so the rim keeps
+  // its dispersion (the split is zero across the flat middle).
+  float frostHere = uFrost * mix(0.35, 1.0, smoothstep(0.55, 0.98, n.z));
+  vec3 g0 = backdrop(p + org);
+  vec3 refr = frosted(p + org, frostHere)
+    + vec3(backdrop(p + orr).r - g0.r, 0.0, backdrop(p + orb).b - g0.b);
   // The dim darkens the flat middle (where content sits) and eases off on the
   // curved rim, so the bending there stays bright and liquid.
   float dimHere = uDim * mix(0.5, 1.0, smoothstep(0.55, 0.98, n.z));
@@ -231,9 +259,34 @@ function isFixed(el: Element) {
   return pos === "fixed" || pos === "sticky";
 }
 
-/** Copies part of the document (document-space CSS px). One capture at a time. */
-function capturePage(x: number, y: number, w: number, h: number, skipFixed: boolean): Promise<Snap | null> {
+/** The last scroll-band copy, shared: several glass controls on one page would
+ *  otherwise each copy the same document within moments of each other. */
+let sharedBand: { snap: Snap; at: number } | null = null;
+const SHARE_MS = 1500;
+
+/**
+ * Copies part of the document (document-space CSS px). One capture at a time.
+ * With `need` (a document-space [top, bottom] the caller must see), a scroll-band
+ * copy taken in the last moment that already covers it is reused instead.
+ */
+function capturePage(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  skipFixed: boolean,
+  need?: [number, number],
+): Promise<Snap | null> {
   const run = async (): Promise<Snap | null> => {
+    const cached = sharedBand;
+    if (
+      need && cached &&
+      performance.now() - cached.at < SHARE_MS &&
+      cached.snap.x === x && cached.snap.w === w &&
+      cached.snap.y <= need[0] && cached.snap.y + cached.snap.h >= need[1]
+    ) {
+      return cached.snap;
+    }
     try {
       const { default: html2canvas } = await import("html2canvas-pro");
       const bodyBg = getComputedStyle(document.body).backgroundColor;
@@ -263,7 +316,9 @@ function capturePage(x: number, y: number, w: number, h: number, skipFixed: bool
           el.hasAttribute("data-glass-skip") ||
           (skipFixed && el instanceof HTMLElement && isFixed(el)),
       });
-      return { source: canvas, x, y, w, h };
+      const snap = { source: canvas, x, y, w, h };
+      if (skipFixed) sharedBand = { snap, at: performance.now() };
+      return snap;
     } catch {
       return null;
     }
@@ -276,7 +331,7 @@ function capturePage(x: number, y: number, w: number, h: number, skipFixed: bool
 // ── The element ──────────────────────────────────────────────────────────────
 
 class LiquidGlassElement extends ElementBase {
-  static observedAttributes = ["backdrop", "dim", "sheen", "bleed"];
+  static observedAttributes = ["backdrop", "dim", "sheen", "bleed", "frost"];
 
   private canvas: HTMLCanvasElement;
   private gl: WebGLRenderingContext | null = null;
@@ -409,7 +464,12 @@ class LiquidGlassElement extends ElementBase {
       const r = this.getBoundingClientRect();
       const centre = window.scrollY + r.top + r.height / 2;
       const top = Math.max(0, Math.round(centre - vh));
-      snap = await capturePage(window.scrollX, top, vw, vh * 2, true);
+      const docH = document.documentElement.scrollHeight;
+      const need: [number, number] = [
+        Math.max(0, window.scrollY + r.top - vh / 2),
+        Math.min(docH, window.scrollY + r.bottom + vh / 2),
+      ];
+      snap = await capturePage(window.scrollX, top, vw, vh * 2, true, need);
     }
     this.capturing = false;
     if (!this.connected || !snap) return;
@@ -486,7 +546,7 @@ class LiquidGlassElement extends ElementBase {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
 
     for (const name of [
-      "uSize", "uOrigin", "uTex", "uTexRect", "uTexOn", "uStage", "uGround", "uDim", "uSheen", "uPx", "uCount",
+      "uSize", "uOrigin", "uTex", "uTexRect", "uTexOn", "uStage", "uGround", "uDim", "uSheen", "uFrost", "uPx", "uCount",
       "uRect", "uP0", "uP1", "uTint",
     ]) {
       this.loc[name] = gl.getUniformLocation(this.prog!, name);
@@ -599,8 +659,9 @@ class LiquidGlassElement extends ElementBase {
 
     const dim = num(this.getAttribute("dim") ?? "", 0.28);
     const sheen = num(this.getAttribute("sheen") ?? "", 0.82);
+    const frost = Math.max(0, num(this.getAttribute("frost") ?? "", 0));
     const key = [cw, ch, ox, oy, dpr, count, rects.slice(0, count * 4).join(), p0.join(), p1.join(), tints.join(),
-      texRect.join(), this.texOn, this.uploadedVersion, dim, sheen].join("|");
+      texRect.join(), this.texOn, this.uploadedVersion, dim, sheen, frost].join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
 
@@ -631,6 +692,7 @@ class LiquidGlassElement extends ElementBase {
     gl.uniform3f(l.uGround!, ...cssColorToRgb(getComputedStyle(this).getPropertyValue("--glass-ground") || "rgb(8, 9, 12)"));
     gl.uniform1f(l.uDim!, dim);
     gl.uniform1f(l.uSheen!, sheen);
+    gl.uniform1f(l.uFrost!, frost);
     gl.uniform1f(l.uPx!, 1 / dpr);
     gl.uniform1i(l.uCount!, count);
     gl.uniform4fv(l.uRect!, rects);

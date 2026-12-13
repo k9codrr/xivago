@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Image as ImageIcon, Loader2, X, BarChart3, MapPin, SmilePlus, Plus, AtSign } from "lucide-react";
@@ -17,6 +17,7 @@ import { MentionTextarea, type MentionTextareaHandle } from "./mention-textarea"
 import { SnapSheet, SheetScrollArea } from "@/components/ui/snap-sheet";
 import { useSheetStyle } from "@/lib/sheet-style";
 import { useGeolocation } from "@/lib/use-geolocation";
+import { usePostModal } from "@/components/post-modal-provider";
 import { celebrate } from "@/components/celebration";
 import type { ForumPost } from "./types";
 
@@ -51,6 +52,12 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // On the main feed, the Post drawer can hand off to this composer ("A feed post").
+  const { registerFeedComposer } = usePostModal();
+  useEffect(() => {
+    if (variant !== "drawer" || communityId) return;
+    return registerFeedComposer(() => setDrawerOpen(true));
+  }, [variant, communityId, registerFeedComposer]);
   const inputRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<MentionTextareaHandle>(null);
 

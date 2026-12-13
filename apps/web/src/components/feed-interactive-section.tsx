@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/halo-tabs";
 import { useHaptic } from "@/components/ui/haptic";
 import { AppleGlass } from "@/components/ui/apple-glass";
+import { GlassSlab, GlassStage } from "@/components/ui/glass-stage";
 
 export interface CategoryCardItem {
   id: string;
@@ -270,11 +271,12 @@ function FeedInteractiveContent({
             <h2 className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-white light:text-neutral-900">{postsTitle}</h2>
 
           </div>
-          <div className="relative z-40 flex w-full items-center gap-2">
-            <AppleGlass variant="bar" radius={23} className="min-w-0 flex-1 rounded-full">
+          {/* Same WebGL liquid glass as the sheets; tabs and filter share one canvas. */}
+          <GlassStage className="relative z-40 flex w-full items-center gap-2">
+            <GlassSlab className="min-w-0 flex-1 rounded-full">
               <HaloTabsList
                 variant="pill"
-                className="w-full rounded-full border-0 bg-transparent px-1 py-1 shadow-none backdrop-blur-none dark:bg-transparent"
+                className="w-full rounded-full border-0 bg-transparent p-1 shadow-none backdrop-blur-none dark:bg-transparent"
               >
                 {TABS.map(({ id, label, icon: Icon }) => (
                   <HaloTabsTrigger
@@ -291,14 +293,10 @@ function FeedInteractiveContent({
                   className="rounded-full bg-white/[0.18] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] light:bg-white/90 light:text-neutral-900 light:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
                 />
               </HaloTabsList>
-            </AppleGlass>
+            </GlassSlab>
 
             <div ref={filterMenuRef} className="relative shrink-0">
-              <AppleGlass
-                variant="control"
-                radius={23}
-                className={cn("rounded-full transition-colors", filtersOpen && "bg-white/85 light:bg-neutral-900/85")}
-              >
+              <GlassSlab className="rounded-full">
                 <button
                   type="button"
                   aria-label="Filters"
@@ -309,7 +307,7 @@ function FeedInteractiveContent({
                   }}
                   className={cn(
                     "relative flex h-[46px] w-[46px] items-center justify-center rounded-full transition-colors active:scale-90",
-                    filtersOpen ? "text-black light:text-white" : "text-white light:text-neutral-900",
+                    filtersOpen ? "bg-white/85 text-black light:bg-neutral-900/85 light:text-white" : "text-white light:text-neutral-900",
                   )}
                 >
                   <SlidersHorizontal className="h-[16px] w-[16px]" strokeWidth={2.4} />
@@ -319,7 +317,7 @@ function FeedInteractiveContent({
                     </span>
                   )}
                 </button>
-              </AppleGlass>
+              </GlassSlab>
               {filtersOpen && (
                 <div className="absolute right-0 top-[calc(100%+8px)] w-[min(340px,calc(100vw-2rem))] animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-150">
                 <AppleGlass variant="panel" radius={20} className="overflow-hidden rounded-[20px]">
@@ -410,7 +408,7 @@ function FeedInteractiveContent({
                 </div>
               )}
             </div>
-          </div>
+          </GlassStage>
           <HaloTabsContent value="all">
             <FeedList filters={activeFilters} />
           </HaloTabsContent>

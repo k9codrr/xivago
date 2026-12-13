@@ -1365,7 +1365,7 @@ import { boostCost as boostCost_, clampBoostDays } from "@/lib/boost-shared";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { X, Zap, MessageCircle, Loader2, Check, Coins, Plus, Minus, Users, ChevronLeft, Megaphone, Search, Pencil, MapPin, IndianRupee, CalendarClock, LayoutGrid, FileText } from "lucide-react";
+import { X, Zap, MessageCircle, Loader2, Check, Coins, Plus, Minus, Users, ChevronLeft, Megaphone, Search, Pencil, MapPin, IndianRupee, CalendarClock, LayoutGrid, FileText, GalleryHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import { ServiceAreaPicker, type ServiceAreaValue } from "@/components/service-area-picker";
 import { PRICE_UNIT_INFO, priceUnitsFor, withPriceUnit, type PriceUnit } from "@/lib/price-units";
@@ -1520,9 +1520,11 @@ function toLocalDatetimeInputValue(date: Date): string {
 interface PostDemandModalProps {
   open: boolean;
   onClose: () => void;
+  /** Set only while the feed page is open: offers "A feed post", which hands off to the feed's composer. */
+  onFeedPost?: () => void;
 }
 
-export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
+export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalProps) {
   const sheetStyle = useSheetStyle();
     // const { setView } = useFamilyDrawer();
   const router = useRouter();
@@ -2024,7 +2026,7 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
     <>
       {/* Opens half way; swipe up for full height. Tapping outside, swiping it down or Escape closes it
           (the draft stays, since the form state lives in this component). */}
-      <SnapSheet open={open} onClose={onClose} label="Post a request or offer" theme={sheetStyle}>
+      <SnapSheet open={open} onClose={onClose} label="Post a request or offer" theme={sheetStyle} expandFullWidth>
 
           {/* Header */}
           <div className="relative px-5 pb-4 pt-1">
@@ -2079,8 +2081,8 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
           {step === "intent" && (
             <div className="grid grid-cols-1 gap-3">
               {([
-                { type: "PROMOTE", title: "An offer", body: "You provide a service or product. Get found by people who need it.", icon: Megaphone },
                 { type: "REQUIREMENT", title: "A request", body: "You need a service or product. Providers respond, you choose.", icon: Search },
+                { type: "PROMOTE", title: "An offer", body: "You provide a service or product. Get found by people who need it.", icon: Megaphone },
               ] as const).map(({ type, title, body, icon: Icon }) => (
                 <button
                   key={type}
@@ -2101,6 +2103,24 @@ export function PostDemandModal({ open, onClose }: PostDemandModalProps) {
                   </span>
                 </button>
               ))}
+              {onFeedPost && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void haptic("medium");
+                    onFeedPost();
+                  }}
+                  className="flex w-full items-center gap-4 rounded-3xl border border-white/5 bg-white/[0.06] p-5 text-left transition-all hover:bg-white/10 active:scale-[0.98] light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[0.08] text-white light:bg-black/5 light:text-neutral-900">
+                    <GalleryHorizontal className="h-6 w-6" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-lg font-semibold text-neutral-100 light:text-neutral-900">A feed post</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-neutral-400 light:text-neutral-500">Share a tip, question or win with everyone on the feed.</span>
+                  </span>
+                </button>
+              )}
             </div>
           )}
 

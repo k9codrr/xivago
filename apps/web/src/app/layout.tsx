@@ -9,6 +9,7 @@ import { AppFreshness, AuthWatcher } from "@/components/app-freshness";
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { PostModalProvider } from "@/components/post-modal-provider";
+import { AskXivagoProvider } from "@/components/concierge/ask-xivago-sheet";
 import { ConsentGate } from "@/components/consent-gate";
 import { SwipeNavigator } from "@/components/swipe-navigator";
 import { GlobalHaptics } from "@/components/global-haptics";
@@ -69,6 +70,7 @@ export default function RootLayout({
       <body className="min-h-dvh">
         <ThemeProvider>
           <Providers>
+            <AskXivagoProvider>
             <PostModalProvider>
               <ServiceWorkerRegistration />
               <AppFreshness />
@@ -102,6 +104,7 @@ export default function RootLayout({
                 <PostFab />
               </SwipeNavigator>
             </PostModalProvider>
+            </AskXivagoProvider>
           </Providers>
         </ThemeProvider>
       </body>

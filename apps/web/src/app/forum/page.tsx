@@ -7,13 +7,14 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 // import { LayoutList, Newspaper } from "lucide-react";
 import { Loader2 } from "lucide-react";
+import { HaloTabs, HaloTabsIndicator, HaloTabsList, HaloTabsTrigger } from "@/components/ui/halo-tabs";
+import { GlassSlab, GlassStage } from "@/components/ui/glass-stage";
 import { ForumComposer } from "@/components/forum/forum-composer";
 import { ForumFilterMenu, type ForumSort } from "@/components/forum/forum-filter-menu";
 import { ForumPostCard } from "@/components/forum/forum-post-card";
 import type { ForumPost } from "@/components/forum/types";
 import { AppHeader } from "@/components/app-header";
 import { CommunityList, type CommunityLayout } from "@/components/community-list";
-import { cn } from "@/lib/utils";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { NearbyForYou } from "@/components/nearby-for-you";
 import { ForYouStrip, newVisitSeed } from "@/components/for-you-strip";
@@ -230,36 +231,42 @@ function Forum() {
         />
       </header>
 
-<div className="flex items-center px-2 gap-2">
-      <div role="tablist" aria-label="Feed" className="grid grid-cols-2 h-11 flex-1 rounded-full py-0.5 p-0.5 dark:bg-neutral-900 overflow-hidden">
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => goTo(id)}
-            className={cn(
-              "-mb-px text-sm rounded-full font-semibold transition-colors",
-              tab === id
-                ? "bg-black text-neutral-900  dark:text-neutral-100"
-                : "bg-transparent text-neutral-400 light:text-neutral-500",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="">
-            <ForumFilterMenu
-              sort={sort}
-              nearMe={Boolean(near)}
-              locating={locating}
-              onSortChange={setSort}
-              onNearMeToggle={() => void toggleNearMe()}
-            />
-          </div>
-      </div>
+      {/* Tabs + filter: one pane of liquid glass each, like Telegram's iOS tabs. A lighter
+          lens slides to the selected tab. */}
+      <GlassStage className="relative z-40 mx-3 flex items-center gap-2">
+        <GlassSlab className="min-w-0 flex-1 rounded-full">
+          <HaloTabs value={tab} onValueChange={(value) => goTo(value as ForumTab)} className="gap-0">
+            <HaloTabsList
+              variant="pill"
+              aria-label="Feed"
+              className="w-full rounded-full border-0 bg-transparent p-1 shadow-none backdrop-blur-none dark:bg-transparent"
+            >
+              {TABS.map(({ id, label }) => (
+                <HaloTabsTrigger
+                  value={id}
+                  key={id}
+                  className="min-h-[38px] max-h-none flex-1 text-[14px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
+                >
+                  {label}
+                </HaloTabsTrigger>
+              ))}
+              <HaloTabsIndicator
+                variant="pill"
+                className="rounded-full bg-white/[0.18] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] light:bg-white/90 light:text-neutral-900 light:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
+              />
+            </HaloTabsList>
+          </HaloTabs>
+        </GlassSlab>
+        <GlassSlab className="shrink-0 rounded-full [&>button]:h-[46px] [&>button]:w-[46px]">
+          <ForumFilterMenu
+            sort={sort}
+            nearMe={Boolean(near)}
+            locating={locating}
+            onSortChange={setSort}
+            onNearMeToggle={() => void toggleNearMe()}
+          />
+        </GlassSlab>
+      </GlassStage>
 
       {tab === "threads" &&
         (session?.user ? (
