@@ -19,6 +19,7 @@ import { useGeolocation } from "@/lib/use-geolocation";
 import { NearbyForYou } from "@/components/nearby-for-you";
 import { ForYouStrip, newVisitSeed } from "@/components/for-you-strip";
 import { RecommendedPeople } from "@/components/explore/recommended-people";
+import { PromoSlot } from "@/components/promos/promo-slot";
 
 /** What gets mixed in between feed posts. */
 type FeedInsert = "demands" | "nearby-people" | "people";
@@ -183,7 +184,7 @@ function Forum() {
       (entries) => {
         if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) void fetchNextPage();
       },
-      { rootMargin: "200px" },
+      { rootMargin: "1200px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -231,6 +232,8 @@ function Forum() {
         />
       </header>
 
+      <PromoSlot placement="feed_top" className="mb-3" />
+
       {/* Tabs + filter: one pane of liquid glass each, like Telegram's iOS tabs. A lighter
           lens slides to the selected tab. */}
       <GlassStage className="relative z-40 mx-3 flex items-center gap-2">
@@ -239,13 +242,13 @@ function Forum() {
             <HaloTabsList
               variant="pill"
               aria-label="Feed"
-              className="w-full rounded-full border-0 bg-transparent p-1 shadow-none backdrop-blur-none dark:bg-transparent"
+              className="w-full rounded-full border-0 bg-transparent p-[3px] shadow-none backdrop-blur-none dark:bg-transparent"
             >
               {TABS.map(({ id, label }) => (
                 <HaloTabsTrigger
                   value={id}
                   key={id}
-                  className="min-h-[38px] max-h-none flex-1 text-[14px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
+                  className="min-h-[34px]! max-h-none flex-1 py-1! text-[13.5px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
                 >
                   {label}
                 </HaloTabsTrigger>
@@ -257,7 +260,7 @@ function Forum() {
             </HaloTabsList>
           </HaloTabs>
         </GlassSlab>
-        <GlassSlab className="shrink-0 rounded-full [&>button]:h-[46px] [&>button]:w-[46px]">
+        <GlassSlab className="shrink-0 rounded-full [&>button]:h-[40px] [&>button]:min-h-[40px]! [&>button]:w-[40px]">
           <ForumFilterMenu
             sort={sort}
             nearMe={Boolean(near)}
@@ -329,8 +332,12 @@ function Forum() {
                 </Fragment>
               );
             })}
-            <div ref={sentinelRef} className="flex justify-center py-4">
-              {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />}
+            {/* Always there while more posts exist, so a fast scroll to the end
+                meets a spinner, never an empty gap. */}
+            <div ref={sentinelRef} className="flex min-h-14 items-center justify-center py-4">
+              {(hasNextPage || isFetchingNextPage) && (
+                <Loader2 className="h-5 w-5 animate-spin text-neutral-400 light:text-neutral-500" />
+              )}
             </div>
           </div>
         </>

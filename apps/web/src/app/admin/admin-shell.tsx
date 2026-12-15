@@ -17,6 +17,7 @@ import {
   Shield,
   Lock,
   Zap,
+  Megaphone,
 } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -58,6 +59,7 @@ const NAV_GROUPS = [
       { href: "/admin/communities", label: "Communities", icon: UsersRound },
       { href: "/admin/featured", label: "Featured", icon: Sparkles },
       { href: "/admin/boosting", label: "Boosting", icon: Zap },
+      { href: "/admin/promos", label: "Banners & ads", icon: Megaphone },
       { href: "/admin/trust", label: "Trust", icon: ShieldCheck },
     ],
   },

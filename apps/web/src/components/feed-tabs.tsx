@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getOptionalUser } from "@/lib/guards";
 import { AppHeader } from "@/components/app-header";
 import { FeedInteractiveSection } from "@/components/feed-interactive-section";
+import { PromoSlot } from "@/components/promos/promo-slot";
 import {
   HeroSlider,
   type HeroSlideData,
@@ -112,10 +113,14 @@ export default async function FeedTabs() {
         <LocationHeader greeting={today} />
       </header>
 
+      <PromoSlot placement="home_top" className="relative z-10 mt-4" />
+
       <section className="relative mt-4 flex-1 px-4 pb-8">
         {/* ── Featured hero: sponsored winners per niche, or top listings when bidding is off ── */}
         <HeroSlider slides={heroSlides} />
       </section>
+
+      <PromoSlot placement="home_bottom" className="relative z-10 mt-8" />
 
       {/* Interactive Categories, Local 25km Filter, & Demands Tabs */}
       <FeedInteractiveSection

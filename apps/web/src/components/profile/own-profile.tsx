@@ -34,6 +34,7 @@ import { profileTabsFor } from "@/components/profile/profile-tabs";
 import { TrustCard, type TrustSummary } from "@/components/profile/trust-badges";
 import { profileLink } from "@/lib/qr-scenes";
 import { savedScene } from "@/components/explore/qr-theme";
+import { PromoSlot } from "@/components/promos/promo-slot";
 
 export interface OwnProfileData {
   id: string;
@@ -257,6 +258,8 @@ export function OwnProfile({ user }: { user: OwnProfileData }) {
           <Lock className="h-[18px] w-[18px]" />
         </motion.button>
       </section>
+
+      <PromoSlot placement="profile_top" className="mt-5" />
 
       {/* ── Communities as highlights ── */}
       <section className="pt-5">

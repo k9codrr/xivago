@@ -12,6 +12,7 @@ import { setUserLocation } from "@/lib/user-location";
 import { usePostModal } from "@/components/post-modal-provider";
 import { trackFeatured } from "@/components/featured/track";
 import { FeedInteractiveSection } from "@/components/feed-interactive-section";
+import { PromoSlot } from "@/components/promos/promo-slot";
 import type { HeroSlideData } from "@/components/featured/hero-slider";
 import { getParentCategoryById } from "@/lib/categories";
 import {
@@ -150,6 +151,7 @@ export function AisleHome(props: StorefrontHomeProps) {
         </button>
       </header>
       {loc.picker}
+      <PromoSlot placement="home_top" className="relative z-10 mt-4" />
 
       {/* Category tabs */}
       <div className="relative z-10 pt-3">
@@ -424,6 +426,8 @@ export function AisleHome(props: StorefrontHomeProps) {
       </section>
 
       {/* {concierge && <div className="relative z-10 mt-8 px-4">{concierge}</div>} */}
+
+      <PromoSlot placement="home_bottom" className="relative z-10 mt-8" />
 
       {/* Posts */}
       <div className="relative z-10 mt-8">

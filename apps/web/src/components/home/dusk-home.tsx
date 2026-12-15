@@ -14,6 +14,8 @@ import { getParentCategoryById } from "@/lib/categories";
 import { usePostModal } from "@/components/post-modal-provider";
 import { trackFeatured } from "@/components/featured/track";
 import { FeedInteractiveSection } from "@/components/feed-interactive-section";
+import { PromoSlot, usePromos } from "@/components/promos/promo-slot";
+import { PromoCard, trackPromo } from "@/components/promos/promo-card";
 import type { HeroSlideData } from "@/components/featured/hero-slider";
 import type { StorefrontPost } from "@/lib/home-storefront";
 import type { MyActivity, PersonalPost, PostVisitor } from "@/lib/home-personal";
@@ -76,6 +78,7 @@ export function DuskHome(props: StorefrontHomeProps) {
   const loc = useLocationPicker();
 
   const spotlight = React.useMemo(() => slides.filter((s) => s.demand).slice(0, 8), [slides]);
+  const adminOffers = usePromos("dusk_offers");
   const totalOpen = Object.values(storefront.openByCategory).reduce((a, b) => a + b, 0);
   const [area, ...rest] = (loc.saved?.name ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   const region = loc.saved?.secondary || rest[0];
@@ -116,6 +119,8 @@ export function DuskHome(props: StorefrontHomeProps) {
       </header>
       {loc.picker}
       <BackToTopPill show={scroll.up && scroll.y > 1400} top="calc(max(env(safe-area-inset-top),0.75rem) + 64px)" />
+
+      <PromoSlot placement="home_top" className="relative z-10 mt-4" />
 
       <PromoBanner />
 
@@ -165,6 +170,9 @@ export function DuskHome(props: StorefrontHomeProps) {
       {/* In the spotlight */}
       {spotlight.length > 0 && <Spotlight slides={spotlight} />}
 
+      {/* Admin ad slides (Banners & ads → "Dusk home: ad slides") */}
+      <PromoSlot placement="dusk_ads" className="relative z-10 mt-10 text-white" />
+
       {/* Welcome offers */}
       <section className="relative z-10 mt-10">
         <div className="flex items-start justify-between px-4">
@@ -177,7 +185,17 @@ export function DuskHome(props: StorefrontHomeProps) {
           </span>
         </div>
         <div data-swipe-zone className="no-scrollbar mt-4 flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-1">
-          {OFFERS.map((o) => (
+          {/* Admin offers (Banners & ads → "Dusk home: welcome offers") replace the built-in cards. */}
+          {adminOffers.promos.map((o) => (
+            <PromoCard
+              key={o.id}
+              promo={o}
+              onDismiss={() => adminOffers.dismiss(o.id)}
+              className="w-[260px] shrink-0 snap-start"
+            />
+          ))}
+          {!adminOffers.loaded && <span aria-hidden className="h-[76px] w-px shrink-0" />}
+          {adminOffers.loaded && adminOffers.promos.length === 0 && OFFERS.map((o) => (
             <Link
               key={o.href}
               href={o.href}
@@ -259,6 +277,8 @@ export function DuskHome(props: StorefrontHomeProps) {
         />
       ))} */}
 
+      <PromoSlot placement="home_bottom" className="relative z-10 mt-8" />
+
       {/* All posts */}
       <div ref={postsRef} className="relative z-10 mt-10 scroll-mt-20">
         <FeedInteractiveSection categoryCards={categories} showCategoryShelf={false} postsTitle="All posts" />
@@ -284,15 +304,40 @@ function BulbRow({ className }: { className?: string }) {
   );
 }
 
+type Marquee = (typeof PROMOS)[number] & { id?: string; newTab?: boolean };
+
 function PromoBanner() {
   const reduce = useReducedMotion();
   const postModal = usePostModal();
+  // Admin slides (Banners & ads → "Dusk home: marquee slides") replace the built-in ones.
+  const admin = usePromos("dusk_marquee");
+  const items = React.useMemo<Marquee[]>(
+    () =>
+      admin.promos.length
+        ? admin.promos.map((a) => ({
+            id: a.id,
+            big: a.title,
+            pills: a.highlights,
+            line: a.subtitle ?? "",
+            sub: a.badge ?? "",
+            cta: a.ctaText ?? "",
+            href: a.ctaHref ?? "",
+            newTab: a.newTab,
+          }))
+        : PROMOS,
+    [admin.promos],
+  );
   const [i, setI] = React.useState(0);
   React.useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % PROMOS.length), 4500);
+    if (items.length < 2) return;
+    const t = setInterval(() => setI((n) => (n + 1) % items.length), 4500);
     return () => clearInterval(t);
-  }, []);
-  const p = PROMOS[i]!;
+  }, [items.length]);
+  const p = items[i % items.length]!;
+  React.useEffect(() => {
+    if (admin.loaded && p.id) trackPromo(p.id, "impression");
+  }, [admin.loaded, p.id]);
+  const external = !!p.href && (!p.href.startsWith("/") || p.newTab);
 
   return (
     <section className="relative z-10 mt-1 overflow-hidden px-4 pb-1 pt-2 text-center">
@@ -300,7 +345,7 @@ function PromoBanner() {
       <div className="relative h-[136px]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={i}
+            key={`${p.id ?? "built-in"}-${i}`}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
@@ -326,20 +371,25 @@ function PromoBanner() {
         </AnimatePresence>
       </div>
       <BulbRow className="rotate-180" />
-      <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.02em] text-white/90">{p.line}</p>
-      <p className="text-[12px] italic text-white/70">{p.sub}</p>
-      <Link
-        href={p.href}
-        onClick={(e) => {
-          if (p.href === "/post") {
-            e.preventDefault();
-            postModal.openPostModal();
-          }
-        }}
-        className="press mt-3 inline-flex h-8 items-center gap-1 rounded-full bg-white px-4 text-[13px] font-semibold text-[#17161B] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.6)]"
-      >
-        {p.cta} <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} />
-      </Link>
+      {p.line && <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.02em] text-white/90">{p.line}</p>}
+      {p.sub && <p className="text-[12px] italic text-white/70">{p.sub}</p>}
+      {p.cta && p.href && (
+        <Link
+          href={p.href}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+          onClick={(e) => {
+            if (p.id) trackPromo(p.id, "click");
+            if (p.href === "/post") {
+              e.preventDefault();
+              postModal.openPostModal();
+            }
+          }}
+          className="press mt-3 inline-flex h-8 items-center gap-1 rounded-full bg-white px-4 text-[13px] font-semibold text-[#17161B] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.6)]"
+        >
+          {p.cta} <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+        </Link>
+      )}
     </section>
   );
 }

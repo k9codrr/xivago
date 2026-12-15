@@ -13,6 +13,7 @@ import { ExploreQuickActions } from "@/components/explore/explore-quick-actions"
 import { RecommendedPeople } from "@/components/explore/recommended-people";
 import { NearbyForYou } from "@/components/nearby-for-you";
 import { ForYouStrip, newVisitSeed } from "@/components/for-you-strip";
+import { PromoSlot } from "@/components/promos/promo-slot";
 
 /* ---------- Page (mobile only: locked to phone width) ---------- */
 
@@ -67,6 +68,8 @@ export default function Explore() {
             />
           }
         />
+
+        <PromoSlot placement="explore_top" className="mt-4" />
 
         {/* ============ QUICK ACTIONS ============ */}
         <ExploreQuickActions userId={profileId} name={displayName} credits={me?.creditBalance ?? null} />

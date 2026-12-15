@@ -37,6 +37,9 @@ export async function POST(req: NextRequest) {
     if (kind === "community" && !user.isAdmin) {
       return apiError(403, "FORBIDDEN", "Only admins can set community cover images.");
     }
+    if (kind === "banner" && !user.isAdmin) {
+      return apiError(403, "FORBIDDEN", "Only admins can upload banner images.");
+    }
 
     const ext = ALLOWED_MEDIA_TYPES[contentType as keyof typeof ALLOWED_MEDIA_TYPES] || "bin";
     const key = `${kind}s/${user.id}/${randomUUID()}.${ext}`;

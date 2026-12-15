@@ -13,6 +13,7 @@ import { usePostModal } from "@/components/post-modal-provider";
 import { useAskXivago } from "@/components/concierge/ask-xivago-sheet";
 import { trackFeatured } from "@/components/featured/track";
 import { FeedInteractiveSection, type CategoryCardItem } from "@/components/feed-interactive-section";
+import { PromoSlot } from "@/components/promos/promo-slot";
 import type { HeroSlideData } from "@/components/featured/hero-slider";
 import type { Storefront } from "@/lib/home-storefront";
 import { getParentCategoryById } from "@/lib/categories";
@@ -137,6 +138,7 @@ export function BazaarHome(props: StorefrontHomeProps) {
 
       {/* Shared top bar (same as the feed): avatar · logo · wallet · search, which docks under the notch on scroll */}
       <header className="relative z-20 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">{header}</header>
+      <PromoSlot placement="home_top" className="relative z-10 mt-4" />
 
       <div className="relative z-10 mt-3 px-4">
         <LocationBar tint={wash} />
@@ -363,6 +365,8 @@ export function BazaarHome(props: StorefrontHomeProps) {
       )} */}
 
       {/* {concierge && <div className="relative z-10 mt-8 px-4">{concierge}</div>} */}
+
+      <PromoSlot placement="home_bottom" className="relative z-10 mt-8" />
 
       {/* Posts */}
       <div id="bazaar-posts" className="relative z-10 mt-8 scroll-mt-20">

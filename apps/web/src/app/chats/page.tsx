@@ -15,6 +15,7 @@ import { timeAgo } from "@/lib/time";
 import { seedPresence, usePresence } from "@/lib/presence";
 import { MessageTicks, PresenceAvatar } from "@/components/chat/chat-primitives";
 import { NewMessageSheet } from "@/components/chat/new-message-sheet";
+import { PromoSlot } from "@/components/promos/promo-slot";
 
 interface ConversationSummary {
   id: string;
@@ -168,6 +169,8 @@ export default function ChatsListPage() {
           ))}
         </div>
       </header>
+
+      <PromoSlot placement="chats_top" className="mb-2 mt-2" />
 
       <div className="flex-1">
         {conversations === null && (

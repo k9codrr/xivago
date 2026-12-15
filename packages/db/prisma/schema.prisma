@@ -1556,3 +1556,56 @@ model ConciergeDraft {
   @@index([userId, status])
   @@map("concierge_drafts")
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Admin banners and ads (/admin/promos). One row is one banner (offers,
+// announcements: text, icon, button) or one ad (an image with a button). It
+// shows in every placement it lists, in one of the designs (lib/promos-shared.ts),
+// to the audience it targets, between startsAt and endsAt.
+// ─────────────────────────────────────────────────────────────────────────
+
+enum PromoKind {
+  BANNER
+  AD
+}
+
+enum PromoAudience {
+  ALL
+  NEW_USERS // accounts from the last 30 days
+  PRO
+  FREE
+}
+
+model Promo {
+  id          String        @id @default(cuid())
+  kind        PromoKind     @default(BANNER)
+  name        String // admin-only label
+  design      String        @default("gradient")
+  placements  String[] // lib/promos-shared.ts PROMO_PLACEMENTS ids
+  badge       String? // small label on top, e.g. "Welcome offer"
+  title       String
+  subtitle    String?
+  highlights  String[]      @default([]) // poster design: boxed words under the title
+  icon        String? // 3D feature icon name
+  imageUrl    String?
+  ctaText     String?
+  ctaHref     String?
+  newTab      Boolean       @default(false)
+  bgFrom      String        @default("#5B45E8")
+  bgTo        String        @default("#3B1D96")
+  textColor   String        @default("#FFFFFF")
+  accent      String        @default("#FFFFFF") // button colour
+  audience    PromoAudience @default(ALL)
+  dismissible Boolean       @default(false)
+  priority    Int           @default(0) // higher shows first
+  isActive    Boolean       @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  impressions Int           @default(0)
+  clicks      Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([isActive, priority])
+  @@map("promos")
+}
