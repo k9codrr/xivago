@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MessageCircle, Zap, CheckCircle2, Loader2 } from "lucide-react";
+import { MessageCircle, Zap, CheckCircle2, Crown, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BoostDemandSheet } from "@/components/boost/boost-demand-sheet";
 import { isBoostActive } from "@/lib/boost-shared";
+import { HeroPostSheet, isHeroBooked, useHeroStatus } from "@/components/featured/hero-post-sheet";
+import { cn } from "@/lib/utils";
 
 interface DemandDetailActionsProps {
   demandId: string;
@@ -36,6 +38,18 @@ export function DemandDetailActions({
   const [busy, setBusy] = useState(false);
   const [openingChat, setOpeningChat] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
+  const [heroOpen, setHeroOpen] = useState(false);
+  const hero = useHeroStatus(demandId, isAuthor && isOpen);
+
+  // Arrived from posting with "Hero post" switched on: open the booking straight away.
+  useEffect(() => {
+    if (!isAuthor || !isOpen) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("hero") !== "1") return;
+    setHeroOpen(true);
+    url.searchParams.delete("hero");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [isAuthor, isOpen]);
 
   async function handleClose() {
     setBusy(true);
@@ -54,6 +68,7 @@ export function DemandDetailActions({
   }
 
   const boostRunning = isBoostActive(isPriority, priorityExpiresAt);
+  const heroBooked = isHeroBooked(hero.status);
 
   // Only meaningful for a bidder chatting with the author -- the author's
   // side of things (potentially up to 3 separate conversations, one per
@@ -97,21 +112,31 @@ export function DemandDetailActions({
       </div>
 
       {isAuthor && isOpen && (
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1" onClick={() => setBoostOpen(true)} disabled={busy}>
-            <Zap className="h-4 w-4" /> {priorityExpiresAt ? "Extend featured" : "Feature this post"}
-          </Button>
-          <Button variant="outline" className="flex-1" onClick={handleClose} disabled={busy}>
-            <CheckCircle2 className="h-4 w-4" /> Close request
-          </Button>
-        </div>
+        <SpotlightPicker
+          featured={{
+            on: boostRunning,
+            label: boostRunning ? "Extend featured" : priorityExpiresAt ? "Feature again" : "Featured",
+            note: boostRunning
+              ? `Until ${new Date(priorityExpiresAt!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`
+              : "Pinned in lists",
+            locked: heroBooked ? "Hero is on" : null,
+            onClick: () => setBoostOpen(true),
+          }}
+          hero={{
+            on: heroBooked,
+            label: heroBooked ? "Hero booked" : "Hero post",
+            note: heroBooked ? "Tap to manage" : hero.status && !hero.status.enabled ? "Paused for now" : "Top of home",
+            locked: boostRunning && !heroBooked ? "Featured is on" : null,
+            onClick: () => setHeroOpen(true),
+          }}
+          disabled={busy}
+        />
       )}
 
-      {isAuthor && boostRunning && (
-        <p className="text-center text-xs text-amber-500">
-          Featured until{" "}
-          {new Date(priorityExpiresAt!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-        </p>
+      {isAuthor && isOpen && (
+        <Button variant="outline" className="w-full" onClick={handleClose} disabled={busy}>
+          <CheckCircle2 className="h-4 w-4" /> Close request
+        </Button>
       )}
 
       {isAuthor && (
@@ -119,6 +144,14 @@ export function DemandDetailActions({
           Tap a provider above to chat with them.
         </p>
       )}
+
+      <HeroPostSheet
+        open={heroOpen}
+        onClose={() => setHeroOpen(false)}
+        demandId={demandId}
+        summary={summary}
+        onDone={() => void hero.reload()}
+      />
 
       <BoostDemandSheet
         open={boostOpen}
@@ -132,6 +165,57 @@ export function DemandDetailActions({
           router.refresh();
         }}
       />
+    </div>
+  );
+}
+
+interface SpotlightOption {
+  on: boolean;
+  label: string;
+  note: string;
+  /** Why this one can't be picked right now (the other spotlight is on). */
+  locked: string | null;
+  onClick: () => void;
+}
+
+/**
+ * Two ways to put a post in front of more people: Featured (pinned in lists
+ * for N days) or Hero (the big card at the top of home). One at a time; the
+ * other locks while one is on.
+ */
+function SpotlightPicker({ featured, hero, disabled }: { featured: SpotlightOption; hero: SpotlightOption; disabled?: boolean }) {
+  const options = [
+    { key: "featured", icon: Zap, tint: "text-amber-400", ring: "ring-amber-400/40 bg-amber-400/[0.08]", ...featured },
+    { key: "hero", icon: Crown, tint: "text-[#B8A9FF] light:text-[#5B45E8]", ring: "ring-[#8E7CF0]/50 bg-[#5B45E8]/[0.12]", ...hero },
+  ];
+  return (
+    <div className="rounded-[20px] bg-white/[0.04] p-1.5 ring-1 ring-inset ring-white/[0.06] light:bg-black/[0.03] light:ring-black/[0.06]">
+      <p className="px-2 pb-1.5 pt-1 text-[12px] font-medium text-neutral-500">Spotlight · pick one</p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {options.map((o) => {
+          const Icon = o.locked ? Lock : o.icon;
+          return (
+            <button
+              key={o.key}
+              type="button"
+              onClick={o.onClick}
+              disabled={disabled || Boolean(o.locked)}
+              aria-pressed={o.on}
+              className={cn(
+                "flex min-h-[64px] flex-col items-start justify-center rounded-2xl px-3 py-2.5 text-left ring-1 ring-inset transition active:scale-[0.98] disabled:active:scale-100",
+                o.on ? o.ring : "bg-neutral-900 ring-white/[0.06] light:bg-white light:ring-black/[0.06]",
+                o.locked && "opacity-50",
+              )}
+            >
+              <span className="flex items-center gap-1.5 text-[14px] font-semibold">
+                <Icon className={cn("h-4 w-4", o.locked ? "text-neutral-500" : o.tint)} />
+                {o.label}
+              </span>
+              <span className="mt-0.5 text-[11.5px] leading-4 text-neutral-500">{o.locked ?? o.note}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

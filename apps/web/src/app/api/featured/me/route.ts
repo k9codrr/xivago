@@ -11,8 +11,10 @@ import {
   getFeaturedSettings,
   getLiveCycle,
   getLiveSponsored,
+  HERO_BOOST_CONFLICT,
   isFeaturedEnabled,
 } from "@/lib/featured";
+import { isBoostActive } from "@/lib/boost-shared";
 
 /**
  * Seller dashboard for featured hero slots: the open bidding window, niche
@@ -51,7 +53,7 @@ export async function GET() {
     const [demands, bids, placements] = await Promise.all([
       prisma.demand.findMany({
         where: { authorId: user.id, status: "OPEN", timelineEnd: { gt: new Date() }, categoryParentId: { not: null } },
-        select: { id: true, summary: true, categoryParentId: true, categoryName: true, timelineEnd: true, status: true, authorId: true, mediaUrls: true },
+        select: { id: true, summary: true, categoryParentId: true, categoryName: true, timelineEnd: true, status: true, authorId: true, mediaUrls: true, isPriority: true, priorityExpiresAt: true },
         orderBy: { createdAt: "desc" },
       }),
       cycle
@@ -122,7 +124,10 @@ export async function GET() {
         nicheName: d.categoryName,
         cover: d.mediaUrls[0] ?? null,
         timelineEnd: d.timelineEnd,
-        ineligibleReason: cycle
+        // Featured boost and Hero are one-or-the-other on a post.
+        ineligibleReason: isBoostActive(d.isPriority, d.priorityExpiresAt) && !bids.some((b) => b.demandId === d.id)
+          ? HERO_BOOST_CONFLICT
+          : cycle
           ? eligibilityError({ user: me, demand: d, userId: user.id, nicheId: d.categoryParentId!, cycleStartsAt: cycle.startsAt })
           : null,
       })),

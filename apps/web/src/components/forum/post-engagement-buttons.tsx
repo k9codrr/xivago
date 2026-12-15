@@ -49,7 +49,7 @@ export function PostEngagementButtons({ post, actions, size = 18, buttonClassNam
       <button
         type="button"
         onClick={actions.toggleBookmark}
-        aria-label={post.isBookmarked ? "Remove bookmark" : "Bookmark"}
+        aria-label={post.isBookmarked ? "Remove from saved" : "Save"}
         aria-pressed={post.isBookmarked}
         className={cn(
           "flex items-center gap-1.5 transition-colors",

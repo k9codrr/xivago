@@ -109,7 +109,8 @@ function ReelSlide({
 }
 
 function Reels() {
-  const { postId } = useParams<{ postId: string }>();
+  // No postId on /reels (the Home "Reels" shortcut): start from the top-ranked video.
+  const { postId } = useParams<{ postId?: string }>();
   const params = useSearchParams();
   const router = useRouter();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -122,7 +123,7 @@ function Reels() {
 
   const fetchReels = useCallback(async (first: boolean) => {
     const q = new URLSearchParams({ limit: String(BATCH) });
-    if (first) {
+    if (first && postId) {
       q.set("start", postId);
       q.set("v", params.get("v") ?? "0");
     }
@@ -145,7 +146,7 @@ function Reels() {
     fetchReels(true).then((reels) => {
       if (cancelled) return; // a newer load replaced this one
       const first = takeUnseen(reels);
-      if (first.length === 0) router.replace(`/forum/${postId}`);
+      if (first.length === 0 && postId) router.replace(`/forum/${postId}`);
       else setItems(first);
     });
     return () => {
@@ -200,6 +201,14 @@ function Reels() {
       {!items ? (
         <div className="flex h-full items-center justify-center text-neutral-500">
           <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+          <p className="text-[17px] font-semibold">No videos yet</p>
+          <p className="text-[14px] text-neutral-400">When people share videos on the feed, they show up here.</p>
+          <Link href="/forum" className="mt-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-black">
+            Go to the feed
+          </Link>
         </div>
       ) : (
         <div

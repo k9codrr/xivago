@@ -32,6 +32,17 @@ const ADMIN_PREFIX = "/admin";
 /** A profile's link-preview image (/u/<id>/preview): link crawlers fetch it signed out. */
 const PROFILE_PREVIEW = /^\/u\/[^/]+\/preview$/;
 
+/** A profile page itself (/u/<id>), without sub-pages like followers. */
+const PROFILE_PAGE = /^\/u\/[^/]+$/;
+
+/**
+ * Link-preview fetchers (WhatsApp, iMessage, Telegram, ...). They read a shared
+ * profile's title and preview image signed out; without this they'd get the
+ * login page's tags instead. They see only the signed-out public profile.
+ */
+const PREVIEW_BOT =
+  /facebookexternalhit|facebookcatalog|meta-externalagent|WhatsApp|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|redditbot|Applebot|vkShare|Embedly|Iframely|snapchat|Viber/i;
+
 function isPublic(pathname: string): boolean {
   if (PROFILE_PREVIEW.test(pathname)) return true;
   return PUBLIC_PREFIXES.some(
@@ -93,6 +104,10 @@ export default auth((req) => {
   }
 
   if (isPublic(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (!user && PROFILE_PAGE.test(pathname) && PREVIEW_BOT.test(req.headers.get("user-agent") ?? "")) {
     return NextResponse.next();
   }
 

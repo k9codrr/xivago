@@ -4,6 +4,7 @@ import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
 import { authorizeCreditSpend, createInvoice, CreditPaymentError } from "@/lib/credit-payment";
 import { getBoostSettings } from "@/lib/boost";
+import { BOOST_HERO_CONFLICT, hasHeroBooking } from "@/lib/featured";
 import { boostEndsAt, boostLimits, boostModeFor, isBoostActive } from "@/lib/boost-shared";
 import { boostRequestSchema } from "@/lib/validation/boost";
 
@@ -45,6 +46,10 @@ export async function POST(
     if (!demand) return apiError(404, "NOT_FOUND", "This post doesn't exist.");
     if (demand.authorId !== user.id) {
       return apiError(403, "FORBIDDEN", "Only the person who posted this can feature it.");
+    }
+
+    if (await hasHeroBooking(demand.id)) {
+      return apiError(409, "HERO_CONFLICT", BOOST_HERO_CONFLICT);
     }
 
     const now = new Date();

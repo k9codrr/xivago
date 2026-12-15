@@ -10,7 +10,7 @@ import type { ChatMode } from "@/lib/concierge/modes";
 const ConciergeChat = dynamic(() => import("@/components/concierge/concierge-chat").then((m) => m.ConciergeChat), {
   ssr: false,
   loading: () => (
-    <div className="grid h-full place-items-center bg-black light:bg-neutral-50">
+    <div className="grid h-full place-items-center bg-[#0E0D12] light:bg-white">
       <Loader2 className="size-6 animate-spin text-white/50 light:text-black/40" aria-label="Loading" />
     </div>
   ),
@@ -75,7 +75,7 @@ export function AskXivagoProvider({ children }: { children: ReactNode }) {
               key="ask-backdrop"
               aria-hidden
               data-glass-skip=""
-              className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[6px]"
+              className="fixed inset-0 z-[90] bg-black/55 backdrop-blur-[6px]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -88,7 +88,7 @@ export function AskXivagoProvider({ children }: { children: ReactNode }) {
               aria-modal="true"
               aria-label="Ask xivago"
               data-glass-skip=""
-              className="fixed inset-x-0 bottom-0 top-[max(env(safe-area-inset-top),0.75rem)] z-[71] mx-auto max-w-md origin-bottom overflow-hidden rounded-t-[28px] shadow-[0_-20px_60px_rgb(0_0_0/0.5)] ring-1 ring-white/10 light:ring-black/10"
+              className="fixed inset-x-0 bottom-0 top-[max(env(safe-area-inset-top),0.75rem)] z-[91] mx-auto max-w-md origin-bottom overflow-hidden rounded-t-[28px] shadow-[0_-20px_60px_rgb(0_0_0/0.5)] ring-1 ring-white/10 light:ring-black/10"
               initial={{ y: "100%", scale: 0.94 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: "100%", scale: 0.96, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }}

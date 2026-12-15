@@ -305,7 +305,8 @@ import type { OnboardingExtras } from "@/lib/onboarding";
 import { tierFor, type TrustRoleCode } from "@/lib/trust-labels";
 import { TrustCard } from "@/components/profile/trust-badges";
 import { publicEnv } from "@/lib/env";
-import { SCENE_PARAM, qrScene, sceneHero } from "@/lib/qr-scenes";
+import { SCENE_PARAM, sceneHero } from "@/lib/qr-scenes";
+import { profileScene } from "@/lib/qr-scene-owner";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -318,8 +319,9 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (!profile) return { title: "Profile not found" };
   const title = profile.companyName ? `${profile.name} · ${profile.companyName}` : profile.name;
   const description = profile.bio?.split("\n")[0] ?? "See their profile on xivago.";
-  // Link previews (WhatsApp, iMessage, ...) show the sharer's QR theme, like a payment QR.
-  const scene = qrScene(query[SCENE_PARAM]);
+  // Link previews (WhatsApp, iMessage, ...) wear a QR theme like a payment QR: the one in
+  // the link, else the owner's own, so a link shared by anyone still shows their card.
+  const scene = await profileScene(profile.id, query[SCENE_PARAM]);
   const base = publicEnv.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const image = `${base}/u/${profile.id}/preview${scene ? `?${SCENE_PARAM}=${scene.id}` : ""}`;
   return {
@@ -338,8 +340,8 @@ const ROLE_LABEL: Record<string, string> = {
 
 export default async function PublicProfilePage({ params, searchParams }: PageProps) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  // Opened from a themed QR or shared link: dress the hero in the sharer's scene.
-  const scene = qrScene(query[SCENE_PARAM]);
+  // Opened from a themed QR or shared link: dress the hero in that scene, else the owner's own.
+  const scene = await profileScene(id, query[SCENE_PARAM]);
   const signedIn = await getOptionalUser();
   // ?view=public on your own profile: render it exactly as a signed-out visitor sees it.
   const wantsPublic = query.view === "public" && signedIn != null;

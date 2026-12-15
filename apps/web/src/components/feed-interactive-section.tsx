@@ -276,15 +276,15 @@ function FeedInteractiveContent({
             <GlassSlab className="min-w-0 flex-1 rounded-full">
               <HaloTabsList
                 variant="pill"
-                className="w-full rounded-full border-0 bg-transparent p-1 shadow-none backdrop-blur-none dark:bg-transparent"
+                className="w-full rounded-full border-0 bg-transparent p-[3px] shadow-none backdrop-blur-none dark:bg-transparent"
               >
                 {TABS.map(({ id, label, icon: Icon }) => (
                   <HaloTabsTrigger
                     value={id}
                     key={id}
-                    className="min-h-[38px] max-h-none flex-1 gap-1.5 text-[14px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
+                    className="min-h-[34px]! max-h-none flex-1 gap-1.5 py-1! text-[13.5px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
                   >
-                    <Icon className="h-[16px] w-[16px]" strokeWidth={2.4} />
+                    <Icon className="h-[15px] w-[15px]" strokeWidth={2.4} />
                     {label}
                   </HaloTabsTrigger>
                 ))}
@@ -306,7 +306,7 @@ function FeedInteractiveContent({
                     setFiltersOpen((open) => !open);
                   }}
                   className={cn(
-                    "relative flex h-[46px] w-[46px] items-center justify-center rounded-full transition-colors active:scale-90",
+                    "relative flex h-[40px] w-[40px] items-center justify-center rounded-full transition-colors active:scale-90",
                     filtersOpen ? "bg-white/85 text-black light:bg-neutral-900/85 light:text-white" : "text-white light:text-neutral-900",
                   )}
                 >

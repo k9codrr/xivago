@@ -11,8 +11,10 @@ import {
   getBiddingCycle,
   getFeaturedSettings,
   holdCredits,
+  HERO_BOOST_CONFLICT,
   isFeaturedEnabled,
 } from "@/lib/featured";
+import { isBoostActive } from "@/lib/boost-shared";
 
 class SoldOutError extends Error {}
 class BidChangedError extends Error {}
@@ -42,12 +44,17 @@ export async function POST(req: NextRequest) {
       prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { isVerified: true, isBanned: true } }),
       prisma.demand.findUnique({
         where: { id: demandId },
-        select: { id: true, authorId: true, status: true, timelineEnd: true, categoryParentId: true, summary: true },
+        select: { id: true, authorId: true, status: true, timelineEnd: true, categoryParentId: true, summary: true, isPriority: true, priorityExpiresAt: true },
       }),
     ]);
     if (!demand) return apiError(404, "NOT_FOUND", "That post doesn't exist.");
     const nicheId = demand.categoryParentId;
     if (!nicheId) return apiError(409, "NO_NICHE", "This post has no category, so it can't be featured.");
+
+    // Featured boost and Hero are one-or-the-other on a post.
+    if (isBoostActive(demand.isPriority, demand.priorityExpiresAt)) {
+      return apiError(409, "FEATURED_CONFLICT", HERO_BOOST_CONFLICT);
+    }
 
     const reason = eligibilityError({ user: me, demand, userId: user.id, nicheId, cycleStartsAt: cycle.startsAt });
     if (reason) return apiError(409, "NOT_ELIGIBLE", reason);

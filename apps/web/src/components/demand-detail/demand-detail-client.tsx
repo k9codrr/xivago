@@ -117,10 +117,10 @@ export function DemandTopBar({
           })
         : await fetch(`/api/bookmarks?demandId=${encodeURIComponent(demandId)}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
-      toast.success(next ? "Saved to bookmarks" : "Removed from bookmarks");
+      toast.success(next ? "Saved" : "Removed from saved");
     } catch {
       setSaved(!next);
-      toast.error("Could not update bookmarks.");
+      toast.error("Could not update saved.");
     } finally {
       setSaving(false);
     }
@@ -142,7 +142,7 @@ export function DemandTopBar({
         </button>
         <button
           type="button"
-          aria-label={saved ? "Remove from bookmarks" : "Save"}
+          aria-label={saved ? "Remove from saved" : "Save"}
           aria-pressed={saved}
           disabled={saving}
           className={roundBtn}

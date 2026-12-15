@@ -119,6 +119,8 @@ function isNavHidden(pathname: string): boolean {
 }
 
 const SECONDARY_PAGES = [
+  "/assistant", // full-screen chat: its composer sits where the tab bar would
+  "/saved",
   "/settings",
   "/notifications",
   "/activity",

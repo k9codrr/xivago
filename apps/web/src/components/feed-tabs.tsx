@@ -1,18 +1,13 @@
 import { cookies } from "next/headers";
 import { getOptionalUser } from "@/lib/guards";
 import { AppHeader } from "@/components/app-header";
-import { FeedInteractiveSection } from "@/components/feed-interactive-section";
-import { PromoSlot } from "@/components/promos/promo-slot";
-import {
-  HeroSlider,
-  type HeroSlideData,
-} from "@/components/featured/hero-slider";
+import type { HeroSlideData } from "@/components/featured/hero-slider";
 import { getHeroSlides } from "@/lib/featured";
 import { maskDemandAuthor } from "@/lib/demand-privacy";
-import { LocationHeader } from "@/components/location-header";
 import { SideMenu } from "@/components/side-menu";
 import { HomeDesignSwitch } from "@/components/home/home-design-switch";
 import {
+  DEFAULT_HOME_DESIGN,
   HOME_DESIGN_COOKIE,
   isHomeDesign,
   type HomeDesign,
@@ -33,13 +28,12 @@ export default async function FeedTabs() {
   const cookieValue = (await cookies()).get(HOME_DESIGN_COOKIE)?.value;
   const design: HomeDesign = isHomeDesign(cookieValue)
     ? cookieValue
-    : "classic";
-  const needsStorefront = design !== "classic";
+    : DEFAULT_HOME_DESIGN;
 
   // Dates → strings for the client component.
   const [heroData, storefront, account] = await Promise.all([
     getHeroSlides(),
-    needsStorefront ? getStorefront() : Promise.resolve(null),
+    getStorefront(),
     prisma.user
       .findUnique({
         where: { id: user.id },
@@ -51,7 +45,7 @@ export default async function FeedTabs() {
   const personal =
     design === "dusk"
       ? await getHomePersonal(user.id, [
-          ...(storefront?.fresh.map((p) => p.id) ?? []),
+          ...storefront.fresh.map((p) => p.id),
           ...heroData.slides.flatMap((s) => (s.demand ? [s.demand.id] : [])),
         ])
       : null;
@@ -97,45 +91,11 @@ export default async function FeedTabs() {
     <GuideHost isNew={isNewAccount} firstName={firstName || undefined} />
   );
 
-  const classic = (
-    <main className="relative flex h-full min-h-dvh max-h-full flex-col bg-black pt-0 text-white antialiased selection:bg-brand-600/40 light:bg-neutral-50">
-      {/* One quiet key light from above instead of coloured blur blobs */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.14),transparent_70%)]"
-      />
-
-      {/* ── Navigation bar ── */}
-      <header className="relative z-50 w-full px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-        <AppHeader user={menuUser} credits={account?.creditBalance ?? 0} />
-
-        {/* Large title with user location */}
-        <LocationHeader greeting={today} />
-      </header>
-
-      <PromoSlot placement="home_top" className="relative z-10 mt-4" />
-
-      <section className="relative mt-4 flex-1 px-4 pb-8">
-        {/* ── Featured hero: sponsored winners per niche, or top listings when bidding is off ── */}
-        <HeroSlider slides={heroSlides} />
-      </section>
-
-      <PromoSlot placement="home_bottom" className="relative z-10 mt-8" />
-
-      {/* Interactive Categories, Local 25km Filter, & Demands Tabs */}
-      <FeedInteractiveSection
-        categoryCards={HOME_CATEGORIES}
-        belowCategories={conciergeEnabled ? <AskXivagoEntry /> : null}
-      />
-    </main>
-  );
-
   return (
     <>
       {guide}
       <HomeDesignSwitch
         initial={design}
-        classic={classic}
         header={
           <AppHeader user={menuUser} credits={account?.creditBalance ?? 0} />
         }

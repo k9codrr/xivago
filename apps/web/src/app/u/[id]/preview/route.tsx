@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getPublicProfileWithSocial } from "@/lib/profile";
-import { SCENE_PARAM, qrScene, sceneCardPng, sceneOg } from "@/lib/qr-scenes";
+import { SCENE_PARAM, sceneCardPng, sceneOg } from "@/lib/qr-scenes";
+import { profileScene } from "@/lib/qr-scene-owner";
 import { PreviewCard } from "./preview-card";
 
 export const runtime = "nodejs";
@@ -40,7 +41,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const profile = await getPublicProfileWithSocial(id, null);
   if (!profile) return new Response("Not found", { status: 404 });
 
-  const scene = qrScene(url.searchParams.get(SCENE_PARAM));
+  const scene = await profileScene(profile.id, url.searchParams.get(SCENE_PARAM));
   const [bg, card, avatar] = await Promise.all([
     scene ? publicDataUrl(sceneOg(scene), "image/jpeg").catch(() => null) : null,
     scene ? publicDataUrl(sceneCardPng(scene), "image/png").catch(() => null) : null,

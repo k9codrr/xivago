@@ -329,13 +329,35 @@ function sanitize(raw: unknown): QrTheme {
   return t;
 }
 
-/** The QR card look is a per-device preference, so it lives in localStorage. */
+const SCENE_SYNC_KEY = "xivago:qr-scene-synced";
+
+/**
+ * The picture scene also goes on the account, so links to this profile shared by
+ * anyone show it. Custom photos stay on the device.
+ */
+function syncScene(t: QrTheme) {
+  void fetch("/api/users/me/qr-scene", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scene: themeScene(t) }),
+  }).catch(() => {});
+}
+
+/** The QR card look is a per-device preference (localStorage); its scene is mirrored to the account. */
 export function useQrTheme(): [QrTheme, (t: QrTheme) => void] {
   const [theme, setTheme] = useState<QrTheme>(DEFAULT_THEME);
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setTheme(sanitize(JSON.parse(saved)));
+      if (saved) {
+        const t = sanitize(JSON.parse(saved));
+        setTheme(t);
+        // Themes picked before the scene was kept on the account: send it up once per session.
+        if (!window.sessionStorage.getItem(SCENE_SYNC_KEY)) {
+          window.sessionStorage.setItem(SCENE_SYNC_KEY, "1");
+          syncScene(t);
+        }
+      }
     } catch {
       /* storage unavailable or corrupt -- keep the default */
     }
@@ -347,6 +369,7 @@ export function useQrTheme(): [QrTheme, (t: QrTheme) => void] {
     } catch {
       /* storage unavailable */
     }
+    syncScene(t);
   };
   return [theme, update];
 }

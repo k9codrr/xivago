@@ -127,7 +127,7 @@ export function usePostActions(post: ForumPost, onUpdate: UpdatePost, onRemove: 
     }
     const { count } = (await res.json()) as { count: number };
     onUpdate(post.id, (p) => ({ ...p, bookmarkCount: count }));
-    toast.success(next ? "Saved to bookmarks" : "Removed from bookmarks");
+    toast.success(next ? "Saved" : "Removed from saved");
   }
 
   /** Called by the share drawer with the server's fresh total after any share. */

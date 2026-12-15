@@ -1,9 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { HOME_DESIGN_COOKIE, isHomeDesign, type HomeDesign } from "@/lib/home-design-shared";
+import { DEFAULT_HOME_DESIGN, HOME_DESIGN_COOKIE, isHomeDesign, type HomeDesign } from "@/lib/home-design-shared";
 
-export { HOME_DESIGNS, HOME_DESIGN_COOKIE, isHomeDesign, type HomeDesign } from "@/lib/home-design-shared";
+export { DEFAULT_HOME_DESIGN, HOME_DESIGNS, HOME_DESIGN_COOKIE, isHomeDesign, type HomeDesign } from "@/lib/home-design-shared";
 
 /**
  * Which layout the home page uses. Saved per device in localStorage, and
@@ -12,7 +12,7 @@ export { HOME_DESIGNS, HOME_DESIGN_COOKIE, isHomeDesign, type HomeDesign } from 
  */
 const STORAGE_KEY = "xivago:home-design";
 const CHANGE_EVENT = "xivago:home-design-change";
-const DEFAULT_DESIGN: HomeDesign = "classic";
+const DEFAULT_DESIGN: HomeDesign = DEFAULT_HOME_DESIGN;
 
 function read(fallback: HomeDesign): HomeDesign {
   try {

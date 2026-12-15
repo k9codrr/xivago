@@ -33,6 +33,7 @@ import {
   SectionTitle,
   TabImage,
   useLocationPicker,
+  useAutoRotate,
 } from "@/components/home/shared";
 import type { StorefrontHomeProps } from "@/components/home/bazaar-home";
 
@@ -122,6 +123,8 @@ export function AisleHome(props: StorefrontHomeProps) {
   }, [storefront.fresh, tab]);
 
   const featuredWeek = slides.filter((s) => s.demand);
+  const featuredRef = React.useRef<HTMLDivElement>(null);
+  useAutoRotate(featuredRef, Math.min(featuredWeek.length, 10));
 
   return (
     <main ref={rootRef} className="relative min-h-dvh bg-[#0b0b0c] pb-10 text-white antialiased light:bg-neutral-50 light:text-neutral-900">
@@ -288,7 +291,7 @@ export function AisleHome(props: StorefrontHomeProps) {
       {featuredWeek.length > 0 && (
         <section className="relative z-10 mt-8">
           <SectionTitle title="Featured this week" href="/featured" />
-          <div data-swipe-zone className="no-scrollbar mt-4 flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-1 pt-2">
+          <div ref={featuredRef} data-swipe-zone className="no-scrollbar mt-4 flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-1 pt-2">
             {featuredWeek.slice(0, 10).map((s, i) => (
               <FramedCard key={`${s.placementId ?? s.demand!.id}-${i}`} slide={s} />
             ))}

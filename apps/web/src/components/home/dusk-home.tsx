@@ -21,7 +21,7 @@ import type { StorefrontPost } from "@/lib/home-storefront";
 import type { MyActivity, PersonalPost, PostVisitor } from "@/lib/home-personal";
 import type { StorefrontHomeProps } from "@/components/home/bazaar-home";
 import { CATEGORY_SECTIONS, FEATURE_ICON, type FeatureIconName, alpha, tintFor } from "@/components/home/home-theme";
-import { BackToTopPill, CatIcon, FadeImg, FeatureIcon, useLocationPicker, useScrollState } from "@/components/home/shared";
+import { BackToTopPill, CatIcon, FadeImg, FeatureIcon, useAutoRotate, useLocationPicker, useScrollState } from "@/components/home/shared";
 import { duskPoster, duskSans } from "@/components/home/dusk-fonts";
 import { CinemaProvider, cinemaClick, useCinema, type CinemaItem } from "@/components/cinema/cinema-drawer";
 
@@ -216,7 +216,7 @@ export function DuskHome(props: StorefrontHomeProps) {
       {personal && personal.saved.length > 0 && (
         <section className="relative z-10 mt-10">
           <div className="px-4">
-            <SectionHeading title="Recently saved" subtitle="Posts you bookmarked" href="/bookmarks" />
+            <SectionHeading title="Recently saved" subtitle="Posts you saved" href="/bookmarks" />
           </div>
           <Rail>
             {personal.saved.map((p, i) => (
@@ -402,6 +402,7 @@ const SPOT_GAP = 14;
 function Spotlight({ slides }: { slides: HeroSlideData[] }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [active, setActive] = React.useState(0);
+  useAutoRotate(ref, slides.length);
 
   const onScroll = () => {
     const el = ref.current;

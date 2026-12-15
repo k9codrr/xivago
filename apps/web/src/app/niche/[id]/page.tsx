@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { getParentCategoryById } from "@/lib/categories";
 import { categoryHref } from "@/lib/category-selection";
 import { getFeaturedSettings, getLiveSponsored, isFeaturedEnabled } from "@/lib/featured";
@@ -8,8 +7,9 @@ import { getOptionalUser } from "@/lib/guards";
 import { maskDemandAuthor } from "@/lib/demand-privacy";
 import { NicheDemands } from "@/components/featured/niche-demands";
 import { SponsoredList, type SponsoredItem } from "@/components/featured/sponsored-list";
-import { FlowCard } from "@/components/category-flow/flow-page";
-import { IndustryBadges } from "@/components/category-flow/chips";
+import { FlowList, FlowRow } from "@/components/category-flow/flow-page";
+import { NicheHero } from "@/components/category-flow/niche-hero";
+import { alpha, tintFor } from "@/components/home/home-theme";
 
 /**
  * Niche explore page (the hero's "Explore" target): sponsored placements
@@ -46,54 +46,54 @@ export default async function NichePage({
       )
     : [];
 
-  return (
-    <main
-      className="relative min-h-dvh bg-black pb-24 text-white antialiased light:bg-neutral-50 light:text-neutral-900"
-    >
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.18),transparent_70%)]" />
-      </div>
+  const tint = tintFor(id);
 
-      <header className="relative px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
-        <Link
-          href="/"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.08] backdrop-blur-2xl light:border-black/[0.14] light:bg-black/5"
-          aria-label="Back"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h1 className="mt-5 text-[34px] font-bold leading-[1.1] tracking-[-0.025em]">{category.name}</h1>
-        <p className="mt-1 text-[15px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
-          {category.subCategories.length} sub categories ·{" "}
-          <Link href={`/categories?category=${category.id}`} className="text-brand-400">
-            Search services
-          </Link>
-        </p>
-      </header>
+  return (
+    <main className="relative min-h-dvh bg-black pb-24 text-white antialiased light:bg-neutral-50 light:text-neutral-900">
+      {/* Category colour wash behind the header */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+        style={{ background: `radial-gradient(ellipse 80% 60% at 50% 0%, ${alpha(tint, 0.28)}, transparent 72%)` }}
+      />
+
+      <NicheHero id={category.id} name={category.name} tint={tint} topicCount={category.subCategories.length} />
 
       {sponsored.length > 0 && (
-        <section className="relative mt-6 px-4">
+        <section className="relative mt-8 px-4">
           <SponsoredList items={sponsored} />
         </section>
       )}
 
-      <section className="relative mt-6 px-4">
-        <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">Sub categories</h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {category.subCategories.map((sub) => (
-            <FlowCard key={sub.id} href={`/niche/${category.id}/${sub.id}`}>
-              <p className="text-[15px] font-semibold">{sub.name}</p>
-              <p className="mt-0.5 line-clamp-2 text-[13px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">{sub.subtitle}</p>
-              <p className="mt-2 text-[12px] text-[#EBEBF5]/50 light:text-[#3C3C43]/50">
-                {sub.providers.length} provider types · {sub.providers.reduce((n, p) => n + p.problems.length, 0)} problems
-              </p>
-              <IndustryBadges industries={sub.industries} tone="dark" className="mt-2" />
-            </FlowCard>
-          ))}
+      <section className="relative mt-8 px-4">
+        <div className="mb-3 flex items-end justify-between gap-3 px-1">
+          <div>
+            <h2 className="text-[22px] font-bold leading-7 tracking-[-0.02em]">What do you need help with?</h2>
+            <p className="mt-0.5 text-[13px] text-white/55 light:text-neutral-500">Tap a topic to see the experts who handle it.</p>
+          </div>
+          <Link href={`/categories?category=${category.id}`} className="shrink-0 pb-0.5 text-[14px] font-medium text-brand-400">
+            Search
+          </Link>
         </div>
+        <FlowList>
+          {category.subCategories.map((sub) => {
+            const problems = sub.providers.flatMap((p) => p.problems.map((x) => x.title));
+            return (
+              <FlowRow
+                key={sub.id}
+                href={`/niche/${category.id}/${sub.id}`}
+                title={sub.name}
+                description={sub.subtitle}
+                examples={problems.slice(0, 2)}
+                more={Math.max(0, problems.length - 2)}
+                tint={tint}
+              />
+            );
+          })}
+        </FlowList>
       </section>
 
-      <section className="relative mt-8 px-4">
+      <section id="open-posts" className="relative mt-10 scroll-mt-4 px-4">
         <NicheDemands
           nicheId={id}
           filter={{ param: "sub", options: category.subCategories.map((s) => ({ id: s.id, name: s.name })) }}

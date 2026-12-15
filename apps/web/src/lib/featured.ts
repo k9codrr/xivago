@@ -156,6 +156,32 @@ export function eligibilityError(i: EligibilityInput): string | null {
   return null;
 }
 
+// ── Hero vs Featured boost ──────────────────────────────────────────────
+
+/** Shown when a post tries to be both. One paid spotlight per post at a time. */
+export const HERO_BOOST_CONFLICT =
+  "This post is Featured right now. A post can be Featured or the Hero, not both. You can book the Hero once Featured ends.";
+export const BOOST_HERO_CONFLICT =
+  "This post is booked as a Hero post. A post can be Featured or the Hero, not both. Stop the Hero booking first to feature it.";
+
+/**
+ * True while the post holds a hero / ranked spot: a held bid in the open
+ * bidding window, or a placement that is live now.
+ */
+export async function hasHeroBooking(demandId: string): Promise<boolean> {
+  const [bid, placement] = await Promise.all([
+    prisma.featuredBid.findFirst({
+      where: { demandId, status: "HELD", cycle: { status: "BIDDING", closedAt: null } },
+      select: { id: true },
+    }),
+    prisma.featuredPlacement.findFirst({
+      where: { demandId, status: "ACTIVE", cycle: { status: "LIVE" } },
+      select: { id: true },
+    }),
+  ]);
+  return Boolean(bid || placement);
+}
+
 // ── Quality score ───────────────────────────────────────────────────────
 
 /**

@@ -4,10 +4,9 @@
 import { Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useHaptic } from "@/components/ui/haptic";
-import { HOME_DESIGNS, type HomeDesign } from "@/lib/home-design";
+import { DEFAULT_HOME_DESIGN, HOME_DESIGNS, type HomeDesign } from "@/lib/home-design";
 
 export const HOME_DESIGN_LABELS: Record<HomeDesign, { title: string; hint: string }> = {
-  classic: { title: "Classic", hint: "The original: big hero, category shelf, posts" },
   bazaar: { title: "Bazaar", hint: "Shortcuts, a peeking hero that tints the page, quick rails" },
   aisle: { title: "Aisle", hint: "Live count, colour-changing tabs, tile grids and stores" },
   dusk: { title: "Dusk", hint: "Night-out look: violet header, dark tiles, spotlight, chip rails" },
@@ -20,33 +19,6 @@ function Frame({ children, className }: { children: React.ReactNode; className?:
     <div className={cn("relative aspect-[9/16] w-full overflow-hidden rounded-[14px] bg-black ring-1 ring-white/10 light:bg-neutral-50 light:ring-black/10", className)}>
       {children}
     </div>
-  );
-}
-
-function ClassicPreview() {
-  return (
-    <Frame>
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(99_102_241/0.3),transparent_70%)]" />
-      <div className="relative flex items-center justify-between px-1.5 pt-1.5">
-        <span className="h-3 w-3 rounded-full bg-white/20 light:bg-black/[0.12]" />
-        <span className="text-[6px] font-black italic text-white light:text-neutral-900">xivago</span>
-        <span className="h-3 w-3 rounded-full bg-white/20 light:bg-black/[0.12]" />
-      </div>
-      <p className="relative px-1.5 pt-1 text-[7px] font-semibold text-white light:text-neutral-900">Sector 18</p>
-      <div className="relative mx-1.5 mt-1 h-[44%] overflow-hidden rounded-[7px] bg-neutral-800 light:bg-neutral-100">
-        <img src="/cities/mumbai.jpg" alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black to-transparent light:from-neutral-50" />
-        <span className="absolute bottom-1 left-1 h-1 w-8 rounded-full bg-white light:bg-neutral-900" />
-      </div>
-      <p className="relative px-1.5 pt-1 text-[6px] font-semibold text-white light:text-neutral-900">Categories</p>
-      <div className="relative flex gap-1 px-1.5 pt-0.5">
-        {["legal", "health", "finance", "travel"].map((c) => (
-          <span key={c} className="grid h-5 w-5 place-items-center rounded-[5px] bg-neutral-900 light:bg-white">
-            <img src={`/categories/${c}.png`} alt="" className="h-4 w-4 object-contain" />
-          </span>
-        ))}
-      </div>
-    </Frame>
   );
 }
 
@@ -185,7 +157,6 @@ function DuskPreview() {
 }
 
 const PREVIEWS: Record<HomeDesign, () => React.JSX.Element> = {
-  classic: ClassicPreview,
   bazaar: BazaarPreview,
   aisle: AislePreview,
   dusk: DuskPreview,
@@ -220,7 +191,7 @@ export function HomeDesignPicker({ value: current, onChange }: { value: HomeDesi
                 <p className="text-[14px] font-semibold">
                   {HOME_DESIGN_LABELS[design].title}
                 </p>
-                {design === "classic" && <p className="text-[11px] text-neutral-500">Default</p>}
+                {design === DEFAULT_HOME_DESIGN && <p className="text-[11px] text-neutral-500">Default</p>}
               </div>
               <span
                 className={cn(

@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { getSubCategoryById } from "@/lib/categories";
 import { NicheDemands } from "@/components/featured/niche-demands";
-import { FlowCard, FlowPage, industryHref } from "@/components/category-flow/flow-page";
+import { FlowList, FlowPage, FlowRow, industryHref } from "@/components/category-flow/flow-page";
+import { tintFor } from "@/components/home/home-theme";
 import { IndustryBadges } from "@/components/category-flow/chips";
 
 /** Sub category level: industries, provider types, then open demands in this sub category. */
@@ -11,6 +12,7 @@ export default async function SubCategoryPage({ params }: { params: Promise<{ id
   if (!found) notFound();
   const { parent, sub } = found;
   if (parent.id !== id) redirect(`/niche/${parent.id}/${sub.id}`);
+  const tint = tintFor(parent.id);
 
   return (
     <FlowPage
@@ -24,24 +26,25 @@ export default async function SubCategoryPage({ params }: { params: Promise<{ id
       </section>
 
       <section className="relative mt-6 px-4">
-        <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">Provider types</h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {sub.providers.map((provider) => (
-            <FlowCard key={provider.id} href={`/niche/${parent.id}/${sub.id}/${provider.id}`}>
-              <p className="text-[15px] font-semibold">{provider.name}</p>
-              <ul className="mt-2 space-y-1 text-[13px] text-[#EBEBF5]/60 light:text-[#3C3C43]/60">
-                {provider.problems.map((problem) => (
-                  <li key={problem.id} className="line-clamp-1">
-                    · {problem.title}
-                  </li>
-                ))}
-              </ul>
-            </FlowCard>
-          ))}
+        <div className="mb-3 px-1">
+          <h2 className="text-[22px] font-bold leading-7 tracking-[-0.02em]">Which expert do you need?</h2>
+          <p className="mt-0.5 text-[13px] text-white/55 light:text-neutral-500">Each one lists the problems they solve.</p>
         </div>
+        <FlowList>
+          {sub.providers.map((provider) => (
+            <FlowRow
+              key={provider.id}
+              href={`/niche/${parent.id}/${sub.id}/${provider.id}`}
+              title={provider.name}
+              examples={provider.problems.slice(0, 3).map((p) => p.title)}
+              more={Math.max(0, provider.problems.length - 3)}
+              tint={tint}
+            />
+          ))}
+        </FlowList>
       </section>
 
-      <section className="relative mt-8 px-4">
+      <section id="open-posts" className="relative mt-10 scroll-mt-4 px-4">
         <NicheDemands
           nicheId={parent.id}
           fixed={{ sub: sub.id }}

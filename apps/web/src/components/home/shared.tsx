@@ -435,3 +435,68 @@ export function GridPostTile({ post }: { post: StorefrontPost }) {
     </Link>
   );
 }
+
+/* ───────────────────────── Auto-rotating rails ───────────────────────── */
+
+/** Same pace as the Bazaar hero. */
+export const HERO_AUTOPLAY_MS = 5200;
+
+/**
+ * Moves a horizontal hero rail on to its next card every few seconds, like the
+ * Bazaar hero: it waits while a finger is on the rail (and for one round after),
+ * while the rail is off screen or the tab hidden, and while a sheet or drawer is
+ * open. Wraps back to the first card at the end. Off under reduced motion.
+ */
+export function useAutoRotate(
+  ref: React.RefObject<HTMLElement | null>,
+  count: number,
+  ms: number = HERO_AUTOPLAY_MS,
+) {
+  const reduce = useReducedMotion();
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || count < 2 || reduce) return;
+
+    let touching = false;
+    let lastTouch = 0;
+    const down = () => {
+      touching = true;
+      lastTouch = Date.now();
+    };
+    const up = () => {
+      touching = false;
+      lastTouch = Date.now();
+    };
+    el.addEventListener("pointerdown", down, { passive: true });
+    el.addEventListener("touchstart", down, { passive: true });
+    window.addEventListener("pointerup", up, { passive: true });
+    window.addEventListener("touchend", up, { passive: true });
+    window.addEventListener("pointercancel", up, { passive: true });
+
+    const t = window.setInterval(() => {
+      if (touching || Date.now() - lastTouch < ms || document.hidden) return;
+      if (el.getClientRects().length === 0) return; // hidden tab panel
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return; // scrolled away
+      if (document.querySelector("[data-vaul-drawer],[data-app-sheet]")) return;
+
+      const cards = Array.from(el.children) as HTMLElement[];
+      if (cards.length < 2) return;
+      const step = cards[1]!.offsetLeft - cards[0]!.offsetLeft || cards[0]!.offsetWidth;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      const i = Math.round(el.scrollLeft / step);
+      const next = atEnd || i + 1 >= count ? 0 : i + 1;
+      el.scrollTo({ left: next * step, behavior: "smooth" });
+    }, ms);
+
+    return () => {
+      window.clearInterval(t);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("touchstart", down);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("touchend", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [ref, count, ms, reduce]);
+}

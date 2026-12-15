@@ -1365,7 +1365,7 @@ import { boostCost as boostCost_, clampBoostDays } from "@/lib/boost-shared";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { X, Zap, MessageCircle, Loader2, Check, Coins, Plus, Minus, Users, ChevronLeft, Megaphone, Search, Pencil, MapPin, IndianRupee, CalendarClock, LayoutGrid, FileText, GalleryHorizontal } from "lucide-react";
+import { X, Zap, Crown, MessageCircle, Loader2, Check, Coins, Plus, Minus, Users, ChevronLeft, Megaphone, Search, Pencil, MapPin, IndianRupee, CalendarClock, LayoutGrid, FileText, GalleryHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import { ServiceAreaPicker, type ServiceAreaValue } from "@/components/service-area-picker";
 import { PRICE_UNIT_INFO, priceUnitsFor, withPriceUnit, type PriceUnit } from "@/lib/price-units";
@@ -1551,6 +1551,8 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
   const [completion, setCompletion] = useState<CompletionCode | null>(null);
   const [completionDate, setCompletionDate] = useState("");
   const [isPriority, setIsPriority] = useState(false);
+  // Hero post: booked on the new post right after it's published. Never together with Featured.
+  const [wantsHero, setWantsHero] = useState(false);
   const { config: boostConfig } = useBoostSettings(open);
   const [boostDays, setBoostDays] = useState<number>(boostConfig.minDays);
   const [shareContact, setShareContact] = useState(false);
@@ -1866,11 +1868,13 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
     setCustomProviderOpen(false);
     setCustomProvider("");
     setIsPriority(false);
+    setWantsHero(false);
     setBoostDays(boostConfig.minDays);
     setPriceUnit(null);
     setServiceArea({ type: null, areas: [], radiusKm: DEFAULT_SERVICE_RADIUS_KM, online: false });
     const wasRequirement = isRequirement;
     const boosted = isPriority;
+    const heroNext = wantsHero;
     setPlace(null);
     onClose();
     if (toInvoice) return;
@@ -1878,9 +1882,14 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
     void celebrate({
       kind: "posted",
       title: wasRequirement ? "Request posted!" : "Offer posted!",
-      subtitle: boosted ? "It's featured at the top — responses will start coming in." : "People can respond now. We'll notify you.",
+      subtitle: boosted
+        ? "It's featured at the top — responses will start coming in."
+        : heroNext
+          ? "Now pick your Hero spot."
+          : "People can respond now. We'll notify you.",
       duration: 2500,
-    }).then(() => router.push(`/demands/${data.demand.id}`));
+      // ?hero=1 opens the Hero booking sheet on the post page.
+    }).then(() => router.push(`/demands/${data.demand.id}${heroNext ? "?hero=1" : ""}`));
   }
 
   const dayFmt = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -1888,8 +1897,8 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
   const featuredToggle = (
     <button
       type="button"
-      onClick={() => { if (!canAffordBoost) return; void haptic("medium"); setIsPriority((v) => !v); }}
-      disabled={!canAffordBoost}
+      onClick={() => { if (!canAffordBoost || wantsHero) return; void haptic("medium"); setIsPriority((v) => !v); }}
+      disabled={!canAffordBoost || wantsHero}
       className={cn(
         "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:opacity-50",
         isPriority ? "border-amber-400/40 bg-amber-400/[0.10]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
@@ -1904,10 +1913,39 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
           Rotates at the top of the feed with a Featured badge. {boostConfig.pricePerDay} credits / day,{" "}
           {boostConfig.minDays}–{boostConfig.maxDays} days (from {minBoostCost} credits).
           {!canAffordBoost && " You don't have enough credits."}
+          {wantsHero && <span className="mt-1 block font-medium text-[#B8A9FF] light:text-[#5B45E8]">Hero post is on. Turn it off to use Featured.</span>}
         </span>
       </span>
       <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", isPriority ? "bg-amber-400" : "bg-white/15 light:bg-black/[0.09]")}>
         <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow light:bg-neutral-900" style={{ left: isPriority ? 18 : 2 }} />
+      </span>
+    </button>
+  );
+
+  // Hero post: the big card at the top of home. Booked and paid on the post page right after posting.
+  const heroToggle = (
+    <button
+      type="button"
+      onClick={() => { if (isPriority) return; void haptic("medium"); setWantsHero((v) => !v); }}
+      disabled={isPriority}
+      aria-pressed={wantsHero}
+      className={cn(
+        "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:opacity-50",
+        wantsHero ? "border-[#8E7CF0]/50 bg-[#5B45E8]/[0.14]" : "border-white/5 bg-white/[0.06] hover:bg-white/10 light:border-black/5 light:bg-black/[0.04] light:hover:bg-black/[0.06]"
+      )}
+    >
+      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", wantsHero ? "bg-[#5B45E8] text-white" : "bg-white/[0.08] text-neutral-500 light:bg-black/5")}>
+        <Crown className="h-4 w-4" />
+      </span>
+      <span className="flex-1">
+        <span className="block text-sm font-semibold text-neutral-100 light:text-neutral-900">Hero post</span>
+        <span className="mt-0.5 block text-xs leading-5 text-neutral-500">
+          The big card at the top of home in this category for the next featured window. You&apos;ll see the price and pay right after posting.
+          {isPriority && <span className="mt-1 block font-medium text-amber-400">Featured is on. Turn it off to use Hero.</span>}
+        </span>
+      </span>
+      <span className={cn("mt-1 relative h-6 w-10 shrink-0 rounded-full transition-colors", wantsHero ? "bg-[#5B45E8]" : "bg-white/15 light:bg-black/[0.09]")}>
+        <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow light:bg-neutral-900" style={{ left: wantsHero ? 18 : 2 }} />
       </span>
     </button>
   );
@@ -1995,7 +2033,7 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
         ]),
     {
       label: "Featured",
-      value: isPriority ? `${boostPick} days · ${boostCost} credits` : "Off",
+      value: isPriority ? `${boostPick} days · ${boostCost} credits` : wantsHero ? "Hero post (booked after posting)" : "Off",
       done: true,
       step: isRequirement ? null : "reach",
       icon: Zap,
@@ -2622,6 +2660,7 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
                 </div>
                 {featuredToggle}
                 {isPriority && <BoostDaysPicker config={boostConfig} mode="new" days={boostPick} onChange={setBoostDays} />}
+                {heroToggle}
                 {lifetimeBar}
               </div>
             </div>
@@ -2692,6 +2731,7 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
                   <LocationPicker value={place} onChange={(p) => { void haptic("light"); setPlace(p); }} />
                   {featuredToggle}
                   {isPriority && <BoostDaysPicker config={boostConfig} mode="new" days={boostPick} onChange={setBoostDays} />}
+                  {heroToggle}
                 </div>
               )}
 

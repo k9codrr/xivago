@@ -133,7 +133,7 @@ export function StackHero({ slides }: { slides: HeroSlideData[] }) {
             })
           : await fetch(`/api/bookmarks?demandId=${encodeURIComponent(demandId)}`, { method: "DELETE" });
         if (!res.ok) throw new Error();
-        toast.success(next ? "Saved to bookmarks" : "Removed from bookmarks");
+        toast.success(next ? "Saved" : "Removed from saved");
       } catch {
         setSaved((prev) => {
           const copy = new Set(prev);
@@ -141,7 +141,7 @@ export function StackHero({ slides }: { slides: HeroSlideData[] }) {
           else copy.add(demandId);
           return copy;
         });
-        toast.error("Couldn't update bookmarks");
+        toast.error("Couldn't update saved");
       }
     },
     [saved],
@@ -360,7 +360,7 @@ function StackCard({
             <button
               type="button"
               tabIndex={tabIndex}
-              aria-label={saved ? "Remove from bookmarks" : "Save to bookmarks"}
+              aria-label={saved ? "Remove from saved" : "Save"}
               aria-pressed={saved}
               onClick={() => onToggleSave(d.id)}
               className={cn("pointer-events-auto grid h-12 w-12 shrink-0 place-items-center rounded-[16px]", GLASS_BUTTON)}

@@ -80,7 +80,7 @@ function toggleBookmark(comment: ForumComment, onUpdate: UpdateComment) {
     () => fetch(`/api/forum/comments/${comment.id}/bookmark`, { method: on ? "POST" : "DELETE" }),
     (c, data) => (typeof data.count === "number" ? { ...c, bookmarkCount: data.count } : c),
   ).then(() => {
-    if (on) toast.success("Saved to bookmarks");
+    if (on) toast.success("Saved");
   });
 }
 
@@ -154,7 +154,7 @@ export function CommentActions({ comment, onUpdate, onReply, size = 16, classNam
       </button>
       <button
         type="button"
-        aria-label={comment.isBookmarked ? "Remove from bookmarks" : "Save"}
+        aria-label={comment.isBookmarked ? "Remove from saved" : "Save"}
         aria-pressed={comment.isBookmarked}
         onClick={() => void toggleBookmark(comment, onUpdate)}
         className={cn(base, comment.isBookmarked ? "text-amber-400" : "text-neutral-400 hover:text-amber-400 light:text-neutral-500")}

@@ -12,7 +12,7 @@ export const PROMO_PLACEMENTS = [
   { id: "dusk_marquee", label: "Dusk home: marquee slides", where: "Replaces the big poster slides (POST ONCE, SPIN DAILY…)" },
   { id: "dusk_offers", label: "Dusk home: welcome offers", where: "Replaces the cards in the “Welcome offers” row" },
   { id: "dusk_ads", label: "Dusk home: ad slides", where: "A swipeable row of ads below “In the spotlight”" },
-  { id: "home_bottom", label: "Home: above the posts", where: "Above the post list (classic home: above the categories)" },
+  { id: "home_bottom", label: "Home: above the posts", where: "Above the post list" },
   { id: "feed_top", label: "Feed tab: top", where: "Under the Feed header, above its tabs" },
   { id: "explore_top", label: "Explore tab: top", where: "Top of the Explore tab" },
   { id: "chats_top", label: "Chats tab: top", where: "Top of the chat list" },

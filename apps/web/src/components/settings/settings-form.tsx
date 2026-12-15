@@ -245,21 +245,6 @@ export function SettingsForm() {
     window.scrollTo(0, 0);
   }, [panel]);
 
-  const saveButton = (
-    <button
-      type="button"
-      onClick={save}
-      disabled={!dirty || saving}
-      className={cn(
-        "flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition active:scale-95",
-        dirty ? "bg-brand-600 text-white" : "text-neutral-600 light:text-neutral-400",
-      )}
-    >
-      {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-      Save
-    </button>
-  );
-
   const isPrefPanel = panel !== null && panel !== "password" && panel !== "delete";
 
   return (
@@ -267,10 +252,9 @@ export function SettingsForm() {
       <PageHeader
         title={panel ? PANEL_INFO[panel].title : "Settings and privacy"}
         onBack={handleBack}
-        action={panel === "password" || panel === "delete" ? null : saveButton}
       />
 
-      {/* Unsaved changes strip — sticks right under the header so Save is always in reach */}
+      {/* The only Save: sticks under the header while there are unsaved changes, on every screen */}
       {dirty && (
         <div className="sticky top-[calc(max(env(safe-area-inset-top),0.5rem)+3.1rem)] z-20 -mx-4 flex items-center gap-3 border-b border-brand-500/20 bg-brand-600/[0.12] px-4 py-2.5 backdrop-blur-xl">
           <p className="min-w-0 flex-1 text-[13px] text-neutral-200 light:text-neutral-800">
@@ -282,9 +266,11 @@ export function SettingsForm() {
           <button
             type="button"
             onClick={save}
-            className="rounded-full bg-brand-600 px-3.5 py-1.5 text-[13px] font-semibold text-white active:scale-95"
+            disabled={saving}
+            className="flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-1.5 text-[13px] font-semibold text-white active:scale-95 disabled:opacity-70"
           >
-            Save changes
+            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Save
           </button>
         </div>
       )}
@@ -422,23 +408,13 @@ export function SettingsForm() {
           {panel === "delete" && <DeleteAccount />}
 
           {isPrefPanel && (
-            <div className="mt-6 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setPanel(null)}
-                className="h-11 flex-1 rounded-xl border border-neutral-800 text-[14px] font-semibold text-neutral-300 active:scale-[0.98] light:border-neutral-200 light:text-neutral-700"
-              >
-                Done
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={!dirty || saving}
-                className="h-11 flex-1 rounded-xl bg-brand-600 text-[14px] font-semibold text-white transition active:scale-[0.98] disabled:bg-neutral-800 disabled:text-neutral-500 light:disabled:bg-neutral-100"
-              >
-                Save changes
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setPanel(null)}
+              className="mt-6 h-11 w-full rounded-xl border border-neutral-800 text-[14px] font-semibold text-neutral-300 active:scale-[0.98] light:border-neutral-200 light:text-neutral-700"
+            >
+              Done
+            </button>
           )}
         </div>
       )}

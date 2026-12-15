@@ -27,11 +27,11 @@ export function BookmarksList({ onCollect }: { onCollect?: (demandId: string) =>
       return res.json();
     },
     onSuccess: () => {
-      toast.success("Bookmark removed.");
+      toast.success("Removed from saved.");
       void queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
     },
     onError: () => {
-      toast.error("Could not remove bookmark.");
+      toast.error("Could not remove from saved.");
     },
   });
 
@@ -58,7 +58,7 @@ export function BookmarksList({ onCollect }: { onCollect?: (demandId: string) =>
       <div className="card-shell flex flex-col items-center gap-3 p-10 text-center">
         <Bookmark className="h-10 w-10 text-neutral-300 dark:text-neutral-700" />
         <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
-          No bookmarked requests yet
+          No saved requests yet
         </p>
         <p className="text-xs text-neutral-400 light:text-neutral-500">
           Swipe right on any card in the &quot;For you&quot; swipe deck to save it here!

@@ -147,6 +147,10 @@ model User {
   // defaults (public, everything shown). Shape: lib/profile-privacy.ts.
   profilePrivacy Json?
 
+  // Picture scene of the user's QR theme (ids in apps/web/src/lib/qr-scenes.ts).
+  // Dresses every shared link to their profile, whoever shares it. Null = plain.
+  qrScene String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
