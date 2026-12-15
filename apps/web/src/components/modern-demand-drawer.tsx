@@ -51,6 +51,17 @@ import { SheetGlass } from "@/components/ui/apple-glass";
 const isVideoUrl = (url: string) => /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
 
 const SPRING = { type: "spring", stiffness: 380, damping: 38, mass: 0.9 } as const;
+const EXIT = { duration: 0.26, ease: [0.32, 0.72, 0, 1] } as const;
+/** Share of the screen height the drawer fills, half open and fully open. */
+const HALF_RATIO = 0.52;
+const FULL_RATIO = 0.94;
+/** Movement (px) before a touch counts as a drag rather than a tap. */
+const SLOP = 6;
+
+function drawerSizes() {
+  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  return { half: Math.round(vh * HALF_RATIO), full: Math.round(vh * FULL_RATIO) };
+}
 
 type Snap = "half" | "full";
 
@@ -73,7 +84,7 @@ interface ModernDemandDrawerProps {
 export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawerProps) {
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(open);
-  const [snap, setSnap] = useState<Snap>("half");
+  const [snap, setSnapState] = useState<Snap>("half");
   const [purchasing, setPurchasing] = useState(false);
   const [boughtSlot, setBoughtSlot] = useState<number | null>(null);
   const [openingChat, setOpeningChat] = useState(false);
@@ -88,26 +99,135 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const y = useMotionValue(0);
-  const dragStart = useRef<{ y: number; startSnap: Snap; scrollTop: number } | null>(null);
+  /** Drawer height in px. Driven by springs and the finger, never by a CSS transition. */
+  const height = useMotionValue(drawerSizes().half);
+  const snapRef = useRef(snap);
+  snapRef.current = snap;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const justDragged = useRef(false);
 
   useEffect(() => setMounted(true), []);
+
+  const setSnap = useCallback(
+    (target: Snap) => {
+      setSnapState(target);
+      animate(height, drawerSizes()[target], SPRING);
+      animate(y, 0, SPRING);
+    },
+    [height, y],
+  );
 
   useEffect(() => {
     if (open) {
       setVisible(true);
-      setSnap("half");
+      setSnapState("half");
+      height.set(drawerSizes().half);
       y.set(typeof window !== "undefined" ? window.innerHeight : 800);
-      animate(y, 0, SPRING);
-      return;
+      const ctrl = animate(y, 0, SPRING);
+      return () => ctrl.stop();
     }
     if (!visible) return;
-    const ctrl = animate(y, typeof window !== "undefined" ? window.innerHeight : 800, {
-      duration: 0.25,
-      ease: [0.32, 0.72, 0, 1],
-    });
+    const ctrl = animate(y, typeof window !== "undefined" ? window.innerHeight : 800, EXIT);
     ctrl.then(() => setVisible(false));
     return () => ctrl.stop();
-  }, [open, visible, y]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Rotation / browser bars: keep the height right.
+  useEffect(() => {
+    if (!visible) return;
+    const onResize = () => height.set(drawerSizes()[snapRef.current]);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [visible, height]);
+
+  // Drag: the drawer follows the finger (half <-> full, and down to close), then
+  // springs to where the swipe was heading. Native listeners so a drag can stop
+  // the page behind from scrolling.
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!visible || !sheet) return;
+    type G = {
+      x0: number; y0: number; origin: number; extent0: number; startSnap: Snap;
+      mode: "pending" | "drag" | "native"; lastY: number; lastT: number; v: number;
+    };
+    let g: G | null = null;
+
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) { g = null; return; }
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest("[data-sheet-no-drag], input[type='range'], [data-zoomable]")) { g = null; return; }
+      const t = e.touches[0]!;
+      height.stop();
+      y.stop();
+      g = {
+        x0: t.clientX, y0: t.clientY, origin: t.clientY, extent0: height.get() - y.get(),
+        startSnap: snapRef.current, mode: "pending", lastY: t.clientY, lastT: e.timeStamp, v: 0,
+      };
+    };
+
+    const onMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!g || !t || g.mode === "native") return;
+      const dx = t.clientX - g.x0;
+      const dy = t.clientY - g.y0;
+      if (g.mode === "pending") {
+        if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+        if (Math.abs(dx) > Math.abs(dy)) { g.mode = "native"; return; } // sliders, carousels
+        const sc = scrollRef.current;
+        const canScroll = !!sc && snapRef.current === "full" && sc.scrollHeight > sc.clientHeight + 1;
+        // Expanded: the content scrolls first; only a pull down from its top moves the drawer.
+        if (canScroll && (dy < 0 || sc!.scrollTop > 0)) { g.mode = "native"; return; }
+        g.mode = "drag";
+        g.origin = t.clientY;
+        g.lastY = t.clientY;
+        g.lastT = e.timeStamp;
+      }
+      const { half, full } = drawerSizes();
+      let extent = g.extent0 - (t.clientY - g.origin);
+      if (extent > full) extent = full + (extent - full) * 0.2; // rubber band past full
+      if (extent >= half) {
+        height.set(extent);
+        y.set(0);
+      } else {
+        height.set(half);
+        y.set(half - extent);
+      }
+      const dt = Math.max(1, e.timeStamp - g.lastT);
+      g.v = g.v * 0.6 + ((t.clientY - g.lastY) / dt) * 0.4;
+      g.lastY = t.clientY;
+      g.lastT = e.timeStamp;
+      if (e.cancelable) e.preventDefault();
+    };
+
+    const onEnd = () => {
+      const cur = g;
+      g = null;
+      if (!cur || cur.mode !== "drag") return;
+      justDragged.current = true;
+      window.setTimeout(() => (justDragged.current = false), 60);
+      const { half, full } = drawerSizes();
+      const extent = height.get() - y.get();
+      const projected = extent - cur.v * 180;
+      if (projected < half * 0.62 && !(cur.startSnap === "full" && extent >= half * 0.85)) {
+        onCloseRef.current();
+        return;
+      }
+      setSnap(projected > (half + full) / 2 ? "full" : "half");
+    };
+
+    sheet.addEventListener("touchstart", onStart, { passive: true });
+    sheet.addEventListener("touchmove", onMove, { passive: false });
+    sheet.addEventListener("touchend", onEnd);
+    sheet.addEventListener("touchcancel", onEnd);
+    return () => {
+      sheet.removeEventListener("touchstart", onStart);
+      sheet.removeEventListener("touchmove", onMove);
+      sheet.removeEventListener("touchend", onEnd);
+      sheet.removeEventListener("touchcancel", onEnd);
+    };
+  }, [visible, height, y, setSnap]);
 
   // Close the media viewer along with the drawer.
   useEffect(() => {
@@ -174,41 +294,6 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
     contentType: isVideoUrl(url) ? "video/mp4" : "image/*",
     meta: demand.summary,
   }));
-
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      dragStart.current = {
-        y: e.touches[0]!.clientY,
-        startSnap: snap,
-        scrollTop: scrollRef.current?.scrollTop ?? 0,
-      };
-    },
-    [snap],
-  );
-
-  const handleTouchEnd = useCallback(
-    (e: React.TouchEvent) => {
-      const start = dragStart.current;
-      dragStart.current = null;
-      if (!start) return;
-      const endY = e.changedTouches[0]?.clientY ?? start.y;
-      const dy = endY - start.y;
-
-      if (start.startSnap === "half") {
-        if (dy < -40) {
-          setSnap("full");
-        } else if (dy > 60) {
-          onClose();
-        }
-      } else {
-        if (dy > 60 && start.scrollTop <= 2) {
-          setSnap("half");
-        }
-      }
-    },
-    [onClose],
-  );
 
   function handleGrabSpot() {
     if (!me) {
@@ -380,20 +465,32 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
         aria-label={demand.summary}
         data-app-sheet=""
         data-snap={snap}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        onClickCapture={(e) => {
+          // A drag ends with a click on whatever was under the finger: swallow it.
+          if (justDragged.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
         style={{
           y,
-          height: isFull ? "94dvh" : "52dvh",
-          transition: "height 0.38s cubic-bezier(0.32, 0.72, 0, 1), left 0.35s, right 0.35s, border-radius 0.35s",
+          height,
+          // Only the corners ease between states: they repaint, they don't relayout.
+          transition: "border-radius 0.35s cubic-bezier(0.32, 0.72, 0, 1)",
         }}
         className={cn(
-          // Liquid glass: see .liquid-glass-sheet in globals.css
-          "liquid-glass-sheet fixed bottom-0 z-[60] mx-auto flex flex-col text-white outline-none light:text-neutral-900",
-          isFull ? "inset-x-0.5 mb-0.5 max-w-md rounded-[46px]" : "inset-x-1.5 mb-1.5 max-w-md rounded-[40px]",
+          // Liquid glass: see .liquid-glass-sheet in globals.css. Same side gap in
+          // both states, so the glass layer below never has to be rebuilt mid-drag.
+          "liquid-glass-sheet fixed inset-x-1.5 bottom-0 z-[60] mx-auto mb-1.5 flex max-w-md flex-col text-white outline-none will-change-transform light:text-neutral-900",
+          isFull ? "rounded-[44px]" : "rounded-[40px]",
         )}
       >
-        <SheetGlass />
+        {/* The glass is sized to the fully open drawer and clipped to the drawer's
+            shape: its refraction map is built once, not on every frame the
+            drawer grows or shrinks. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-[2] overflow-hidden rounded-[inherit]">
+          <SheetGlass height={`${FULL_RATIO * 100}dvh`} />
+        </div>
 
         {/* Peeking First Image (half mode only: ~60-65% outside above drawer, ~35-40% inside drawer) */}
         {!isFull && coverUrl && (

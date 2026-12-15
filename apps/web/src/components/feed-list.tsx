@@ -34,7 +34,7 @@ export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
           void fetchNextPage();
         }
       },
-      { rootMargin: "200px" },
+      { rootMargin: "1200px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -87,8 +87,8 @@ export function FeedList({ filters = {} }: { filters?: FeedFilters }) {
       {demands.map((demand) => (
         <DemandCard key={demand.id} demand={demand} layout={layout} />
       ))}
-      <div ref={sentinelRef} className="col-span-2 flex justify-center py-4">
-        {isFetchingNextPage && (
+      <div ref={sentinelRef} className="col-span-2 flex min-h-14 items-center justify-center py-4">
+        {(hasNextPage || isFetchingNextPage) && (
           <Loader2 className="h-5 w-5 animate-spin text-[#EBEBF5]/60 light:text-[#3C3C43]/60" />
         )}
       </div>

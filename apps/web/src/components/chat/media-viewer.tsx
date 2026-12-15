@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { ChevronLeft, ChevronRight, Download, Share2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ZoomableMedia } from "@/components/ui/zoomable-media";
 
 export interface ViewerItem {
   id: string;
@@ -33,6 +34,10 @@ export function MediaViewer({
   const [mounted, setMounted] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [dir, setDir] = useState(0);
+  /** Zoomed into the photo: swipes pan it instead of changing or closing. */
+  const [zoomed, setZoomed] = useState(false);
+  const zoomedRef = useRef(false);
+  zoomedRef.current = zoomed;
   useEffect(() => setMounted(true), []);
 
   const open = index !== null && items[index] !== undefined;
@@ -60,10 +65,12 @@ export function MediaViewer({
     const next = index + step;
     if (next < 0 || next >= items.length) return;
     setDir(step);
+    setZoomed(false);
     onIndexChange(next);
   }
 
   function onDragEnd(_: unknown, info: PanInfo) {
+    if (zoomedRef.current) return;
     const { offset, velocity } = info;
     if (Math.abs(offset.y) > Math.abs(offset.x)) {
       if (offset.y > 120 || velocity.y > 700) onClose();
@@ -141,26 +148,28 @@ export function MediaViewer({
                 animate={{ x: 0, opacity: 1, scale: 1 }}
                 exit={{ x: dir > 0 ? "-100%" : "100%", opacity: 1 }}
                 transition={{ type: "spring", stiffness: 380, damping: 38 }}
-                drag
+                drag={!zoomed}
                 dragSnapToOrigin
                 dragElastic={0.6}
                 onDragEnd={onDragEnd}
                 onClick={() => setChrome((c) => !c)}
                 className="flex h-full w-full items-center justify-center"
               >
-                {item.contentType.startsWith("video/") ? (
-                  <video
-                    src={item.url}
-                    controls
-                    autoPlay
-                    playsInline
-                    className="max-h-full max-w-full"
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.url} alt={item.caption ?? ""} draggable={false} className="max-h-full max-w-full select-none object-contain" />
-                )}
+                <ZoomableMedia onZoomChange={setZoomed}>
+                  {item.contentType.startsWith("video/") ? (
+                    <video
+                      src={item.url}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="max-h-full max-w-full"
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.url} alt={item.caption ?? ""} draggable={false} className="max-h-full max-w-full select-none object-contain" />
+                  )}
+                </ZoomableMedia>
               </motion.div>
             </AnimatePresence>
 

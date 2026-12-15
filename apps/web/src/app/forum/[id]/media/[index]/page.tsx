@@ -12,6 +12,8 @@ import { usePostActions } from "@/components/forum/use-post-actions";
 import { PostEngagementButtons } from "@/components/forum/post-engagement-buttons";
 import { formatCount } from "@/lib/format-count";
 import type { ForumPost } from "@/components/forum/types";
+import { ZoomableMedia } from "@/components/ui/zoomable-media";
+import { cn } from "@/lib/utils";
 
 const PILL = "flex h-11 items-center justify-center gap-2 rounded-full bg-white/10 px-5 text-sm text-white transition-colors active:bg-white/20";
 
@@ -26,6 +28,8 @@ function MediaViewer({ post, startIndex, onUpdate, onRemove }: {
   const trackRef = useRef<HTMLDivElement>(null);
   const items = post.attachments;
   const [active, setActive] = useState(startIndex);
+  /** Zoomed into a photo: the track stops scrolling so one finger pans it. */
+  const [zoomed, setZoomed] = useState(false);
 
   // Open on the item that was tapped.
   const opened = useRef(false);
@@ -69,16 +73,21 @@ function MediaViewer({ post, startIndex, onUpdate, onRemove }: {
           const track = e.currentTarget;
           setActive(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)));
         }}
-        className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto"
+        className={cn(
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex min-h-0 flex-1 snap-x snap-mandatory",
+          zoomed ? "overflow-x-hidden" : "overflow-x-auto",
+        )}
       >
         {items.map((item, i) => (
           <div key={item.id} className="flex h-full w-full shrink-0 snap-center items-center justify-center">
-            {isVideo(item) ? (
-              <video src={item.url} data-index={i} controls playsInline className="max-h-full w-full object-contain" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.url} alt="" draggable={false} className="max-h-full w-full object-contain" />
-            )}
+            <ZoomableMedia onZoomChange={setZoomed}>
+              {isVideo(item) ? (
+                <video src={item.url} data-index={i} controls playsInline className="max-h-full w-full object-contain" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.url} alt="" draggable={false} className="max-h-full w-full object-contain" />
+              )}
+            </ZoomableMedia>
           </div>
         ))}
       </div>

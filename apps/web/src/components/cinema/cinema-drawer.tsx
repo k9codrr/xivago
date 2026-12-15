@@ -196,7 +196,14 @@ export function CinemaDrawer({
     const bottom = (window.innerHeight - r.top - r.height) * q;
     return `inset(${top}px ${right}px ${bottom}px ${left}px round ${18 * q}px)`;
   });
-  const backdrop = useTransform(progress, [0, 1], [0, 1]);
+  // Pull down (from the top of a post) to dismiss: the whole drawer follows the finger.
+  const dismissY = useMotionValue(0);
+  const dismissScale = useTransform(dismissY, [0, 700], [1, 0.86]);
+  const dismissRadius = useTransform(dismissY, (d) => (d > 1 ? Math.min(28, d / 4) : 0));
+  const backdrop = useTransform([progress, dismissY], ([p, d]: number[]) => {
+    const h = typeof window === "undefined" ? 800 : window.innerHeight;
+    return p! * (1 - Math.min(1, d! / h) * 0.85);
+  });
 
   React.useLayoutEffect(() => {
     setMounted(true);
@@ -252,6 +259,87 @@ export function CinemaDrawer({
       void animate(progress, 0, { duration: reduce ? 0 : 0.3, ease: "easeIn" }).then(onClosed);
     }
   }, [items, startIndex, origin, reduce, progress, onClosed]);
+
+  /* Swipe down to close, like a native sheet. Starts only when the post is
+     scrolled to its top and the finger moves down more than sideways, so normal
+     scrolling, photo swipes and post-to-post swipes are untouched. Native touch
+     listeners (not pointer events): the browser would otherwise claim the
+     vertical gesture as a scroll and cancel the pointer. */
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!mounted || !root) return;
+    let g: { x0: number; y0: number; scroller: HTMLElement | null; on: boolean; samples: { t: number; y: number }[] } | null =
+      null;
+    const onStart = (e: TouchEvent) => {
+      g = null;
+      if (closing.current || e.touches.length !== 1) return;
+      const target = e.target as Element;
+      if (target.closest("input,textarea,select,[contenteditable],[data-no-dismiss]")) return;
+      const t = e.touches[0]!;
+      g = {
+        x0: t.clientX,
+        y0: t.clientY,
+        scroller: target.closest<HTMLElement>("[data-cinema-scroll]"),
+        on: false,
+        samples: [{ t: e.timeStamp, y: t.clientY }],
+      };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!g) return;
+      if (e.touches.length !== 1) {
+        g = null;
+        return;
+      }
+      const t = e.touches[0]!;
+      const dx = t.clientX - g.x0;
+      const dy = t.clientY - g.y0;
+      if (!g.on) {
+        const atTop = !g.scroller || g.scroller.scrollTop <= 0;
+        if (dy > 0 && atTop && dy > Math.abs(dx) * 1.2) {
+          g.on = true;
+          // Re-anchor so the drawer doesn't jump by the slop distance.
+          g.y0 = t.clientY;
+        } else if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          g = null;
+          return;
+        } else return;
+      }
+      if (e.cancelable) e.preventDefault();
+      dismissY.set(Math.max(0, t.clientY - g.y0));
+      g.samples.push({ t: e.timeStamp, y: t.clientY });
+      if (g.samples.length > 6) g.samples.shift();
+    };
+    const onEnd = () => {
+      const s = g;
+      g = null;
+      if (!s?.on) return;
+      const first = s.samples[0]!;
+      const last = s.samples[s.samples.length - 1]!;
+      const v = last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0; // px per ms
+      const d = dismissY.get();
+      if (d > 120 || (v > 0.5 && d > 24)) {
+        closing.current = true;
+        void haptic("selection");
+        void animate(dismissY, window.innerHeight, {
+          duration: reduce ? 0 : 0.26,
+          ease: [0.4, 0, 1, 1],
+          velocity: v * 1000,
+        }).then(onClosed);
+      } else {
+        void animate(dismissY, 0, { type: "spring", stiffness: 420, damping: 36 });
+      }
+    };
+    root.addEventListener("touchstart", onStart, { passive: true });
+    root.addEventListener("touchmove", onMove, { passive: false });
+    root.addEventListener("touchend", onEnd);
+    root.addEventListener("touchcancel", onEnd);
+    return () => {
+      root.removeEventListener("touchstart", onStart);
+      root.removeEventListener("touchmove", onMove);
+      root.removeEventListener("touchend", onEnd);
+      root.removeEventListener("touchcancel", onEnd);
+    };
+  }, [mounted, dismissY, reduce, onClosed]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -354,7 +442,7 @@ export function CinemaDrawer({
         aria-label="Post details"
         data-app-sheet=""
         className="fixed inset-0 z-[60] overflow-hidden text-white antialiased"
-        style={{ clipPath, WebkitClipPath: clipPath }}
+        style={{ clipPath, WebkitClipPath: clipPath, y: dismissY, scale: dismissScale, borderRadius: dismissRadius }}
         onClickCapture={(e) => {
           if (swallowClick.current) {
             e.preventDefault();
@@ -479,6 +567,7 @@ function CinemaPage({
             const c = y > heroH - 110;
             if (c !== collapsed) setCollapsed(c);
           }}
+          data-cinema-scroll=""
           className="no-scrollbar h-full overflow-y-auto overscroll-contain"
           style={{ touchAction: "pan-y" }}
         >

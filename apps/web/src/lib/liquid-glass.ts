@@ -13,15 +13,17 @@
  *
  * backdrop:
  * - "page": a still copy of the viewport (for modal sheets: the page behind
- *   is locked while they're open).
- * - "page-scroll": a copy of the document around the glass that follows
- *   scrolling, and is re-taken when the glass nears its edge or the page changes
- *   (for floating bars). Fixed elements are left out of it.
+ *   is locked while they're open). The copy is taken once the sheet has settled
+ *   and the main thread is idle, so it never stalls the opening animation.
+ * - "page-scroll": live glass for floating bars. The page shows straight through
+ *   (always current, nothing copied) and the shader draws the rim light, sheen,
+ *   edge line and contact shadow on top. Copying a scrolling page on the main
+ *   thread made scrolling and drawers stutter and left stale content stuck
+ *   inside the glass, so this mode never copies.
  * - any other value: an image URL drawn as the stage, cover-fit to the element.
  *
- * Page copies come from html2canvas-pro. Until one is ready (and wherever a
- * scroll copy doesn't reach) the glass shows the page straight through, so it
- * never flashes frost or grey.
+ * Page copies come from html2canvas-pro. Until one is ready the glass shows the
+ * page straight through, so it never flashes frost or grey.
  *
  * Tokens, read from each [glass] element's computed style:
  *   --glass-dome   rim share of the half-size (0.22: flat centre, curved rim)
@@ -47,6 +49,19 @@ import type { CSSProperties } from "react";
 
 const MAX_SHAPES = 8;
 
+/** Waits until the main thread is free (or `timeout` ms pass). */
+function whenIdle(timeout: number): Promise<void> {
+  return new Promise((resolve) => {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
+      .requestIdleCallback;
+    if (ric) ric(() => resolve(), { timeout });
+    else window.setTimeout(resolve, 50);
+  });
+}
+
+/** How long a modal sheet takes to slide in; the page copy waits for it. */
+const SETTLE_MS = 520;
+
 /** Server rendering has no DOM classes; the element is only defined in the browser. */
 const ElementBase = (typeof HTMLElement === "undefined" ? class {} : HTMLElement) as typeof HTMLElement;
 
@@ -63,6 +78,8 @@ type Shape = {
   el: HTMLElement;
   tokens: number[]; // dome, depth, ior, chroma, pull, shadow
   tint: [number, number, number, number];
+  /** border-top-left-radius as computed: "12px" or "50%". */
+  radius: string;
   tokensAt: number;
 };
 
@@ -254,39 +271,9 @@ function cssColorToRgb(v: string): [number, number, number] {
 
 let queue: Promise<unknown> = Promise.resolve();
 
-function isFixed(el: Element) {
-  const pos = getComputedStyle(el).position;
-  return pos === "fixed" || pos === "sticky";
-}
-
-/** The last scroll-band copy, shared: several glass controls on one page would
- *  otherwise each copy the same document within moments of each other. */
-let sharedBand: { snap: Snap; at: number } | null = null;
-const SHARE_MS = 1500;
-
-/**
- * Copies part of the document (document-space CSS px). One capture at a time.
- * With `need` (a document-space [top, bottom] the caller must see), a scroll-band
- * copy taken in the last moment that already covers it is reused instead.
- */
-function capturePage(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  skipFixed: boolean,
-  need?: [number, number],
-): Promise<Snap | null> {
+/** Copies part of the document (document-space CSS px). One capture at a time. */
+function capturePage(x: number, y: number, w: number, h: number): Promise<Snap | null> {
   const run = async (): Promise<Snap | null> => {
-    const cached = sharedBand;
-    if (
-      need && cached &&
-      performance.now() - cached.at < SHARE_MS &&
-      cached.snap.x === x && cached.snap.w === w &&
-      cached.snap.y <= need[0] && cached.snap.y + cached.snap.h >= need[1]
-    ) {
-      return cached.snap;
-    }
     try {
       const { default: html2canvas } = await import("html2canvas-pro");
       const bodyBg = getComputedStyle(document.body).backgroundColor;
@@ -311,14 +298,9 @@ function capturePage(
             "*,*::before,*::after{animation:none!important;transition:none!important}";
           doc.head.appendChild(style);
         },
-        ignoreElements: (el) =>
-          el.tagName === "LIQUID-GLASS" ||
-          el.hasAttribute("data-glass-skip") ||
-          (skipFixed && el instanceof HTMLElement && isFixed(el)),
+        ignoreElements: (el) => el.tagName === "LIQUID-GLASS" || el.hasAttribute("data-glass-skip"),
       });
-      const snap = { source: canvas, x, y, w, h };
-      if (skipFixed) sharedBand = { snap, at: performance.now() };
-      return snap;
+      return { source: canvas, x, y, w, h };
     } catch {
       return null;
     }
@@ -346,10 +328,9 @@ class LiquidGlassElement extends ElementBase {
   private capturing = false;
   private lastKey = "";
   private shapes = new Map<HTMLElement, Shape>();
-  private mutation: MutationObserver | null = null;
-  private mutationTimer = 0;
-  private lastCapture = -Infinity;
-  private scrollTimer = 0;
+  private ground: [number, number, number] = [8 / 255, 9 / 255, 12 / 255];
+  private groundAt = -Infinity;
+  private settleTimer = 0;
   private resizeTimer = 0;
   private image: HTMLImageElement | null = null;
   private connected = false;
@@ -373,7 +354,6 @@ class LiquidGlassElement extends ElementBase {
     this.connected = true;
     if (!this.initGL()) return;
     this.loadBackdrop();
-    window.addEventListener("scroll", this.onScroll, { passive: true });
     window.addEventListener("resize", this.onResize);
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -381,14 +361,9 @@ class LiquidGlassElement extends ElementBase {
   disconnectedCallback() {
     this.connected = false;
     cancelAnimationFrame(this.frame);
-    window.removeEventListener("scroll", this.onScroll);
     window.removeEventListener("resize", this.onResize);
-    window.clearTimeout(this.mutationTimer);
-    this.mutationTimer = 0;
-    window.clearTimeout(this.scrollTimer);
+    window.clearTimeout(this.settleTimer);
     window.clearTimeout(this.resizeTimer);
-    this.mutation?.disconnect();
-    this.mutation = null;
     const lose = this.gl?.getExtension("WEBGL_lose_context");
     lose?.loseContext();
     this.gl = null;
@@ -405,8 +380,7 @@ class LiquidGlassElement extends ElementBase {
   // ── Backdrop ─────────────────────────────────────────────────────────────
 
   private loadBackdrop() {
-    this.mutation?.disconnect();
-    this.mutation = null;
+    window.clearTimeout(this.settleTimer);
     this.snap = null;
     this.texOn = 0;
     const mode = this.mode;
@@ -424,87 +398,35 @@ class LiquidGlassElement extends ElementBase {
       return;
     }
     this.image = null;
-    this.capture();
-    if (mode === "page-scroll") {
-      this.mutation = new MutationObserver((records) => {
-        if (this.mutationTimer || document.hidden) return;
-        // Only changes inside the copied band matter; glass stages never do.
-        const band = this.snap;
-        const relevant = records.some((r) => {
-          const el = r.target instanceof Element ? r.target : r.target.parentElement;
-          if (!el || el.closest("liquid-glass, [data-glass-skip]")) return false;
-          if (!band) return true;
-          const rect = el.getBoundingClientRect();
-          const top = rect.top + window.scrollY;
-          return rect.height > 0 && top < band.y + band.h && top + rect.height > band.y;
-        });
-        if (!relevant) return;
-        // At most one re-copy every few seconds, however busy the page is.
-        const wait = Math.max(1200, 5000 - (performance.now() - this.lastCapture));
-        this.mutationTimer = window.setTimeout(() => {
-          this.mutationTimer = 0;
-          this.capture();
-        }, wait);
-      });
-      this.mutation.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
+    // Live glass: nothing to copy.
+    if (mode === "page-scroll") return;
+    // Let the sheet finish sliding in before copying the page behind it: the copy
+    // runs on the main thread and would make the opening animation stutter.
+    this.settleTimer = window.setTimeout(() => {
+      void whenIdle(400).then(() => this.capture());
+    }, SETTLE_MS);
   }
 
   private async capture() {
-    if (this.capturing || !this.connected) return;
-    const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
+    if (this.capturing || !this.connected || this.mode !== "page") return;
     this.capturing = true;
-    this.lastCapture = performance.now();
-    let snap: Snap | null;
-    if (this.mode === "page") {
-      snap = await capturePage(window.scrollX, window.scrollY, vw, vh, false);
-    } else {
-      // A band two screens tall around the glass, fixed bars left out.
-      const r = this.getBoundingClientRect();
-      const centre = window.scrollY + r.top + r.height / 2;
-      const top = Math.max(0, Math.round(centre - vh));
-      const docH = document.documentElement.scrollHeight;
-      const need: [number, number] = [
-        Math.max(0, window.scrollY + r.top - vh / 2),
-        Math.min(docH, window.scrollY + r.bottom + vh / 2),
-      ];
-      snap = await capturePage(window.scrollX, top, vw, vh * 2, true, need);
-    }
+    const snap = await capturePage(
+      window.scrollX,
+      window.scrollY,
+      document.documentElement.clientWidth,
+      window.innerHeight,
+    );
     this.capturing = false;
-    if (!this.connected || !snap) return;
+    if (!this.connected || !snap || this.mode !== "page") return;
     this.snap = snap;
     this.snapVersion++;
   }
 
-  private onScroll = () => {
-    if (this.mode !== "page-scroll") return;
-    window.clearTimeout(this.scrollTimer);
-    this.scrollTimer = window.setTimeout(() => {
-      if (!this.covers(48)) this.capture();
-    }, 140);
-  };
-
   private onResize = () => {
-    if (this.mode === "image") return;
+    if (this.mode !== "page") return;
     window.clearTimeout(this.resizeTimer);
-    this.resizeTimer = window.setTimeout(() => this.capture(), 200);
+    this.resizeTimer = window.setTimeout(() => void whenIdle(400).then(() => this.capture()), 300);
   };
-
-  /** Whether the page copy reaches every glass slab, with `margin` px to spare. */
-  private covers(margin: number) {
-    const s = this.snap;
-    if (!s) return false;
-    if (this.mode !== "page-scroll") return true;
-    for (const el of this.glassEls()) {
-      const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) continue;
-      const top = r.top + window.scrollY - margin;
-      const bottom = r.bottom + window.scrollY + margin;
-      if (top < s.y || bottom > s.y + s.h) return false;
-    }
-    return true;
-  }
 
   // ── WebGL ────────────────────────────────────────────────────────────────
 
@@ -576,6 +498,7 @@ class LiquidGlassElement extends ElementBase {
           v("--glass-shadow", 0.95),
         ],
         tint: parseRgba(cs.getPropertyValue("--glass-tint") || "rgba(0,0,0,0)"),
+        radius: cs.borderTopLeftRadius,
         tokensAt: now,
       };
       this.shapes.set(el, s);
@@ -588,13 +511,30 @@ class LiquidGlassElement extends ElementBase {
     const gl = this.gl;
     if (!gl) return;
 
-    const bleed = num(this.getAttribute("bleed") ?? "", 24);
     const host = this.getBoundingClientRect();
+    // Hidden (a kept-alive tab in the background): nothing to draw, skip the work.
+    if (host.width < 1 && host.height < 1) {
+      if (this.lastKey !== "hidden") {
+        this.lastKey = "hidden";
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      return;
+    }
+    const bleed = num(this.getAttribute("bleed") ?? "", 24);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.max(1, Math.round(host.width + bleed * 2));
+    // The bleed (shadow, rim glow) must not reach past the screen's left/right
+    // edge: a canvas poking out there widens the page and lets it pan sideways.
+    // The shader works in viewport px (uOrigin), so trimming the canvas to the
+    // screen only drops pixels nobody could see.
+    const vw = document.documentElement.clientWidth;
+    const x0 = Math.min(Math.max(Math.round(host.left - bleed), 0), vw - 1);
+    const x1 = Math.min(Math.round(host.right + bleed), vw);
+    const cw = Math.max(1, x1 - x0);
     const ch = Math.max(1, Math.round(host.height + bleed * 2));
-    const ox = host.left - bleed;
+    const ox = x0;
     const oy = host.top - bleed;
+    const canvasLeft = `${Math.round(x0 - host.left)}px`;
 
     // Slabs, in viewport px. Collapsed (scale(0) / display:none) ones are skipped.
     const rects: number[] = [];
@@ -607,7 +547,7 @@ class LiquidGlassElement extends ElementBase {
       const s = this.shapeFor(el, now);
       const [dome, depth, ior, chroma, pull, shadow] = s.tokens as [number, number, number, number, number, number];
       const half = Math.min(r.width, r.height) / 2;
-      const rawRadius = getComputedStyle(el).borderTopLeftRadius;
+      const rawRadius = s.radius;
       const radius = Math.min(
         rawRadius.endsWith("%") ? (parseFloat(rawRadius) / 100) * Math.min(r.width, r.height) : num(rawRadius, 0),
         half,
@@ -638,7 +578,7 @@ class LiquidGlassElement extends ElementBase {
       }
     }
     const mode = this.mode;
-    const ready = this.uploadedVersion >= 0 && this.snap != null && this.covers(0);
+    const ready = this.uploadedVersion >= 0 && this.snap != null;
     const target = ready ? 1 : 0;
     this.texOn += (target - this.texOn) * (target > this.texOn ? 0.18 : 0.5);
     if (Math.abs(target - this.texOn) < 0.002) this.texOn = target;
@@ -661,16 +601,14 @@ class LiquidGlassElement extends ElementBase {
     const sheen = num(this.getAttribute("sheen") ?? "", 0.82);
     const frost = Math.max(0, num(this.getAttribute("frost") ?? "", 0));
     const key = [cw, ch, ox, oy, dpr, count, rects.slice(0, count * 4).join(), p0.join(), p1.join(), tints.join(),
-      texRect.join(), this.texOn, this.uploadedVersion, dim, sheen, frost].join("|");
+      texRect.join(), this.texOn, this.uploadedVersion, dim, sheen, frost, canvasLeft].join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
 
     const style = this.canvas.style;
-    const left = `${-bleed}px`;
-    if (style.left !== left) {
-      style.left = left;
-      style.top = left;
-    }
+    if (style.left !== canvasLeft) style.left = canvasLeft;
+    const top = `${-bleed}px`;
+    if (style.top !== top) style.top = top;
     if (style.width !== `${cw}px` || style.height !== `${ch}px`) {
       style.width = `${cw}px`;
       style.height = `${ch}px`;
@@ -689,7 +627,11 @@ class LiquidGlassElement extends ElementBase {
     gl.uniform4f(l.uTexRect!, ...texRect);
     gl.uniform1f(l.uTexOn!, this.texOn);
     gl.uniform1f(l.uStage!, mode === "image" ? 1 : 0);
-    gl.uniform3f(l.uGround!, ...cssColorToRgb(getComputedStyle(this).getPropertyValue("--glass-ground") || "rgb(8, 9, 12)"));
+    if (now - this.groundAt > 1000) {
+      this.ground = cssColorToRgb(getComputedStyle(this).getPropertyValue("--glass-ground") || "rgb(8, 9, 12)");
+      this.groundAt = now;
+    }
+    gl.uniform3f(l.uGround!, ...this.ground);
     gl.uniform1f(l.uDim!, dim);
     gl.uniform1f(l.uSheen!, sheen);
     gl.uniform1f(l.uFrost!, frost);

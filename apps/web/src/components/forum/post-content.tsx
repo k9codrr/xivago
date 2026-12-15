@@ -40,7 +40,7 @@ function MediaThumb({ item, className }: { item: ForumAttachment; className: str
         {/* #t jumps past a blank first frame so the still shows on mobile; it plays in the viewer. */}
         <video src={`${item.url}#t=0.1`} muted playsInline preload="metadata" className={cn("pointer-events-none", className)} />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white">
             <Play className="ml-0.5 h-5 w-5 fill-current" />
           </span>
         </span>
@@ -48,7 +48,7 @@ function MediaThumb({ item, className }: { item: ForumAttachment; className: str
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={item.url} alt="" draggable={false} className={className} />;
+  return <img src={item.url} alt="" decoding="async" draggable={false} className={className} />;
 }
 
 /** Videos open full-screen in reels (swipe up for more); images open in the media viewer. */
@@ -74,7 +74,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
         href={mediaHref(post.id, items[0]!, 0)}
         aria-label="View media"
         data-post-media // the feed card turns a double tap here into a like
-        className={cn("relative block overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800", className)}
+        className={cn("relative block overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900", className)}
       >
         <MediaThumb item={items[0]!} className="max-h-[420px] w-full object-cover" />
       </Link>
@@ -92,7 +92,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
           href={mediaHref(post.id, item, i)}
           aria-label={`View media ${i + 1} of ${items.length}`}
           data-post-media
-          className="relative h-72 w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800"
+          className="relative h-72 w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900"
         >
           <MediaThumb item={item} className="h-full w-full object-cover" />
         </Link>

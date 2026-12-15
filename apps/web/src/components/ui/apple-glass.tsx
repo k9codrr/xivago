@@ -152,14 +152,20 @@ export function AppleGlass({
   );
 }
 
-/** Full-bleed glass behind a sheet's content. The sheet itself must not blur. */
-export function SheetGlass() {
+/**
+ * Full-bleed glass behind a sheet's content. The sheet itself must not blur.
+ *
+ * The lens rebuilds its refraction map whenever its box changes size, so a sheet
+ * whose height animates should pass a fixed `height` (its largest) and clip this
+ * in an overflow-hidden wrapper: the map is then built once, not every frame.
+ */
+export function SheetGlass({ height }: { height?: string | number } = {}) {
   return (
     <AppleGlass
       variant="panel"
       aria-hidden
       className="pointer-events-none -z-[2] rounded-[inherit] shadow-none"
-      style={{ position: "absolute", inset: 0 }}
+      style={height === undefined ? { position: "absolute", inset: 0 } : { position: "absolute", left: 0, right: 0, top: 0, height }}
     />
   );
 }

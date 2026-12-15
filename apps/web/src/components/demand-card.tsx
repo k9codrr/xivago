@@ -168,7 +168,7 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
             <video src={videoThumbSrc(cover)} className="h-full w-full object-cover" muted playsInline preload="metadata" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           )
         ) : (
           <FallbackArt demand={demand} label={fallbackLabel(demand, displayName)} />
@@ -187,11 +187,11 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
 
       {/* ── Top: countdown + media count ── */}
       <div className="relative z-10 flex items-start justify-between gap-1 p-2.5">
-        <div className="[&>span]:border [&>span]:border-white/15 [&>span]:bg-black/35 [&>span]:px-2 [&>span]:py-[3px] [&>span]:text-[10px] [&>span]:font-semibold [&>span]:text-white [&>span]:backdrop-blur-xl">
+        <div className="[&>span]:border [&>span]:border-white/15 [&>span]:bg-black/55 [&>span]:px-2 [&>span]:py-[3px] [&>span]:text-[10px] [&>span]:font-semibold [&>span]:text-white">
           <CountdownBadge timelineEnd={demand.timelineEnd} />
         </div>
         {demand.mediaUrls && demand.mediaUrls.length > 1 && (
-          <span className="rounded-full border border-white/15 bg-black/35 px-2 py-[3px] text-[10px] font-semibold text-white backdrop-blur-xl">
+          <span className="rounded-full border border-white/15 bg-black/55 px-2 py-[3px] text-[10px] font-semibold text-white">
             +{demand.mediaUrls.length - 1}
           </span>
         )}
@@ -204,7 +204,7 @@ function CompactCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
             // eslint-disable-next-line @next/next/no-img-element
             <img src={demand.author.avatarUrl} alt="" className="h-[18px] w-[18px] shrink-0 rounded-full object-cover ring-1 ring-white/30 light:ring-black/20" />
           ) : (
-            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-white/20 text-[8px] font-bold text-white backdrop-blur light:bg-black/[0.12] light:text-neutral-900">
+            <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-white/20 text-[8px] font-bold text-white light:bg-black/[0.12] light:text-neutral-900">
               {initials(displayName)}
             </span>
           )}
@@ -306,7 +306,7 @@ function ProfileCard({ demand, onOpen }: { demand: DemandCardData; onOpen: () =>
             <video src={videoThumbSrc(cover)} className="h-full w-full object-cover" muted playsInline preload="metadata" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           )
         ) : demand.author.avatarUrl && !demand.authorHidden ? (
           // eslint-disable-next-line @next/next/no-img-element

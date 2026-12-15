@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -22,6 +23,9 @@ import FeedTabs from "@/components/feed-tabs";
 import ChatsListPage from "@/app/chats/page";
 import ForumPage from "@/app/forum/page";
 import ExplorePage from "@/app/explore/page";
+import { NoZoom } from "@/components/no-zoom";
+import { BootSplash, BootSplashDone } from "@/components/boot-splash";
+import { FeedSkeleton, ProfileSkeleton } from "@/components/skeletons";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 /** "ivago" wordmark in the header logo: bold, italic, rounded geometric sans. */
@@ -55,7 +59,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // No page zoom anywhere; photos and videos zoom inside the media viewer.
   maximumScale: 1,
+  userScalable: false,
   // Edge-to-edge: env(safe-area-inset-*) is only non-zero with this set. Page
   // headers use it to clear the notch; in a normal Chrome tab it resolves to 0.
   viewportFit: "cover",
@@ -68,6 +74,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable, wordmark.variable)}>
       <body className="min-h-dvh">
+        <BootSplash />
         <ThemeProvider>
           <Providers>
             <AskXivagoProvider>
@@ -79,6 +86,8 @@ export default function RootLayout({
               <ConsentGate />
               <GlobalHaptics />
               <NativeKeyboard />
+              <NoZoom />
+              <BootSplashDone />
               {/* Bottom nav is fixed at 64px + safe-area; pb-24 keeps content
                 from being hidden under it on every page that renders it. */}
               <SwipeNavigator>
@@ -89,11 +98,22 @@ export default function RootLayout({
                        passed in; the rest are the tab pages themselves. */}
                     <TabShell
                       tabs={{
-                        "/": <FeedTabs />,
+                        // Server tabs stream in behind a skeleton, so the
+                        // app shell paints at once instead of a blank page
+                        // while their database queries run.
+                        "/": (
+                          <Suspense fallback={<FeedSkeleton />}>
+                            <FeedTabs />
+                          </Suspense>
+                        ),
                         "/chats": <ChatsListPage />,
                         "/forum": <ForumPage />,
                         "/explore": <ExplorePage />,
-                        "/profile": <ProfileTab />,
+                        "/profile": (
+                          <Suspense fallback={<ProfileSkeleton />}>
+                            <ProfileTab />
+                          </Suspense>
+                        ),
                       }}
                     >
                       {children}

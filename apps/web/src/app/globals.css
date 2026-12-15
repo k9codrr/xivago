@@ -226,6 +226,8 @@ textarea {
   animation: ultra-rise 520ms var(--ease-out-quint) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
+/* A kept-alive tab shown again (tab-shell.tsx) doesn't replay its entrance. */
+[data-tab-pane][data-seen] .rise { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .rise { animation: none; }
   .press:active { transform: none; }
@@ -1000,4 +1002,121 @@ html.light .liquid-glass-btn:not(.dark *) {
   html.light .apple-glass-panel[data-glass-fallback]:not(.dark *) {
     background: rgb(250 250 252 / 0.82);
   }
+}
+
+/* ── No white flash: the page itself carries the theme background ─────────── */
+html {
+  background-color: var(--background);
+  color-scheme: dark;
+}
+html.light {
+  color-scheme: light;
+}
+
+/* ── No page zoom (components/no-zoom.tsx) ───────────────────────────────────
+   pan-x pan-y leaves scrolling alone but drops pinch and double-tap zoom.
+   Media in the viewer zooms itself ([data-zoomable], ui/zoomable-media.tsx). */
+body {
+  touch-action: pan-x pan-y;
+}
+
+/* ── Never scroll sideways ──────────────────────────────────────────────────
+   pan-x above lets a finger drag the page left/right whenever anything pokes
+   past the screen edge (a wide row, a tab sliding in). Clip the page instead:
+   clip, unlike hidden, doesn't turn body into its own scroller, so window
+   scrolling and position: sticky keep working. Inner carousels
+   (overflow-x: auto) still scroll. */
+html {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+  max-width: 100vw;
+}
+[data-zoomable][data-zoomed] {
+  touch-action: none;
+}
+
+/* ── Skeleton placeholders (components/skeletons.tsx) ──────────────────────── */
+.skeleton-bone {
+  background:
+    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.06) 50%, transparent 80%) 0 0 / 200% 100%,
+    rgb(255 255 255 / 0.07);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+html.light .skeleton-bone {
+  background:
+    linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.7) 50%, transparent 80%) 0 0 / 200% 100%,
+    rgb(0 0 0 / 0.06);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0, 0 0; }
+  to { background-position: -50% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bone { animation: none; }
+}
+
+/* ── Boot splash (components/boot-splash.tsx) ──────────────────────────────── */
+#boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background-color: var(--background);
+  pointer-events: none;
+  /* Fallback: lifts itself if scripts never run. */
+  animation: boot-splash-out 0.3s ease 6s forwards;
+}
+html.app-ready #boot-splash {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+  animation: none;
+}
+.boot-splash-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  animation: boot-splash-breathe 1.6s ease-in-out infinite;
+}
+.boot-splash-bar {
+  position: relative;
+  width: 64px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+html.light .boot-splash-bar {
+  background: rgb(0 0 0 / 0.08);
+}
+.boot-splash-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--color-brand-500, #6366f1);
+  animation: boot-splash-slide 1.1s ease-in-out infinite;
+}
+@keyframes boot-splash-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.94); }
+}
+@keyframes boot-splash-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes boot-splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash-logo, .boot-splash-bar::after { animation: none; }
 }
