@@ -33,7 +33,7 @@ import { CinemaProvider, cinemaClick, useCinema, type CinemaItem } from "@/compo
  */
 
 const VIOLET = "#5B45E8"; // offer strips, active accents
-const PAGE = "#17161B"; // page below the header
+const PAGE = "#111111"; // page below the header
 const CARD = "#232129"; // card surface
 
 /* Main tiles: six squares, then two wide ones. */
@@ -125,34 +125,34 @@ export function DuskHome(props: StorefrontHomeProps) {
       <PromoBanner />
 
       {/* Category tiles */}
-      <section className="relative z-10 mt-6 px-4">
-        <div className="grid grid-cols-3 gap-3.5">
+      <section className="relative z-10 pt-8 px-4">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-7">
           {TILES.map((t) => (
             <Link
               key={t.id}
               href={`/niche/${t.id}`}
-              className="press relative flex flex-col items-center rounded-[16px] px-1.5 pb-3 pt-[46px] text-center ring-1 ring-inset ring-white/[0.07]"
-              style={{ backgroundColor: alpha("#1E1B26", 0.92) }}
+              className="press relative flex flex-col items-center rounded-[12px] px-1.5 pb-3 pt-[46px] text-center ring-1 ring-inset ring-white/[0.07]"
+              style={{ backgroundColor: alpha("#FFFFFF", 0.92) }}
             >
-              <span className="absolute -top-3 left-1/2 h-[58px] w-[58px] -translate-x-1/2">
+              <span className="absolute -top-5 left-1/2 h-[58px] w-[58px] -translate-x-1/2">
                 <CatIcon id={t.id} className="h-full w-full drop-shadow-[0_8px_10px_rgb(0_0_0/0.45)]" />
               </span>
-              <span className="text-[16px] font-semibold leading-5">{t.title}</span>
-              <span className="mt-0.5 truncate text-[12px] leading-4 text-white/55">{t.sub}</span>
+              <span className="text-[14px] font-semibold leading-5 text-[#222222]">{t.title}</span>
+              <span className="mt-0.5 truncate text-[12px] leading-4 text-[#222222]">{t.sub}</span>
             </Link>
           ))}
         </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-3.5">
+        <div className="mt-4 grid grid-cols-2 gap-x-3">
           {WIDE_TILES.map((t) => (
             <Link
               key={t.id}
               href={`/niche/${t.id}`}
-              className="press relative flex h-[68px] items-center overflow-hidden rounded-[16px] pl-3.5 ring-1 ring-inset ring-white/[0.07]"
-              style={{ backgroundColor: alpha("#1E1B26", 0.92) }}
+              className="press relative flex h-[68px] items-center overflow-hidden rounded-[12px] pl-3.5 ring-1 ring-inset ring-white/[0.07]"
+              style={{ backgroundColor: alpha("#FFFFFF", 0.92) }}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold leading-5">{t.title}</span>
-                <span className="mt-0.5 block truncate text-[12px] leading-4 text-white/55">{t.sub}</span>
+                <span className="block text-[16px] font-semibold leading-5 text-[#222]">{t.title}</span>
+                <span className="mt-0.5 block truncate text-[12px] leading-4 text-[#222]">{t.sub}</span>
               </span>
               <CatIcon id={t.id} className="-mr-1 h-[58px] w-[58px] shrink-0 drop-shadow-[0_8px_10px_rgb(0_0_0/0.45)]" />
             </Link>
@@ -537,7 +537,7 @@ function Chips({ items, value, onChange }: { items: { id: string; label: string 
               onChange(c.id);
             }}
             className={cn(
-              "h-9 shrink-0 rounded-full border px-3.5 text-[14px] transition-colors",
+              "h-1! shrink-0 rounded-full border py-1! px-3.5 text-[14px] transition-colors",
               on ? "border-white/80 bg-white/[0.1] font-medium text-white" : "border-white/15 text-white/80 hover:border-white/30",
             )}
           >
@@ -584,7 +584,7 @@ function FreshShelf({ posts, onExploreAll }: { posts: StorefrontPost[]; onExplor
   return (
     <section className="relative z-10 mt-10">
       <div className="px-4">
-        <SectionHeading title="Fresh near you" subtitle="Newest open posts with photos" />
+        <SectionHeading title="Near you" subtitle="Newest open posts" />
       </div>
       {cats.length > 2 && <Chips items={cats} value={chip} onChange={setChip} />}
       <div data-swipe-zone className="no-scrollbar mt-4 flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-1">

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
+import { recordModeration } from "@/lib/moderation-records";
 
 const bodySchema = z.object({ banned: z.boolean() });
 
@@ -25,6 +26,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       where: { id },
       data: { isBanned: parsed.data.banned },
       select: { id: true, isBanned: true },
+    });
+    await recordModeration({
+      targetType: "USER",
+      targetId: user.id,
+      userId: user.id,
+      action: parsed.data.banned ? "BANNED" : "UNBANNED",
+      content: null,
+      actorId: admin.id,
+      notifyOwner: false,
     });
 
     return NextResponse.json({ user });

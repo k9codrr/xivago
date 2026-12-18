@@ -22,6 +22,8 @@ export interface ChatHandlerDeps {
   /** Null when signed out; throws nothing. Banned users must come back as null. */
   getUser(): Promise<ChatUser | null>;
   isEnabledFor(userId: string): boolean;
+  /** DPDP s.6: the user agreed to Ask xivago reading their messages. Missing = no check. */
+  hasConsent?(userId: string): Promise<boolean>;
   getProvider(): LlmProvider;
   data: ConciergeData;
   store: ConversationStore;
@@ -49,6 +51,9 @@ export function createChatHandler(deps: ChatHandlerDeps) {
     const user = await deps.getUser();
     if (!user) return json(401, "UNAUTHORIZED", "You must be signed in.");
     if (!deps.isEnabledFor(user.id)) return json(404, "NOT_FOUND", "Not found.");
+    if (deps.hasConsent && !(await deps.hasConsent(user.id))) {
+      return json(428, "CONSENT_REQUIRED", "Please agree to the Ask xivago terms first.");
+    }
 
     let body: unknown;
     try {

@@ -13,6 +13,8 @@ import { useForumPost } from "@/components/forum/use-forum-post";
 import { usePostActions } from "@/components/forum/use-post-actions";
 import { PostEngagementButtons } from "@/components/forum/post-engagement-buttons";
 import { formatCount } from "@/lib/format-count";
+import { FinePrint } from "@/components/ui/fine-print";
+import { DISCLAIMERS } from "@/lib/disclaimers";
 import type { ForumPost } from "@/components/forum/types";
 
 function postedAt(iso: string): string {
@@ -97,6 +99,7 @@ function PostBody({ post, onUpdate, onRemove }: { post: ForumPost; onUpdate: (id
           />
           <PostEngagementButtons post={post} actions={actions} size={20} countClassName="text-sm" />
         </div>
+        <FinePrint d={DISCLAIMERS.userContent} inset={false} className="px-1 pt-1" />
       </article>
 
       <CommentThread

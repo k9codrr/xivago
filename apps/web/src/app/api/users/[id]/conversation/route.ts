@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError } from "@/lib/api-response";
-import { findOrCreateDirectConversation, NotProError, SelfMessageError } from "@/lib/direct-conversation";
+import { BlockedUserError, findOrCreateDirectConversation, NotProError, SelfMessageError } from "@/lib/direct-conversation";
 
 /**
  * Finds the most recent existing conversation between the viewer and the
@@ -36,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     if (err instanceof UnauthorizedError) return apiError(401, "UNAUTHORIZED", "You must be signed in.");
     if (err instanceof ForbiddenError) return apiError(403, "FORBIDDEN", err.message);
     if (err instanceof SelfMessageError) return apiError(400, "INVALID_TARGET", err.message);
+    if (err instanceof BlockedUserError) return apiError(403, "USER_BLOCKED", err.message);
     if (err instanceof NotProError) {
       return apiError(
         404,

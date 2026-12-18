@@ -41,6 +41,12 @@ export async function buildUserDataExport(userId: string) {
     spinWins,
     badges,
     metaLink,
+    purposeConsents,
+    nominee,
+    blocked,
+    reportsMade,
+    spotsOnMyPosts,
+    aiChats,
   ] = await Promise.all([
     prisma.demand.findMany({ where: { authorId: userId }, orderBy: { createdAt: "asc" } }),
     prisma.bid.findMany({ where: { bidderId: userId }, orderBy: { createdAt: "asc" } }),
@@ -90,6 +96,23 @@ export async function buildUserDataExport(userId: string) {
     prisma.spinWin.findMany({ where: { userId } }),
     prisma.userBadge.findMany({ where: { userId } }),
     prisma.metaAccountLink.findUnique({ where: { userId }, omit: { igAccessToken: true } }),
+    prisma.userConsent.findMany({ where: { userId }, select: { purpose: true, granted: true, version: true, updatedAt: true } }),
+    prisma.nominee.findUnique({ where: { userId }, select: { name: true, relationship: true, email: true, phone: true, updatedAt: true } }),
+    prisma.userBlock.findMany({
+      where: { blockerId: userId },
+      select: { createdAt: true, blocked: { select: { id: true, name: true, username: true } } },
+    }),
+    prisma.report.findMany({
+      where: { reporterId: userId },
+      select: { id: true, targetType: true, reason: true, details: true, status: true, createdAt: true, resolvedAt: true, resolutionNote: true },
+    }),
+    // DPDP s.11: who your request details were shared with (providers who took a spot).
+    prisma.bid.findMany({
+      where: { demand: { authorId: userId } },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, demandId: true, bidder: { select: { id: true, name: true, username: true } } },
+    }),
+    prisma.conciergeConversation.findMany({ where: { userId }, include: { messages: true } }),
   ]);
 
   return {
@@ -121,5 +144,11 @@ export async function buildUserDataExport(userId: string) {
     spinWins,
     badges,
     linkedAccounts: metaLink,
+    consents: purposeConsents,
+    nominee,
+    blockedAccounts: blocked.map((b) => ({ ...b.blocked, since: b.createdAt })),
+    reportsMade,
+    sharedWith: spotsOnMyPosts.map((b) => ({ postId: b.demandId, provider: b.bidder, at: b.createdAt })),
+    askXivagoChats: aiChats,
   };
 }

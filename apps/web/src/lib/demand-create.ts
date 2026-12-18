@@ -9,6 +9,9 @@ import { checkDemandFields } from "@/lib/demand-fields";
 import { authorizeCreditSpend, createInvoice } from "@/lib/credit-payment";
 import { getBoostSettings } from "@/lib/boost";
 import { boostEndsAt, boostLimits } from "@/lib/boost-shared";
+import { isTextClean } from "@/lib/text-moderation";
+import { maskContactDetails } from "@/lib/contact-mask";
+import { hasPurposeConsent } from "@/lib/consent";
 
 /** A post that was refused before anything was written. Maps 1:1 to the API error body. */
 export class DemandCreateError extends Error {
@@ -47,6 +50,25 @@ export async function demandCreditCost(data: Pick<DemandCreateInput, "isPriority
 export async function createDemand(userId: string, data: DemandCreateInput, auth: unknown) {
   const fields = checkDemandFields(data);
   if (!fields.ok) throw new DemandCreateError(400, fields.code, fields.message);
+
+  // Word filter before anything is posted (Apple 1.2, Google Play UGC policy).
+  if (!isTextClean(data.summary)) {
+    throw new DemandCreateError(422, "TEXT_MODERATION_FAILED", "Please remove offensive words from your post.");
+  }
+  // DPDP s.6 consents, asked once in the app before the first post of each kind.
+  const purpose = data.postType === "REQUIREMENT" ? "REQUEST_SHARING" : "PROVIDER_DECLARATION";
+  if (!(await hasPurposeConsent(userId, purpose))) {
+    throw new DemandCreateError(
+      428,
+      "CONSENT_REQUIRED",
+      purpose === "REQUEST_SHARING"
+        ? "Please agree to how your details are shared with providers before posting a request."
+        : "Please confirm the provider declaration before posting an offer.",
+      { purpose },
+    );
+  }
+  // Requests are anonymous: hide phone numbers and emails typed into the text.
+  if (data.postType === "REQUIREMENT") data = { ...data, summary: maskContactDetails(data.summary).text };
   const { category, tags, customProviderName } = fields.value;
 
   // Role is optional (the role step is disabled in the post flow); validate it only when sent.

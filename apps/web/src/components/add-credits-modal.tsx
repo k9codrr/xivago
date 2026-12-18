@@ -261,8 +261,8 @@ export function AddCreditsModal({
             )}
           </button>
           <p className="pt-1 text-center text-[11.5px] text-neutral-500">
-            By paying you agree to the{" "}
-            <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700">Terms and Refund Policy</a>.
+            By paying, you agree to the{" "}
+            <a href="/legal/credits" target="_blank" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700">Credits &amp; Referral Terms</a>, including the refund rules.
           </p>
         </DrawerFooter>
       </DrawerContent>

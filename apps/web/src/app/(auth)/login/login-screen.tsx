@@ -174,8 +174,8 @@ import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
 import { WhatsAppOtpLogin } from "@/components/whatsapp-otp-login";
 import { ForgotPasswordForm } from "@/components/forgot-password-form";
-import { ContinueConsentNotice } from "@/components/consent-checkbox";
-import { saveContinueConsent } from "@/lib/consent-client";
+import { ConsentCheckbox, MarketingCheckbox } from "@/components/consent-checkbox";
+import { savePendingConsent, savePendingMarketing, useConsentCheckbox } from "@/lib/consent-client";
 import { AuthBackdrop } from "@/components/auth-backdrop";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -225,12 +225,22 @@ function LoginPageInner() {
   const urlError = searchParams.get("error");
   const [view, setView] = useState<View>("main");
   const [submitting, setSubmitting] = useState(false);
-  // Continuing with any sign-in method means agreeing to the Terms, Terms of
-  // Use and Privacy Policy and confirming 18+ (see the notice under the buttons).
-  // Not signed in yet, so the consent waits in sessionStorage; <ConsentGate>
-  // logs it against the account straight after sign-in, same as before.
+  // DPDP Act s.6: the 18+ and Terms boxes start unticked and every sign-in
+  // method stays disabled until both are ticked. Not signed in yet, so the
+  // ticks wait in sessionStorage; <ConsentGate> logs them against the account
+  // straight after sign-in. Marketing is a separate, optional box.
+  const consent = useConsentCheckbox();
+  const [marketing, setMarketing] = useState(false);
+  function storeConsent() {
+    savePendingConsent(consent.events);
+    savePendingMarketing(marketing);
+  }
   function continueWith(next: () => void) {
-    saveContinueConsent();
+    if (!consent.checked) {
+      toast.error("Please confirm you're 18+ and accept the Terms to continue.");
+      return;
+    }
+    storeConsent();
     next();
   }
 
@@ -243,7 +253,7 @@ function LoginPageInner() {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   async function onSubmit(values: LoginInput) {
-    saveContinueConsent();
+    storeConsent();
     setSubmitting(true);
     try {
       const result = await signIn("credentials", {
@@ -320,6 +330,7 @@ function LoginPageInner() {
               <button
                 type="button"
                 onClick={() => continueWith(() => signIn("google", { callbackUrl }))}
+                disabled={!consent.checked}
                 className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-pearl text-[15px] font-semibold text-slate-navy press disabled:opacity-40"
               >
                 <GoogleIcon className="h-[18px] w-[18px]" />
@@ -329,12 +340,18 @@ function LoginPageInner() {
               <button
                 type="button"
                 onClick={() => continueWith(() => setView("email"))}
+                disabled={!consent.checked}
                 className="flex h-12 w-full items-center justify-center rounded-full bg-white/10 text-[15px] font-semibold text-white ring-1 ring-white/10 press disabled:opacity-40 light:bg-black/[0.06] light:text-neutral-900 light:ring-black/10"
               >
                 Continue with email
               </button>
 
-              <ContinueConsentNotice className="pt-3 text-white/50 light:text-black/50" linkClassName="text-white/85 light:text-black/85" />
+              <ConsentCheckbox
+                consent={consent}
+                className="pt-3 text-white/60 light:text-black/60"
+                linkClassName="text-white/85 light:text-black/85"
+              />
+              <MarketingCheckbox checked={marketing} onChange={setMarketing} className="text-white/60 light:text-black/60" />
             </div>
           )}
 
@@ -458,12 +475,16 @@ function LoginPageInner() {
 
           <div className="mt-auto">
             <p className="text-center text-[13px] text-white/40 light:text-black/40">
-              <Link href="/privacy" className="transition-colors hover:text-white/70 light:hover:text-black/70">
+              <Link href="/legal/privacy" className="transition-colors hover:text-white/70 light:hover:text-black/70">
                 Privacy policy
               </Link>
               <span className="mx-3 text-white/20 light:text-black/20">·</span>
-              <Link href="/terms" className="transition-colors hover:text-white/70 light:hover:text-black/70">
-                Terms of service
+              <Link href="/legal/terms" className="transition-colors hover:text-white/70 light:hover:text-black/70">
+                Terms of use
+              </Link>
+              <span className="mx-3 text-white/20 light:text-black/20">·</span>
+              <Link href="/legal" className="transition-colors hover:text-white/70 light:hover:text-black/70">
+                All policies
               </Link>
             </p>
           </div>

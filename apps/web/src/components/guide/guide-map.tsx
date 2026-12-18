@@ -88,7 +88,7 @@ export function GuideMap() {
         xivago connects you with providers but isn&apos;t part of any deal
         between users. Check credentials yourself before you hire.{" "}
         <Link
-          href="/terms"
+          href="/legal/terms"
           className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700"
         >
           Terms

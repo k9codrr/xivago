@@ -34,6 +34,8 @@ export const forumPostCreateSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
   lng: z.number().min(-180).max(180).optional(),
   poll: forumPollSchema.optional(),
+  /** The author says the media is AI-generated or altered (IT Rules 2026 label). */
+  aiGenerated: z.boolean().optional(),
 });
 export type ForumPostCreateInput = z.infer<typeof forumPostCreateSchema>;
 

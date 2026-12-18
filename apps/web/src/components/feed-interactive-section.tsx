@@ -222,8 +222,7 @@ function FeedInteractiveContent({
                   className={cn(
                     "line-clamp-1 w-full text-[12px] leading-tight transition-colors",
                     isSelected ? "font-semibold text-white light:text-neutral-900" : "font-medium text-white/55 light:text-black/55"
-                  )}
-                >
+                  )}>
                   {cat.name}
                 </span>
               </button>
@@ -282,7 +281,7 @@ function FeedInteractiveContent({
                   <HaloTabsTrigger
                     value={id}
                     key={id}
-                    className="min-h-[34px]! max-h-none flex-1 gap-1.5 py-1! text-[13.5px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
+                    className="min-h-[34px]! max-h-none flex-1 gap-1.5 py-1! text-[13.5px] font-semibold tracking-[-0.01em] data-active:bg-neutral-950 text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
                   >
                     <Icon className="h-[15px] w-[15px]" strokeWidth={2.4} />
                     {label}
@@ -295,7 +294,7 @@ function FeedInteractiveContent({
               </HaloTabsList>
             </GlassSlab>
 
-            <div ref={filterMenuRef} className="relative shrink-0">
+            <div ref={filterMenuRef} className="relative">
               <GlassSlab className="rounded-full">
                 <button
                   type="button"
@@ -306,7 +305,7 @@ function FeedInteractiveContent({
                     setFiltersOpen((open) => !open);
                   }}
                   className={cn(
-                    "relative flex h-[40px] w-[40px] items-center justify-center rounded-full transition-colors active:scale-90",
+                    "relative flex h-[36px] w-[40px] items-center justify-center rounded-full transition-colors active:scale-90",
                     filtersOpen ? "bg-white/85 text-black light:bg-neutral-900/85 light:text-white" : "text-white light:text-neutral-900",
                   )}
                 >

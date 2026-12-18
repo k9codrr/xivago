@@ -6,6 +6,7 @@ import { normalizeProfileCategories } from "@/lib/category-selection";
 import { getParentCategoryById } from "@/lib/categories";
 import { ONBOARDED_COOKIE, roleForGoal, onboardingSchema, type OnboardingExtras } from "@/lib/onboarding";
 import { recordConsent, requestMeta } from "@/lib/consent";
+import { areFieldsClean } from "@/lib/text-moderation";
 
 /** What the onboarding screens prefill from: anything the account already has. */
 export async function GET() {
@@ -70,6 +71,13 @@ export async function POST(req: NextRequest) {
     const parsed = onboardingSchema.safeParse(body);
     if (!parsed.success) return apiValidationError(parsed.error);
     const d = parsed.data;
+    {
+      const r = d as Record<string, unknown>;
+      const texts = ["name", "username", "bio", "headline", "companyName"].map((k) => (typeof r[k] === "string" ? (r[k] as string) : null));
+      if (!areFieldsClean(...texts)) {
+        return apiError(422, "TEXT_MODERATION_FAILED", "Please remove offensive words from your profile.");
+      }
+    }
 
     if (d.username && !(await isUsernameAvailable(prisma, d.username, user.id))) {
       return apiError(409, "USERNAME_TAKEN", "That username is taken. Try another one.");

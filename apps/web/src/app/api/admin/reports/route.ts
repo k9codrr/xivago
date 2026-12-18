@@ -17,6 +17,8 @@ export async function GET() {
         reason: true,
         details: true,
         createdAt: true,
+        targetId: true,
+        snapshot: true,
         demand: { select: { id: true, summary: true, status: true } },
         reportedUser: { select: { id: true, name: true, email: true, isBanned: true } },
         reporter: { select: { id: true, name: true } },

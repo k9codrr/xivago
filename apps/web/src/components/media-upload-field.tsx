@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import { Video, X, Loader2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from "@/lib/validation/upload";
@@ -34,7 +35,8 @@ export function MediaUploadField({ value = [], onChange, maxFiles = 5 }: MediaUp
     const newUrls: string[] = [];
 
     try {
-      for (const file of Array.from(files)) {
+      for (const original of Array.from(files)) {
+        const file = await stripImageMetadata(original);
         const isVid = file.type.startsWith("video/");
         const maxBytes = isVid ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
 

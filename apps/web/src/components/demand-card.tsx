@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmSpotTerms } from "@/components/purpose-consent";
 import { ScreenshotGuard } from "@/components/screenshot-guard";
 
 import Link from "next/link";
@@ -451,7 +452,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
       router.push(`/login?callbackUrl=/demands/${demand.id}`);
       return;
     }
-    setPurchasing(true);
+    void confirmSpotTerms(demand.id, demand.postType === "PROMOTE").then((ok) => ok && setPurchasing(true));
   }
 
   function requestSlot(auth: CreditAuth) {
@@ -505,7 +506,7 @@ function DetailSheet({ demand, open, onClose }: { demand: DemandCardData; open: 
     }
     if (!alreadyHolds) {
       toast.info("Grab a spot first to send an offer.");
-      setPurchasing(true);
+      void confirmSpotTerms(demand.id, demand.postType === "PROMOTE").then((ok) => ok && setPurchasing(true));
       return;
     }
     setOfferOpen(true);

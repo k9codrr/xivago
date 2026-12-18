@@ -1,3 +1,4 @@
+import { hiddenUserIds } from "@/lib/blocks";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma, isPro } from "@/lib/db";
 import { getOptionalUser, requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
@@ -54,6 +55,10 @@ export async function GET(req: NextRequest) {
         ? { OR: [{ communityId: null }, { communityId: { in: joinedCommunityIds } }] }
         : { communityId: null };
 
+  // Blocked either way: their posts stay out of this viewer's feeds.
+  const hidden = await hiddenUserIds(viewer?.id);
+  const blockWhere = hidden.length > 0 ? { NOT: { senderId: { in: hidden } } } : {};
+
   const isGeoFiltered = lat != null && lng != null;
   const bbox = isGeoFiltered ? getBoundingBox(lat, lng, radiusKm) : null;
   const geoWhere = bbox
@@ -65,7 +70,7 @@ export async function GET(req: NextRequest) {
   // by cursor -- an MVP tradeoff documented in the ratings/feed plan.
   if (sort === "hot") {
     const candidates = await prisma.forumMessage.findMany({
-      where: { deletedAt: null, ...scope, ...geoWhere, createdAt: { gte: new Date(Date.now() - 7 * 86400000) } },
+      where: { deletedAt: null, ...scope, ...geoWhere, ...blockWhere, createdAt: { gte: new Date(Date.now() - 7 * 86400000) } },
       select: FORUM_POST_SELECT,
       orderBy: { createdAt: "desc" },
       take: 200,
@@ -102,7 +107,7 @@ export async function GET(req: NextRequest) {
   }
 
   const posts = await prisma.forumMessage.findMany({
-    where: { deletedAt: null, ...scope, ...geoWhere },
+    where: { deletedAt: null, ...scope, ...geoWhere, ...blockWhere },
     select: FORUM_POST_SELECT,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: isGeoFiltered ? limit * 2 + 1 : limit + 1,
@@ -146,7 +151,7 @@ export async function POST(req: NextRequest) {
     }
     const parsed = forumPostCreateSchema.safeParse(body);
     if (!parsed.success) return apiValidationError(parsed.error);
-    const { text, attachments = [], communityId, lat, lng, poll } = parsed.data;
+    const { text, attachments = [], communityId, lat, lng, poll, aiGenerated } = parsed.data;
 
     if (communityId) {
       // Community post: gated on membership, not PRO -- see DECISIONS.md #54.
@@ -184,6 +189,7 @@ export async function POST(req: NextRequest) {
         communityId: communityId ?? null,
         lat: lat ?? null,
         lng: lng ?? null,
+        aiGenerated: Boolean(aiGenerated) && attachments.length > 0,
         ...(attachments.length > 0
           ? {
               attachments: {

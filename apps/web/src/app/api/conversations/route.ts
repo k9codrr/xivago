@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
 import { tierFor, topTier } from "@/lib/trust-labels";
-import { findOrCreateDirectConversation, NotProError, SelfMessageError } from "@/lib/direct-conversation";
+import { BlockedUserError, findOrCreateDirectConversation, NotProError, SelfMessageError } from "@/lib/direct-conversation";
 
 const PARTY_SELECT = {
   id: true,
@@ -188,6 +188,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof UnauthorizedError) return apiError(401, "UNAUTHORIZED", "You must be signed in.");
     if (err instanceof ForbiddenError) return apiError(403, "FORBIDDEN", err.message);
     if (err instanceof SelfMessageError) return apiError(400, "INVALID_TARGET", err.message);
+    if (err instanceof BlockedUserError) return apiError(403, "USER_BLOCKED", err.message);
     if (err instanceof NotProError) return apiError(403, "PRO_REQUIRED", err.message);
     console.error("conversations POST: unexpected error", err);
     return apiError(500, "INTERNAL_ERROR", "Could not open this chat.");

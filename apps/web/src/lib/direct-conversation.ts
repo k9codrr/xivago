@@ -1,12 +1,21 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { isPro } from "@slotbook/db";
+import { isBlockedEitherWay } from "@/lib/blocks";
 
 /** No longer thrown -- non-PRO senders now open a message request instead. Kept so existing catches compile. */
 export class NotProError extends Error {
   constructor() {
     super("Upgrade to PRO to message anyone without taking a response spot first.");
     this.name = "NotProError";
+  }
+}
+
+/** One of the two users has blocked the other. */
+export class BlockedUserError extends Error {
+  constructor() {
+    super("You can't message this person.");
+    this.name = "BlockedUserError";
   }
 }
 
@@ -42,6 +51,7 @@ export function sendBlockReason(conversation: ConversationGate, userId: string) 
  */
 export async function findOrCreateDirectConversation(requesterId: string, targetUserId: string) {
   if (requesterId === targetUserId) throw new SelfMessageError();
+  if (await isBlockedEitherWay(requesterId, targetUserId)) throw new BlockedUserError();
 
   const select = { id: true, status: true, buyerId: true, bidderId: true } as const;
 

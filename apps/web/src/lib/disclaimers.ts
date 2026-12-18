@@ -28,7 +28,11 @@ export const DISCLAIMERS = {
   /** 4 · Top of every chat. */
   chatSafety: {
     lead: "Keep chats and payments safe.",
-    body: "Never pay advance fees outside xivago, never share OTPs, and check qualifications before you hire.",
+    body: "Never pay advance fees outside xivago, never share OTPs, and check qualifications before you hire. Chats aren't end-to-end encrypted: if something's wrong, hold a message to report it, and our team will review it.",
+  },
+  /** Under every post's text: posts are users' opinions (Community Guidelines). */
+  userContent: {
+    body: "Posts are the opinions of the people who write them. xivago doesn't check them for accuracy.",
   },
   /** 5 · Under ratings. */
   ratings: {
@@ -83,7 +87,7 @@ export const DISCLAIMERS = {
   /** 14 · Refer & Earn. */
   referral: {
     lead: "Rewards are reward credits.",
-    body: "They're cancelled for self-referrals, fake or duplicate accounts.",
+    body: "They're cancelled for self-referrals, fake or duplicate accounts. Please share only with people who'd welcome it.",
   },
 } satisfies Record<string, Disclaimer>;
 

@@ -228,6 +228,20 @@ model User {
   // --- xivago Concierge (AI assistant) ---
   conciergeConversations ConciergeConversation[]
   conciergeDrafts        ConciergeDraft[]
+  // --- Compliance (DPDP Act / IT Rules / store rules) ---
+  // Per-purpose consents (marketing, AI assistant, request sharing, ...).
+  purposeConsents        UserConsent[]
+  // People this user has blocked, and people who blocked this user.
+  blocksMade             UserBlock[]             @relation("BlocksMade")
+  blocksReceived         UserBlock[]             @relation("BlocksReceived")
+  // Person who may act for this user after death or incapacity (DPDP s.14).
+  nominee                Nominee?
+  // Last time the user was seen signed in (inactive-account erasure job).
+  lastActiveAt           DateTime?
+  // When the 48-hour "your inactive account will be erased" notice went out.
+  inactivityNoticeAt     DateTime?
+  // Last quarterly "rules and privacy policy" reminder (IT Rules 3(1)(c)).
+  policyReminderAt       DateTime?
 
   @@map("users")
 }
@@ -678,6 +692,10 @@ model ForumMessage {
   lat Float?
   lng Float?
 
+  // The poster labelled the attached media as AI-generated or AI-altered
+  // (IT Rules 2021 as amended in 2026: synthetic content must be labelled).
+  aiGenerated Boolean @default(false)
+
   poll ForumPoll?
 
   bookmarks       ForumBookmark[]
@@ -930,6 +948,10 @@ model ForumReport {
 enum ReportTarget {
   DEMAND
   USER
+  MESSAGE
+  CONVERSATION
+  COMMUNITY
+  RATING
 }
 
 enum ReportStatus {
@@ -956,11 +978,21 @@ model Report {
   status         ReportStatus @default(OPEN)
   createdAt      DateTime     @default(now())
   resolvedAt     DateTime?
+  // For MESSAGE / CONVERSATION / COMMUNITY / RATING reports: the id of the
+  // reported thing (message, conversation, community or rating).
+  targetId       String?
+  // Copy of the reported content taken when the report was filed (e.g. the
+  // reported chat message and the ones before it), so the review still works
+  // if the sender deletes it. Shown only to admins.
+  snapshot       Json?
+  // What the team decided, shown to the reporter in Settings > My reports.
+  resolutionNote String?      @db.VarChar(500)
 
   @@index([status, createdAt])
   @@index([demandId])
   @@index([reportedUserId])
   @@index([reporterId, createdAt])
+  @@index([targetType, targetId])
   @@map("reports")
 }
 
@@ -1420,9 +1452,18 @@ model ConsentLog {
   ipAddress      String?  @db.VarChar(64)
   userAgent      String?  @db.VarChar(400)
   createdAt      DateTime @default(now())
+  // What the consent was for: "TERMS" (Terms + Privacy Policy, the rows
+  // above), or one purpose from lib/consent-purposes.ts (MARKETING,
+  // AI_ASSISTANT, REQUEST_SHARING, PROVIDER_DECLARATION, UNLOCK_OBLIGATIONS).
+  purpose        String   @default("TERMS") @db.VarChar(40)
+  // false = the user withdrew this consent.
+  granted        Boolean  @default(true)
+  // Extra context, e.g. { demandId } for an unlock confirmation.
+  context        Json?
 
   @@index([userId, createdAt])
   @@index([createdAt])
+  @@index([userId, purpose, createdAt])
   @@map("consent_logs")
 }
 
@@ -1612,4 +1653,81 @@ model Promo {
 
   @@index([isActive, priority])
   @@map("promos")
+}
+
+
+// --- Compliance: per-purpose consent, blocking, nomination, moderation records ---
+
+/// Current state of one purpose-specific consent (DPDP Act s.6: consent is
+/// specific to each purpose and can be withdrawn as easily as it was given).
+/// The full history, with time, IP and browser, is in ConsentLog.
+model UserConsent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   String   @db.VarChar(40)
+  granted   Boolean
+  // Version of the notice the user saw (lib/consent-purposes.ts).
+  version   String   @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, purpose])
+  @@map("user_consents")
+}
+
+/// blockerId has blocked blockedId: neither can message the other, and the
+/// blocker no longer sees the blocked user's posts, comments or profile.
+model UserBlock {
+  id        String   @id @default(cuid())
+  blockerId String
+  blocker   User     @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
+}
+
+/// The person a user nominates to exercise their data rights after their
+/// death or incapacity (DPDP Act s.14).
+model Nominee {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String   @db.VarChar(100)
+  relationship String   @db.VarChar(60)
+  email        String?  @db.VarChar(200)
+  phone        String?  @db.VarChar(20)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("nominees")
+}
+
+/// Copy of content removed by moderation, and of the account behind it, kept
+/// for at least 180 days after removal (IT Rules 2021, Rule 3(1)(g) and (h)).
+/// userId is a plain id (no relation) so the record survives account deletion.
+model ModerationRecord {
+  id          String   @id @default(cuid())
+  // "DEMAND" | "FORUM_POST" | "FORUM_COMMENT" | "MESSAGE" | "USER" | ...
+  targetType  String   @db.VarChar(30)
+  targetId    String
+  // Owner of the removed content (or the banned user).
+  userId      String?
+  // "REMOVED" | "BANNED" | "ACCOUNT_DELETED" | ...
+  action      String   @db.VarChar(30)
+  reason      String?  @db.VarChar(500)
+  // The content as it was, plus the owner's account details.
+  snapshot    Json
+  actorId     String?
+  createdAt   DateTime @default(now())
+  retainUntil DateTime
+
+  @@index([targetType, targetId])
+  @@index([userId])
+  @@index([retainUntil])
+  @@map("moderation_records")
 }

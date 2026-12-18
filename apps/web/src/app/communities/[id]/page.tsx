@@ -4,7 +4,8 @@ import { use as usePromise, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, Loader2, Users } from "lucide-react";
+import { ChevronLeft, Flag, Loader2, Users, X } from "lucide-react";
+import { ReportDrawer } from "@/components/report-drawer";
 import { CommunityJoinButton } from "@/components/community-join-button";
 import { ForumComposer } from "@/components/forum/forum-composer";
 import { ForumPostCard } from "@/components/forum/forum-post-card";
@@ -34,6 +35,24 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [community, setCommunity] = useState<CommunityDetail | null | undefined>(undefined);
   const [localPosts, setLocalPosts] = useState<ForumPost[]>([]);
+  const [reporting, setReporting] = useState(false);
+  // One-time rules banner, remembered on this device.
+  const [showRules, setShowRules] = useState(false);
+  useEffect(() => {
+    try {
+      setShowRules(localStorage.getItem("xivago.communityRulesSeen") !== "1");
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+  function dismissRules() {
+    setShowRules(false);
+    try {
+      localStorage.setItem("xivago.communityRulesSeen", "1");
+    } catch {
+      /* storage blocked */
+    }
+  }
 
   useEffect(() => {
     (async () => {
@@ -120,7 +139,21 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
         >
           <ChevronLeft className="h-5 w-5" />
         </Link>
+        <button
+          type="button"
+          aria-label="Report this community"
+          onClick={() => setReporting(true)}
+          className="absolute right-3 top-[max(env(safe-area-inset-top),0.75rem)] rounded-full bg-black/40 p-1.5 text-white"
+        >
+          <Flag className="h-5 w-5" />
+        </button>
       </div>
+      <ReportDrawer
+        target={reporting ? "COMMUNITY" : null}
+        targetId={community.id}
+        signedIn={Boolean(session?.user)}
+        onClose={() => setReporting(false)}
+      />
 
       <div className="px-4 pt-4">
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -144,6 +177,22 @@ export default function CommunityDetailPage({ params }: { params: Promise<{ id: 
 
         {community.description && (
           <p className="mb-4 text-sm text-neutral-600 dark:text-neutral-300">{community.description}</p>
+        )}
+
+        {/* One-time reminder of the rules (Community Guidelines s.3) */}
+        {showRules && (
+          <div className="card-shell mb-4 flex items-start gap-3 p-3.5 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+            <p className="flex-1">
+              Communities are run by xivago. Be respectful, keep it on topic, and don&apos;t share other members&apos;
+              posts outside without permission. Posts are members&apos; own opinions.{" "}
+              <Link href="/legal/community-guidelines" className="font-medium text-brand-600">
+                Community Guidelines
+              </Link>
+            </p>
+            <button type="button" aria-label="Dismiss" onClick={dismissRules} className="shrink-0 p-0.5">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         )}
 
         {session?.user ? (

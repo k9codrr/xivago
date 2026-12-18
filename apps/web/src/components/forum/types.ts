@@ -51,6 +51,8 @@ export interface ForumPost {
   isMine: boolean;
   location: { lat: number; lng: number } | null;
   poll: ForumPoll | null;
+  /** Media is AI-generated or altered: shown as a label on the post. */
+  aiGenerated?: boolean;
   /** The community this was posted in; null for the global forum. */
   community: { id: string; name: string; slug: string } | null;
   /** One comment previewed under the post in the feed (most liked, then earliest). */

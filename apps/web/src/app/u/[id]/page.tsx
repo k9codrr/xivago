@@ -297,6 +297,7 @@ import { profileTabsFor } from "@/components/profile/profile-tabs";
 import { getProfileVisibility } from "@/lib/profile-privacy-server";
 import { SuggestedUsers } from "@/components/suggested-users";
 import { ProfileBackButton, ProfileShareButton, ProfileQrButton } from "@/components/profile-top-actions";
+import { ProfileMoreButton, UnblockButton } from "@/components/profile-safety-actions";
 import { prisma, getUserRatingSummary } from "@/lib/db";
 import { getUserTrust } from "@/lib/trust";
 import { FinePrint } from "@/components/ui/fine-print";
@@ -355,6 +356,23 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   }
   const viewer = asVisitor ? null : signedIn;
 
+  // Blocking (Apple 1.2 / Google Play UGC): someone who blocked you is hidden
+  // from you entirely; someone you blocked shows only an Unblock panel.
+  const blocks =
+    viewer && !profile.isViewerSelf
+      ? await prisma.userBlock.findMany({
+          where: {
+            OR: [
+              { blockerId: viewer.id, blockedId: profile.id },
+              { blockerId: profile.id, blockedId: viewer.id },
+            ],
+          },
+          select: { blockerId: true },
+        })
+      : [];
+  if (blocks.some((b) => b.blockerId === profile.id)) notFound();
+  const blockedByViewer = blocks.length > 0;
+
   const [ratingSummary, vendorRatings, seekerRatings, trust, recentRatings, visibility, account] = await Promise.all([
     getUserRatingSummary(prisma, profile.id),
     getUserRatingSummary(prisma, profile.id, "SEEKER_TO_VENDOR"),
@@ -364,7 +382,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
       where: { ratedUserId: profile.id, comment: { not: null } },
       orderBy: { createdAt: "desc" },
       take: 3,
-      select: { comment: true, createdAt: true, rater: { select: { name: true, avatarUrl: true } } },
+      select: { id: true, comment: true, createdAt: true, rater: { select: { name: true, avatarUrl: true } } },
     }),
     getProfileVisibility(profile.id, viewer),
     prisma.user.findUnique({ where: { id: profile.id }, select: { isVerified: true, onboarding: true } }),
@@ -445,7 +463,11 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
             </Link>
             )}
             {profile.isViewerSelf && <ProfileQrButton userId={profile.id} name={profile.name} />}
-            <ProfileShareButton selfId={profile.isViewerSelf ? profile.id : undefined} />
+            {profile.isViewerSelf || asVisitor ? (
+              <ProfileShareButton selfId={profile.isViewerSelf ? profile.id : undefined} />
+            ) : (
+              <ProfileMoreButton userId={profile.id} name={profile.name} signedIn={Boolean(signedIn)} initialBlocked={blockedByViewer} />
+            )}
           </div>
         </div>
 
@@ -482,7 +504,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
           )}
 
           {/* CTAs: white pill + plain text, like the image */}
-          {!profile.isViewerSelf && (
+          {!profile.isViewerSelf && !blockedByViewer && (
             <div className="mt-5 flex justify-center items-center gap-5">
               <MessageButton userId={profile.id} />
               <FollowButton userId={profile.id} initialFollowing={profile.isFollowedByViewer} />
@@ -500,7 +522,18 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         <SuggestedUsers profileId={profile.id} />
       </div>
 
-      {isLocked ? (
+      {blockedByViewer ? (
+        <div className="mx-5 mt-6 flex flex-col items-center rounded-3xl border border-white/[0.06] bg-neutral-950/60 px-6 py-10 text-center light:border-black/[0.06] light:bg-neutral-50/60">
+          <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/80 light:border-black/20">
+            <Lock className="h-7 w-7 text-white light:text-neutral-900" strokeWidth={1.6} />
+          </span>
+          <p className="mt-4 text-[17px] font-semibold text-white light:text-neutral-900">You blocked this account</p>
+          <p className="mt-1 text-[14px] text-neutral-400 light:text-neutral-500">
+            {profile.name} can&apos;t message you, and their posts are hidden from you.
+          </p>
+          <UnblockButton userId={profile.id} />
+        </div>
+      ) : isLocked ? (
         <div className="mx-5 mt-6 flex flex-col items-center rounded-3xl border border-white/[0.06] bg-neutral-950/60 px-6 py-10 text-center light:border-black/[0.06] light:bg-neutral-50/60">
           <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/80 light:border-black/20">
             <Lock className="h-7 w-7 text-white light:text-neutral-900" strokeWidth={1.6} />
@@ -590,6 +623,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                   value: ratingSummary.value,
                 },
                 reviews: recentRatings.map((r) => ({
+                  id: viewer ? r.id : undefined,
                   name: r.rater.name,
                   avatarUrl: r.rater.avatarUrl,
                   comment: r.comment ?? "",

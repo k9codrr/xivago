@@ -1,5 +1,6 @@
 "use client";
 
+import { ensurePurposeConsent } from "@/components/purpose-consent";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -183,6 +184,11 @@ export function DraftCard({
   };
 
   const confirm = async () => {
+    // Same one-time consents as the normal post flow (DPDP s.6, Terms s.6.4).
+    const agreed = await ensurePurposeConsent(isOffer ? "PROVIDER_DECLARATION" : "REQUEST_SHARING", {
+      source: isOffer ? "POST_OFFER" : "POST_REQUEST",
+    });
+    if (!agreed) return;
     setBusy("confirm");
     try {
       const res = await fetch(`/api/concierge/drafts/${draft.draftId}/confirm`, { method: "POST" });

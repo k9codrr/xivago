@@ -18,6 +18,7 @@ export const FORUM_POST_SELECT = {
   senderId: true,
   lat: true,
   lng: true,
+  aiGenerated: true,
   community: { select: { id: true, name: true, slug: true } },
   sender: { select: { id: true, name: true, avatarUrl: true, companyName: true, role: true } },
   attachments: {
@@ -69,6 +70,7 @@ export function shapeForumPost(
           myVoteOptionId: pollVotes.get(post.poll.id) ?? null,
         }
       : null,
+    aiGenerated: post.aiGenerated,
     community: post.community,
   };
 }

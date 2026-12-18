@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import { playSound } from "@/lib/sounds";
 import { ArrowUp, Image as ImageIcon, Loader2, X } from "lucide-react";
 import { MAX_FORUM_MEDIA, MAX_FORUM_TEXT } from "@/lib/validation/forum";
@@ -90,7 +91,8 @@ export function ReplyBar({ postId, onPosted, placeholder = "Post your reply", cl
     });
   }
 
-  async function uploadFile(file: File): Promise<CommentAttachment | null> {
+  async function uploadFile(original: File): Promise<CommentAttachment | null> {
+    const file = await stripImageMetadata(original);
     const signRes = await fetch("/api/uploads/sign", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

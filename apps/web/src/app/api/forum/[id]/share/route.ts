@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { getOptionalUser, requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
 import {
+  BlockedUserError,
   findOrCreateDirectConversation,
   NotProError,
   SelfMessageError,
@@ -124,7 +125,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       } catch (err) {
         if (err instanceof NotProError) {
           failed.push({ userId: recipientId, reason: "Upgrade to PRO to message people you haven't chatted with." });
-        } else if (err instanceof SelfMessageError) {
+        } else if (err instanceof SelfMessageError || err instanceof BlockedUserError) {
           failed.push({ userId: recipientId, reason: err.message });
         } else {
           throw err;

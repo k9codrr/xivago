@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
+import { recordModeration } from "@/lib/moderation-records";
 
 const bodySchema = z.object({
   action: z.enum(["dismiss", "remove_content"]),
@@ -10,7 +11,7 @@ const bodySchema = z.object({
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { id } = await params;
 
     let body: unknown;
@@ -27,9 +28,31 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     if (parsed.data.action === "remove_content") {
       if (report.targetType === "MESSAGE") {
-        await prisma.forumMessage.update({ where: { id: report.targetId }, data: { deletedAt: new Date() } });
+        const removed = await prisma.forumMessage.update({
+          where: { id: report.targetId },
+          data: { deletedAt: new Date() },
+          include: { attachments: { select: { url: true, contentType: true } } },
+        });
+        await recordModeration({
+          targetType: "FORUM_POST",
+          targetId: removed.id,
+          userId: removed.senderId,
+          action: "REMOVED",
+          reason: report.reason,
+          content: removed,
+          actorId: admin.id,
+        });
       } else {
-        await prisma.forumComment.update({ where: { id: report.targetId }, data: { deletedAt: new Date() } });
+        const removed = await prisma.forumComment.update({ where: { id: report.targetId }, data: { deletedAt: new Date() } });
+        await recordModeration({
+          targetType: "FORUM_COMMENT",
+          targetId: removed.id,
+          userId: removed.senderId,
+          action: "REMOVED",
+          reason: report.reason,
+          content: removed,
+          actorId: admin.id,
+        });
       }
     }
 

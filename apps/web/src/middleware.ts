@@ -12,6 +12,7 @@ const PUBLIC_PREFIXES = [
   "/signup",
   "/privacy", // legal pages must be readable before sign-up
   "/terms",
+  "/legal", // policies hub and the public account-deletion page (Google Play)
   "/api/auth",
   "/api/webhooks",
   "/api/cron",

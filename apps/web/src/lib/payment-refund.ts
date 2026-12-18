@@ -280,7 +280,7 @@ const MAX_REASON = 500;
 /** A user asks for a top-up to go back to their bank. One open request per payment. */
 export async function createRefundRequest(userId: string, paymentId: string, reason: string) {
   const text = reason.trim().slice(0, MAX_REASON);
-  if (text.length < 5) throw new RefundError(400, "REASON_REQUIRED", "Tell us briefly why you want to withdraw.");
+  if (text.length < 5) throw new RefundError(400, "REASON_REQUIRED", "Tell us briefly why you want a refund.");
 
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
@@ -288,11 +288,11 @@ export async function createRefundRequest(userId: string, paymentId: string, rea
   });
   if (!payment || payment.userId !== userId) throw new RefundError(404, "NOT_FOUND", "Payment not found.");
   if (payment.type !== "CREDITS" || payment.status !== "CAPTURED" || payment.refundedAt) {
-    throw new RefundError(409, "NOT_REFUNDABLE", "This top-up can't be withdrawn.");
+    throw new RefundError(409, "NOT_REFUNDABLE", "This top-up can't be refunded.");
   }
 
   const open = await prisma.refundRequest.findFirst({ where: { paymentId, status: "PENDING" }, select: { id: true } });
-  if (open) throw new RefundError(409, "ALREADY_REQUESTED", "You've already asked to withdraw this top-up.");
+  if (open) throw new RefundError(409, "ALREADY_REQUESTED", "You've already asked for a refund of this top-up.");
 
   const request = await prisma.refundRequest.create({
     data: { paymentId, userId, reason: text },

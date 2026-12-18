@@ -1,10 +1,12 @@
 "use client";
 
+import { ensurePurposeConsent } from "@/components/purpose-consent";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import {
   ArrowLeftRight,
   BadgeCheck,
@@ -331,6 +333,8 @@ function OnboardingFlow() {
 
   async function save() {
     if (!form.goal) return go("S3");
+    // Terms s.6.4: providers confirm their credentials are true before their profile goes live.
+    if (provides && !(await ensurePurposeConsent("PROVIDER_DECLARATION", { source: "ONBOARDING" }))) return;
     setSaving(true);
     try {
       const business = form.accountType === "BUSINESS";
@@ -1168,7 +1172,8 @@ function WorkPhotos({ value, onChange }: { value: string[]; onChange: (v: string
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
-  async function upload(file: File) {
+  async function upload(original: File) {
+    const file = await stripImageMetadata(original);
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return void toast.error("Only JPEG, PNG or WEBP images.");
     if (file.size > 5 * 1024 * 1024) return void toast.error("File is too large. Max 5 MB.");
     setUploading(true);

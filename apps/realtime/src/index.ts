@@ -149,6 +149,20 @@ function sendBlockReason(conversation: Gate, userId: string) {
   return null;
 }
 
+/** Either side blocked the other: no new messages or reactions (Apple 1.2 / Play UGC). */
+async function isBlockedEitherWay(a: string, b: string): Promise<boolean> {
+  const row = await prisma.userBlock.findFirst({
+    where: {
+      OR: [
+        { blockerId: a, blockedId: b },
+        { blockerId: b, blockedId: a },
+      ],
+    },
+    select: { id: true },
+  });
+  return Boolean(row);
+}
+
 function describeAttachment(contentType: string | undefined): string {
   if (contentType?.startsWith("image/")) return "📷 Photo";
   if (contentType?.startsWith("video/")) return "🎥 Video";
@@ -336,6 +350,8 @@ io.on("connection", (socket: Socket) => {
       if (!isParticipant) return ack?.({ ok: false, error: "ADMIN_READ_ONLY" });
       const blocked = sendBlockReason(conversation, userId);
       if (blocked) return ack?.({ ok: false, error: blocked });
+      const peerForBlock = conversation.buyerId === userId ? conversation.bidderId : conversation.buyerId;
+      if (await isBlockedEitherWay(userId, peerForBlock)) return ack?.({ ok: false, error: "USER_BLOCKED" });
 
       // Reply target, if any, must belong to this same conversation -- a
       // client can't make a message appear to reply into a different

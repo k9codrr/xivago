@@ -1,6 +1,7 @@
 import { BadgeCheck, Clock, Repeat2, ShieldCheck, Sparkles, Star, Zap, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ReportRatingButton } from "@/components/profile/report-rating-button";
 import {
   BADGE_LABEL,
   ROLE_LABEL,
@@ -136,7 +137,7 @@ export interface TrustSummary {
   /** Averages of the four things every rating scores. */
   criteria?: { responsiveness: number | null; quality: number | null; timeliness: number | null; value: number | null };
   /** Latest written reviews, newest first. */
-  reviews?: Array<{ name: string; avatarUrl: string | null; comment: string; createdAt: string }>;
+  reviews?: Array<{ id?: string; name: string; avatarUrl: string | null; comment: string; createdAt: string }>;
 }
 
 const CRITERIA: Array<{ key: keyof NonNullable<TrustSummary["criteria"]>; label: string }> = [
@@ -253,6 +254,7 @@ export function TrustCard({ trust, footer, className }: { trust: TrustSummary; f
                 <span className="shrink-0 text-[11px] text-white/45 light:text-black/40">{shortDate(r.createdAt)}</span>
               </figcaption>
               <blockquote className="mt-2 line-clamp-3 text-[13px] leading-snug text-white/75 light:text-black/70">{r.comment}</blockquote>
+              {r.id && <ReportRatingButton ratingId={r.id} />}
             </figure>
           ))}
         </div>

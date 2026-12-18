@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
+import { recordModeration } from "@/lib/moderation-records";
 import { PRICE_UNITS } from "@/lib/price-units";
 import { MAX_SERVICE_AREAS, SERVICE_AREA_TYPES, serviceAreaSchema } from "@/lib/service-area";
 import { COMPLETION_CODES } from "@/lib/completion-timeline";
@@ -104,13 +105,23 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { id } = await params;
 
     // Hard delete, per section 3.12's literal "delete" (as opposed to the
     // author-facing soft "close" at PATCH /api/demands/[id]/close). Bids/
     // Conversations/Messages cascade via onDelete: Cascade in the schema.
-    await prisma.demand.delete({ where: { id } });
+    // A copy is kept for 180 days first (IT Rules 2021 r.3(1)(g)).
+    const removed = await prisma.demand.delete({ where: { id } });
+    await recordModeration({
+      targetType: "DEMAND",
+      targetId: removed.id,
+      userId: removed.authorId,
+      action: "DELETED",
+      reason: "Removed by our team",
+      content: removed,
+      actorId: admin.id,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof UnauthorizedError) return apiError(401, "UNAUTHORIZED", "You must be signed in.");

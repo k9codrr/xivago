@@ -16,6 +16,8 @@ import { seedPresence, usePresence } from "@/lib/presence";
 import { MessageTicks, PresenceAvatar } from "@/components/chat/chat-primitives";
 import { NewMessageSheet } from "@/components/chat/new-message-sheet";
 import { PromoSlot } from "@/components/promos/promo-slot";
+import { GlassSlab, GlassStage } from "@/components/ui/glass-stage";
+import { HaloTabs, HaloTabsIndicator, HaloTabsList, HaloTabsTrigger } from "@/components/ui/halo-tabs";
 
 interface ConversationSummary {
   id: string;
@@ -120,54 +122,66 @@ export default function ChatsListPage() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-black pb-28 text-white light:bg-neutral-50 light:text-neutral-900">
-      <header className="sticky top-0 z-20 bg-black/85 light:bg-neutral-50/85 px-4 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-xl">
-        <div className="flex items-center justify-between">
-          <h1 className="text-[32px] font-bold tracking-tight">Chats</h1>
-          <motion.button
-            type="button"
-            onClick={() => setComposeOpen(true)}
-            aria-label="New message"
-            whileTap={{ scale: 0.88 }}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1c1c1e] text-white light:bg-white light:text-neutral-900"
-          >
-            <SquarePen className="h-[19px] w-[19px]" />
-          </motion.button>
-        </div>
+      {/* No solid fill: the list scrolls under the glass controls, so they have something to bend.
+          The fade keeps the title readable over it. */}
+      <header className="sticky top-0 z-20 bg-gradient-to-b from-black via-black/90 to-transparent px-4 pb-3 pt-[max(env(safe-area-inset-top),0.75rem)] light:from-neutral-50 light:via-neutral-50/90">
+        {/* Same WebGL liquid glass as the Home tabs: one stage draws every slab in the header. */}
+        <GlassStage className="block">
+          <div className="flex items-center justify-between">
+            <h1 className="text-[32px] font-bold tracking-tight">Chats</h1>
+            <GlassSlab className="rounded-full">
+              <motion.button
+                type="button"
+                onClick={() => setComposeOpen(true)}
+                aria-label="New message"
+                whileTap={{ scale: 0.88 }}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-white light:text-neutral-900"
+              >
+                <SquarePen className="h-[19px] w-[19px]" strokeWidth={2.2} />
+              </motion.button>
+            </GlassSlab>
+          </div>
 
-        <div className="mt-2 flex h-10 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3 light:bg-white">
-          <Search className="h-4 w-4 text-white/40 light:text-black/40" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search"
-            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/35 light:placeholder:text-black/35"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-white/50 light:text-black/50">
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-swipe-zone>
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setActiveTab(t.key)}
-              className="relative shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold"
-            >
-              {activeTab === t.key && (
-                <motion.span
-                  layoutId="chats-tab"
-                  className="absolute inset-0 rounded-full bg-white light:bg-neutral-900"
-                  transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                />
+          <GlassSlab className="mt-2 rounded-full">
+            <div className="flex h-10 items-center gap-2 px-3.5">
+              <Search className="h-4 w-4 text-white/55 light:text-black/45" strokeWidth={2.4} />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search"
+                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-white/45 light:placeholder:text-black/40"
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-white/60 light:text-black/50">
+                  <X className="h-4 w-4" />
+                </button>
               )}
-              <span className={cn("relative", activeTab === t.key ? "text-black" : "text-white/60 light:text-black/60")}>{t.label}</span>
-            </button>
-          ))}
-        </div>
+            </div>
+          </GlassSlab>
+
+          <GlassSlab className="mt-3 w-fit max-w-full rounded-full" data-swipe-zone>
+            <HaloTabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)} className="gap-0">
+              <HaloTabsList
+                variant="pill"
+                className="flex-nowrap overflow-x-auto rounded-full border-0 bg-transparent p-[3px] shadow-none backdrop-blur-none [scrollbar-width:none] dark:bg-transparent [&::-webkit-scrollbar]:hidden"
+              >
+                {tabs.map((t) => (
+                  <HaloTabsTrigger
+                    key={t.key}
+                    value={t.key}
+                    className="min-h-[34px]! max-h-none shrink-0 px-3.5! py-1! text-[13px] font-semibold tracking-[-0.01em] text-white/70 data-active:text-white light:text-black/70 light:data-active:text-neutral-900"
+                  >
+                    {t.label}
+                  </HaloTabsTrigger>
+                ))}
+                <HaloTabsIndicator
+                  variant="pill"
+                  className="rounded-full bg-white/[0.18] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] light:bg-white/90 light:text-neutral-900 light:shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
+                />
+              </HaloTabsList>
+            </HaloTabs>
+          </GlassSlab>
+        </GlassStage>
       </header>
 
       <PromoSlot placement="chats_top" className="mb-2 mt-2" />

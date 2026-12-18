@@ -3,13 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Copy, Download, Forward, Plus, Reply, Trash2, type LucideIcon } from "lucide-react";
+import { Copy, Download, Flag, Forward, Plus, Reply, Trash2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
-export type MessageAction = "reply" | "copy" | "forward" | "save" | "delete";
+export type MessageAction = "reply" | "copy" | "forward" | "save" | "report" | "delete";
 
 interface Props {
   open: boolean;
@@ -29,6 +29,7 @@ const ACTION_META: Record<MessageAction, { label: string; icon: LucideIcon; dang
   copy: { label: "Copy", icon: Copy },
   forward: { label: "Forward", icon: Forward },
   save: { label: "Save to device", icon: Download },
+  report: { label: "Report", icon: Flag, danger: true },
   delete: { label: "Delete for everyone", icon: Trash2, danger: true },
 };
 

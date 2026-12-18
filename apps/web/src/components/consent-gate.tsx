@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { toast } from "sonner";
-import { ConsentCheckbox } from "@/components/consent-checkbox";
-import { isFullConsent, takePendingConsent, useConsentCheckbox, type CheckboxEvent } from "@/lib/consent-client";
+import { ConsentCheckbox, MarketingCheckbox, SignupPrivacyNotice } from "@/components/consent-checkbox";
+import { savePurposeConsent } from "@/components/purpose-consent";
+import { isFullConsent, takePendingConsent, takePendingMarketing, useConsentCheckbox, type CheckboxEvent } from "@/lib/consent-client";
 
 /** Pages that must stay readable without accepting first. */
-const EXEMPT = ["/login", "/signup", "/privacy", "/terms"];
+const EXEMPT = ["/login", "/signup", "/privacy", "/terms", "/legal"];
 
 async function postConsent(source: "LOGIN" | "PROMPT", checkboxEvents: CheckboxEvent[]) {
   const res = await fetch("/api/consent", {
@@ -31,6 +32,7 @@ export function ConsentGate() {
   const pathname = usePathname() ?? "/";
   const [needsConsent, setNeedsConsent] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const consent = useConsentCheckbox();
 
   const exempt = EXEMPT.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -42,9 +44,11 @@ export function ConsentGate() {
       const res = await fetch("/api/consent");
       if (!res.ok || cancelled) return;
       const { needsConsent: needed } = (await res.json()) as { needsConsent: boolean };
+      const pending = takePendingConsent();
+      // The optional marketing box from the login screen, if it was ticked.
+      if (takePendingMarketing()) void savePurposeConsent({ purpose: "MARKETING", granted: true, source: "LOGIN" });
       if (!needed) return;
 
-      const pending = takePendingConsent();
       if (isFullConsent(pending) && (await postConsent("LOGIN", pending!))) return;
       if (!cancelled) setNeedsConsent(true);
     })();
@@ -58,6 +62,7 @@ export function ConsentGate() {
   async function accept() {
     setSaving(true);
     const ok = await postConsent("PROMPT", consent.events);
+    if (ok && marketing) await savePurposeConsent({ purpose: "MARKETING", granted: true, source: "PROMPT" });
     setSaving(false);
     if (ok) setNeedsConsent(false);
     else toast.error("Could not save. Please try again.");
@@ -75,9 +80,9 @@ export function ConsentGate() {
           Before you continue
         </h2>
         <p className="mt-2 text-sm text-white/60 light:text-black/60">
-          xivago is only for people aged 18 or older. Please confirm your age and accept our Terms of Service and
-          Privacy Policy. They explain what xivago does with your data and how you can delete your account at any
-          time.
+          xivago is only for people aged 18 or older. Please confirm your age and accept our Terms of Use. We have
+          updated our policies: they explain what xivago does with your data and how you can download it, withdraw
+          consent or delete your account at any time.
         </p>
 
         <ConsentCheckbox
@@ -85,6 +90,8 @@ export function ConsentGate() {
           className="mt-5 text-white/70 light:text-black/70"
           linkClassName="text-white light:text-neutral-900"
         />
+        <MarketingCheckbox checked={marketing} onChange={setMarketing} className="mt-2.5 text-white/70 light:text-black/70" />
+        <SignupPrivacyNotice className="mt-4 text-white/45 light:text-black/45" linkClassName="text-white/80 light:text-black/80" />
 
         <button
           type="button"

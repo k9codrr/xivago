@@ -2,18 +2,28 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdmin, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError } from "@/lib/api-response";
+import { recordModeration } from "@/lib/moderation-records";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { id } = await params;
 
-    const demand = await prisma.demand.update({
+    const updated = await prisma.demand.update({
       where: { id },
       // Clearing the boost also means the author can't reopen it by extending.
       data: { status: "EXPIRED", isPriority: false, priorityExpiresAt: null },
-      select: { id: true, status: true },
     });
+    await recordModeration({
+      targetType: "DEMAND",
+      targetId: updated.id,
+      userId: updated.authorId,
+      action: "EXPIRED",
+      reason: "Taken down by our team",
+      content: updated,
+      actorId: admin.id,
+    });
+    const demand = { id: updated.id, status: updated.status };
 
     return NextResponse.json({ demand });
   } catch (err) {

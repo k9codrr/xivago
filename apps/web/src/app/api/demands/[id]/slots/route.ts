@@ -1,3 +1,4 @@
+import { isBlockedEitherWay } from "@/lib/blocks";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma, applyCreditDelta, InsufficientCreditsError } from "@/lib/db";
 import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
@@ -67,6 +68,30 @@ export async function POST(
     }
     if (demand.authorId === user.id) {
       return apiError(400, "CANNOT_BID_OWN_DEMAND", "You can't respond to your own request.");
+    }
+    if (await isBlockedEitherWay(user.id, demand.authorId)) {
+      return apiError(403, "USER_BLOCKED", "You can't respond to this request.");
+    }
+    // Terms of Use s.9: before each spot on a Request the provider confirms how
+    // they'll use the requester's details (ticked in the app, logged per demand).
+    if (demand.postType !== "PROMOTE") {
+      const confirmed = await prisma.consentLog.findFirst({
+        where: {
+          userId: user.id,
+          purpose: "UNLOCK_OBLIGATIONS",
+          granted: true,
+          createdAt: { gte: new Date(Date.now() - 6 * 60 * 60 * 1000) },
+          context: { path: ["demandId"], equals: demandId },
+        },
+        select: { id: true },
+      });
+      if (!confirmed) {
+        return apiError(
+          428,
+          "SPOT_TERMS_REQUIRED",
+          "Please confirm how you'll use this requester's details before taking a spot.",
+        );
+      }
     }
 
     const alreadyHeld = await prisma.bid.findFirst({

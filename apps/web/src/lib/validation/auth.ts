@@ -63,6 +63,8 @@ export const signupSchema = z
     ageConfirmed: z.literal(true, {
       errorMap: () => ({ message: "You must be 18 or older to use xivago" }),
     }),
+    // Separate, optional marketing consent (unticked by default).
+    marketingOptIn: z.boolean().optional(),
     // Every tick / untick of the consent checkbox, logged with the account.
     consentEvents: z
       .array(

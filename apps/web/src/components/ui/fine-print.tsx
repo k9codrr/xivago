@@ -8,7 +8,7 @@ import type { Disclaimer } from "@/lib/disclaimers";
  * alert box. Pass a `Disclaimer` from lib/disclaimers, or custom children.
  *
  *   <FinePrint d={DISCLAIMERS.ratings} />
- *   <FinePrint d={DISCLAIMERS.spin}><Link href="/terms">Rules and odds</Link></FinePrint>
+ *   <FinePrint d={DISCLAIMERS.spin}><Link href="/legal/credits">Rules and odds</Link></FinePrint>
  */
 export function FinePrint({
   d,

@@ -74,7 +74,8 @@ export function DemandReportDrawer({ demandId, target, signedIn, onClose }: Dema
             <CheckCircle2 className="h-10 w-10 text-brand-500" />
             <DrawerTitle className="text-lg font-bold">Report submitted</DrawerTitle>
             <DrawerDescription>
-              Our trust &amp; safety team will review it. Quote this reference if you contact support.
+              Our trust &amp; safety team will review it, usually within 24 hours. Follow it in Settings &gt; My reports, or
+              quote this reference if you contact us.
             </DrawerDescription>
             <button
               type="button"

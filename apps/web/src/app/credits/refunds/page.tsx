@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, Undo2 } from "lucide-react";
@@ -80,7 +81,7 @@ function RequestSheet({ topUp, onClose, onSent }: { topUp: TopUp; onClose: () =>
         toast.error(data?.error?.message ?? "Could not send your request.");
         return;
       }
-      toast.success("Withdrawal requested. We'll let you know.");
+      toast.success("Refund requested. We'll let you know.");
       onSent();
     } finally {
       setSending(false);
@@ -91,26 +92,26 @@ function RequestSheet({ topUp, onClose, onSent }: { topUp: TopUp; onClose: () =>
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
-        aria-label="Request a withdrawal"
+        aria-label="Request a refund"
         className="w-full max-w-md space-y-4 rounded-t-3xl border border-white/10 bg-neutral-950 p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:rounded-3xl light:border-black/10 light:bg-neutral-50"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
-          <h2 className="text-lg font-semibold text-white light:text-neutral-900">Withdraw to your bank</h2>
+          <h2 className="text-lg font-semibold text-white light:text-neutral-900">Refund to your original payment method</h2>
           <p className="mt-1 text-sm text-neutral-400 light:text-neutral-500">
             {formatPaise(topUp.amountPaise)} top-up on {fmtDate(topUp.createdAt)}
           </p>
         </div>
         <ul className="space-y-1.5 text-[13px] text-neutral-400 light:text-neutral-500">
-          <li>• Money goes back to the UPI, card or bank you paid with.</li>
-          <li>• Only credits you haven&apos;t spent can be withdrawn, and they leave your wallet. 1 credit = ₹1, less fees and GST.</li>
+          <li>• Money goes back only to the UPI, card or bank account you paid with.</li>
+          <li>• Only purchased credits you haven&apos;t spent can be refunded, and they leave your balance. 1 credit = ₹1, less fees and GST.</li>
           <li>• Payment-gateway fees and GST on them are non-refundable.</li>
         </ul>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value.slice(0, 500))}
           rows={3}
-          placeholder="Why do you want to withdraw?"
+          placeholder="Why do you want a refund?"
           aria-label="Reason"
           className="w-full resize-none rounded-xl bg-white/10 px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-neutral-500 focus-visible:ring-2 focus-visible:ring-white/25 light:bg-black/[0.06] light:text-neutral-900 light:focus-visible:ring-black/20"
         />
@@ -169,7 +170,7 @@ export default function TopUpRefundsPage() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <h1 className="text-center text-[17px] font-semibold">Top-ups & withdrawals</h1>
+        <h1 className="text-center text-[17px] font-semibold">Top-ups & refunds</h1>
       </header>
 
       <p className="px-4 pt-1 text-sm text-neutral-400 light:text-neutral-500">
@@ -204,7 +205,7 @@ export default function TopUpRefundsPage() {
                     onClick={() => setRequesting(t)}
                     className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[13px] font-medium light:border-black/15"
                   >
-                    <Undo2 className="h-3.5 w-3.5" /> Withdraw
+                    <Undo2 className="h-3.5 w-3.5" /> Refund
                   </button>
                 )}
                 {pending && t.request && (
@@ -225,7 +226,7 @@ export default function TopUpRefundsPage() {
 
       <p className="px-4 pt-4 text-[12.5px] leading-[1.55] text-neutral-500">
         Reward credits from welcome bonuses, referrals and Spin &amp; Win can&apos;t be refunded.{" "}
-        <a href="/terms" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700">Refund Policy</a>
+        <Link href="/legal/credits" className="text-neutral-300 underline decoration-neutral-600 underline-offset-2 light:text-neutral-700">Refund Policy</Link>
       </p>
 
       {requesting && (

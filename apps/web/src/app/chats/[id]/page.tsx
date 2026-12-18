@@ -10,6 +10,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowDown,
@@ -44,6 +45,7 @@ import { useVisualViewport } from "@/lib/use-visual-viewport";
 import { PresenceAvatar, formatDayLabel } from "@/components/chat/chat-primitives";
 import { MessageRow } from "@/components/chat/message-row";
 import { MessageActions, type MessageAction } from "@/components/chat/message-actions";
+import { ReportDrawer } from "@/components/report-drawer";
 import { MediaViewer, type ViewerItem } from "@/components/chat/media-viewer";
 import { ChatProfilePanel } from "@/components/chat/chat-profile-panel";
 import { DISCLAIMERS } from "@/lib/disclaimers";
@@ -82,6 +84,7 @@ const ERROR_TEXT: Record<string, string> = {
   IMAGE_MODERATION_FAILED: "This image may violate our content guidelines.",
   REQUEST_DECLINED: "This message request was declined.",
   REQUEST_NOT_ACCEPTED: "Accept the request before replying.",
+  USER_BLOCKED: "You can't message this person. One of you has blocked the other.",
   OFFLINE: "You're offline. Reconnecting…",
   TIMEOUT: "Sending timed out. Please try again.",
 };
@@ -128,6 +131,8 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [forwarding, setForwarding] = useState<ChatMessage | null>(null);
+  // Message being reported (opens the report sheet).
+  const [reportingId, setReportingId] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [unseen, setUnseen] = useState(0);
@@ -346,7 +351,8 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
     const text = draft.trim();
     if ((!text && !attachFile) || readOnly || !myId) return;
 
-    const file = attachFile;
+    // Photos lose their EXIF/GPS data before upload.
+    const file = attachFile ? await stripImageMetadata(attachFile) : attachFile;
     const preview = attachPreview;
     const reply = replyTo;
     const tempId = `tmp-${Date.now()}`;
@@ -533,6 +539,9 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
         if (a) window.open(a.url, "_blank", "noopener");
         break;
       }
+      case "report":
+        setReportingId(m.id);
+        break;
       case "delete": {
         const ok = await deleteForEveryone(m.id);
         if (!ok) toast.error("Couldn't delete this message.");
@@ -587,6 +596,7 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
         ...(menu.m.text && !menu.m.deletedAt ? (["copy"] as const) : []),
         ...(!menu.m.deletedAt ? (["forward"] as const) : []),
         ...(menu.m.attachments.length > 0 && !menu.m.deletedAt ? (["save"] as const) : []),
+        ...(menu.m.senderId !== myId && !readOnly ? (["report"] as const) : []),
         ...(menu.m.senderId === myId && !menu.m.deletedAt ? (["delete"] as const) : []),
       ]
     : [];
@@ -1072,6 +1082,13 @@ export default function ChatWindowPage({ params }: { params: Promise<{ id: strin
         onReact={handleReact}
         onAction={(a) => void handleAction(a)}
         onClose={() => setMenu(null)}
+      />
+
+      <ReportDrawer
+        target={reportingId ? "MESSAGE" : null}
+        targetId={reportingId ?? ""}
+        signedIn
+        onClose={() => setReportingId(null)}
       />
 
       <MediaViewer items={mediaItems} index={viewerIndex} onIndexChange={setViewerIndex} onClose={() => setViewerIndex(null)} />

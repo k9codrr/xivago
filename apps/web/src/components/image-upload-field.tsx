@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import { Camera, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MAX_UPLOAD_BYTES } from "@/lib/validation/upload";
@@ -33,7 +34,8 @@ export function ImageUploadField({ kind, value, onChange, label, shape = "circle
     });
   }, [value]);
 
-  async function handleFileSelected(file: File) {
+  async function handleFileSelected(original: File) {
+    const file = await stripImageMetadata(original);
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       toast.error("Only JPEG, PNG, or WEBP images are allowed.");
       return;

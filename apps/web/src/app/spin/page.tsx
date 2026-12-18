@@ -147,7 +147,7 @@ export default function SpinPage() {
             {spinning ? "Spinning…" : spinsLeft > 0 ? `SPIN NOW · ${spinsLeft} ${spinsLeft === 1 ? "spin" : "spins"} left` : "No spins right now"}
           </button>
           <FinePrint d={DISCLAIMERS.spin} onDark inset={false} className="mt-3 px-2 text-center">
-            <a href="/terms">Rules and odds</a>
+            <Link href="/legal/credits#8-spin-win">Rules and odds</Link>
           </FinePrint>
 
           {/* How spins are earned */}

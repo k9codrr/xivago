@@ -33,6 +33,8 @@ import { TierMark } from "@/components/tier-mark";
 import { BADGE_LABEL, type BadgeCode, type TrustTierCode } from "@/lib/trust-labels";
 import { formatLastSeen, type Presence } from "@/lib/presence";
 import { PresenceAvatar } from "./chat-primitives";
+import { ReportDrawer } from "@/components/report-drawer";
+import { setBlocked } from "@/components/profile-safety-actions";
 import { MediaViewer, type ViewerItem } from "./media-viewer";
 
 interface Details {
@@ -98,6 +100,10 @@ export function ChatProfilePanel({
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [following, setFollowing] = useState<boolean | null>(null);
   const [followBusy, setFollowBusy] = useState(false);
+  // Block / report this person (Apple 1.2, Google Play UGC).
+  const [blocked, setBlockedState] = useState<boolean | null>(null);
+  const [blockBusy, setBlockBusy] = useState(false);
+  const [reportingUser, setReportingUser] = useState(false);
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
@@ -110,6 +116,10 @@ export function ChatProfilePanel({
         if (cancelled) return;
         setData(d);
         setFollowing(d.profile.isFollowedByViewer);
+        fetch(`/api/users/${d.profile.id}/block`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((b: { blocked?: boolean } | null) => !cancelled && setBlockedState(Boolean(b?.blocked)))
+          .catch(() => {});
       })
       .catch(() => !cancelled && setError(true));
     return () => {
@@ -327,6 +337,30 @@ export function ChatProfilePanel({
                     </section>
                   )}
 
+                  {/* Safety: report and block */}
+                  <section className="mx-4 mt-3 divide-y divide-white/[0.06] overflow-hidden rounded-2xl bg-[#1c1c1e] light:divide-black/[0.06] light:bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setReportingUser(true)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] text-red-500 active:bg-white/5 light:active:bg-black/[0.03]"
+                    >
+                      Report {displayName}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={blockBusy || blocked === null}
+                      onClick={async () => {
+                        setBlockBusy(true);
+                        const next = await setBlocked(p.id, !blocked);
+                        setBlockBusy(false);
+                        if (next !== null) setBlockedState(next);
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] text-red-500 active:bg-white/5 disabled:opacity-50 light:active:bg-black/[0.03]"
+                    >
+                      {blocked ? `Unblock ${displayName}` : `Block ${displayName}`}
+                    </button>
+                  </section>
+
                   {/* Shared content tabs */}
                   <div className="sticky top-0 z-10 mt-5 bg-black/90 light:bg-neutral-50/90 backdrop-blur-xl">
                     <div role="tablist" className="relative mx-4 grid grid-cols-3 rounded-xl bg-[#1c1c1e] p-1 light:bg-white">
@@ -456,6 +490,9 @@ export function ChatProfilePanel({
         )}
       </AnimatePresence>
       <MediaViewer items={viewerItems} index={open ? viewerIndex : null} onIndexChange={setViewerIndex} onClose={() => setViewerIndex(null)} />
+      {p && (
+        <ReportDrawer target={reportingUser ? "USER" : null} targetId={p.id} signedIn onClose={() => setReportingUser(false)} />
+      )}
     </>,
     document.body,
   )}</>;

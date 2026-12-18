@@ -74,6 +74,8 @@ export function takePendingConsent(): CheckboxEvent[] | null {
 }
 
 /**
+ * @deprecated Consent is now given with unticked checkboxes (DPDP Act s.6),
+ * so nothing calls this any more. Kept for old imports.
  * Consent given by continuing (login / signup show a "By continuing, you agree…"
  * notice instead of checkboxes). Produces the same events a full tick of both
  * boxes would, stamped with the moment they continued, so the ConsentLog audit
@@ -90,4 +92,26 @@ export function consentByContinuing(): CheckboxEvent[] {
 /** Stores consent-by-continuing for <ConsentGate> to log right after sign-in. */
 export function saveContinueConsent() {
   savePendingConsent(consentByContinuing());
+}
+
+const PENDING_MARKETING_KEY = "xivago.pendingMarketing";
+
+/** The optional marketing box from the login screen, sent by <ConsentGate> after sign-in. */
+export function savePendingMarketing(optIn: boolean) {
+  try {
+    if (optIn) sessionStorage.setItem(PENDING_MARKETING_KEY, "1");
+    else sessionStorage.removeItem(PENDING_MARKETING_KEY);
+  } catch {
+    /* storage blocked: the user can switch it on in Settings */
+  }
+}
+
+export function takePendingMarketing(): boolean {
+  try {
+    const v = sessionStorage.getItem(PENDING_MARKETING_KEY) === "1";
+    sessionStorage.removeItem(PENDING_MARKETING_KEY);
+    return v;
+  } catch {
+    return false;
+  }
 }

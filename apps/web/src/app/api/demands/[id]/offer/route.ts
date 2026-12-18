@@ -1,3 +1,4 @@
+import { isBlockedEitherWay } from "@/lib/blocks";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
     if (!conversation) {
       return apiError(404, "NO_CONVERSATION", "Conversation not found for this spot.");
+    }
+    if (await isBlockedEitherWay(user.id, demand.authorId)) {
+      return apiError(403, "USER_BLOCKED", "You can't message this person.");
     }
 
     const formattedPrice = `₹${parsed.data.proposedPrice.toLocaleString("en-IN")}`;

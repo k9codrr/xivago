@@ -120,6 +120,15 @@ export function RateUserModal({ open, onClose, bidId, ratedUserName, onSubmitted
           />
         </div>
 
+        {/* Shown before every review (Community Guidelines s.7) */}
+        <p className="pb-2 text-[12px] leading-relaxed text-neutral-500">
+          Please keep it honest, first-hand and respectful, with no personal details. Ratings that are paid for,
+          swapped or rewarded in any way aren&apos;t allowed.{" "}
+          <a href="/legal/community-guidelines#7-ratings" target="_blank" className="underline underline-offset-2">
+            Review guidelines
+          </a>
+        </p>
+
         <DrawerFooter className="px-0 pb-2 pt-1">
           <button
             type="button"

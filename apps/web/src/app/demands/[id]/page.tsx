@@ -369,6 +369,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                 viewerHoldsSlot={viewerHoldsSlot}
               />
               {!isAuthor && <FinePrint d={DISCLAIMERS.verifyBeforeHire} inset={false} className="pt-1 text-center" />}
+              {!isAuthor && <FinePrint d={DISCLAIMERS.userContent} inset={false} className="text-center" />}
             </section>
 
             <DemandStatsPanel demandId={demand.id} />
@@ -433,7 +434,7 @@ export default async function DemandDetailPage({ params }: PageProps) {
                   </ReportButton>
                 )}
                 <Link
-                  href="/terms"
+                  href="/legal/community-guidelines"
                   className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-neutral-50 dark:hover:bg-neutral-900"
                 >
                   <FileText className="h-4 w-4 text-neutral-400 light:text-neutral-500" />

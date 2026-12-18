@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 import { Image as ImageIcon, Loader2, X, BarChart3, MapPin, SmilePlus, Plus, AtSign } from "lucide-react";
 import { EmojiPopover } from "@/components/emoji-popover";
 import { MAX_FORUM_MEDIA, MAX_FORUM_TEXT } from "@/lib/validation/forum";
@@ -52,6 +53,8 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // IT Rules 2026: the author declares AI-generated or altered media.
+  const [aiGenerated, setAiGenerated] = useState(false);
   // On the main feed, the Post drawer can hand off to this composer ("A feed post").
   const { registerFeedComposer } = usePostModal();
   useEffect(() => {
@@ -96,7 +99,8 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
   }
 
   /** Uploads one file; null means it failed and the user has been told why. */
-  async function uploadMedia(file: File) {
+  async function uploadMedia(original: File) {
+    const file = await stripImageMetadata(original);
     const signRes = await fetch("/api/uploads/sign", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,6 +164,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
           lat: location?.lat,
           lng: location?.lng,
           poll: cleanOptions.length >= 2 ? { options: cleanOptions } : undefined,
+          aiGenerated: uploaded.length > 0 ? aiGenerated : undefined,
         }),
       });
       const data = await res.json();
@@ -171,6 +176,7 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
       onPosted(data.post);
       setText("");
       clearAttachment();
+      setAiGenerated(false);
       setPollOpen(false);
       setPollOptions(["", ""]);
       setLocation(null);
@@ -232,6 +238,17 @@ export function ForumComposer({ isPro, communityId, isMember, onPosted, variant 
             </div>
           ))}
         </div>
+      )}
+      {media.length > 0 && (
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-[12.5px] text-neutral-500 dark:text-neutral-400">
+          <input
+            type="checkbox"
+            checked={aiGenerated}
+            onChange={(e) => setAiGenerated(e.target.checked)}
+            className="h-4 w-4 shrink-0 accent-brand-600"
+          />
+          This photo or video is AI-generated or edited to look real
+        </label>
       )}
 
       {pollOpen && (

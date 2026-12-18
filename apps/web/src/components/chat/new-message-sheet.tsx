@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { toast } from "sonner";
 import { ChevronRight, Loader2, Mail, MessageCircle, Search, UserPlus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { celebrate } from "@/components/celebration";
 import { PresenceAvatar } from "./chat-primitives";
+import { SheetGlass } from "@/components/ui/apple-glass";
+import { haptic } from "@/lib/haptics";
 
 interface Person {
   kind: "user";
@@ -52,7 +54,21 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
   const [invite, setInvite] = useState({ name: "", email: "", phone: "" });
   const [sendingEmail, setSendingEmail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragControls = useDragControls();
   useEffect(() => setMounted(true), []);
+
+  // Page behind stays put while the sheet is up; Escape closes it.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -188,26 +204,59 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
     <AnimatePresence>
       {open && (
         <motion.div
+          key="new-msg-scrim"
+          aria-hidden
+          className="fixed inset-0 z-[94] bg-black/45"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        />
+      )}
+      {open && (
+        <motion.div
           key="new-msg"
           role="dialog"
           aria-modal="true"
           aria-label="New message"
-          className="fixed inset-0 z-[95] flex flex-col bg-black text-white light:bg-neutral-50 light:text-neutral-900"
-          initial={{ y: "100%" }}
+          data-app-sheet=""
+          className="liquid-glass-sheet fixed inset-x-2 bottom-2 top-[max(env(safe-area-inset-top),2.5rem)] z-[95] mx-auto flex max-w-md flex-col overflow-hidden rounded-[32px] text-white light:text-neutral-900"
+          initial={{ y: "110%" }}
           animate={{ y: 0 }}
-          exit={{ y: "100%" }}
-          transition={{ type: "spring", stiffness: 380, damping: 40 }}
+          exit={{ y: "110%" }}
+          transition={{ type: "spring", stiffness: 380, damping: 38, mass: 0.9 }}
+          drag="y"
+          dragListener={false}
+          dragControls={dragControls}
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.7 }}
+          onDragEnd={(_, info) => {
+            if (info.offset.y > 90 || info.velocity.y > 500) {
+              void haptic("light");
+              onClose();
+            }
+          }}
         >
-          <div className="flex shrink-0 items-center justify-between px-3 pb-2 pt-[max(env(safe-area-inset-top),0.75rem)]">
-            <button type="button" onClick={onClose} className="h-10 rounded-full px-2 text-[16px] text-white/80 active:opacity-60 light:text-black/80">
-              Cancel
-            </button>
-            <p className="text-[17px] font-semibold">New message</p>
-            <span className="w-[60px]" />
+          <SheetGlass />
+          {/* Grab area: drag the top of the sheet down to close (the list below scrolls normally) */}
+          <div className="shrink-0 touch-none" onPointerDown={(e) => dragControls.start(e)}>
+            <span aria-hidden className="mx-auto mt-2 block h-[5px] w-9 rounded-full bg-white/30 light:bg-black/20" />
+            <div className="flex items-center justify-between px-4 pb-2 pt-2">
+              <span className="w-9" />
+              <p className="text-[17px] font-semibold">New message</p>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="liquid-glass-btn flex h-9 w-9 items-center justify-center rounded-full text-white/85 active:scale-90 light:text-black/80"
+              >
+                <X className="h-[18px] w-[18px]" />
+              </button>
+            </div>
           </div>
 
           <div className="shrink-0 px-4 pb-2">
-            <div className="flex h-11 items-center gap-2 rounded-xl bg-[#1c1c1e] px-3 light:bg-white">
+            <div className="flex h-11 items-center gap-2 rounded-full bg-white/[0.09] px-3.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] ring-1 ring-white/10 light:bg-white/70 light:shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] light:ring-black/[0.06]">
               <Search className="h-4 w-4 text-white/45 light:text-black/45" />
               <input
                 ref={inputRef}
@@ -232,8 +281,8 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
               onClick={() => startInvite(suggestion?.prefill ?? {})}
               className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-white/5 light:active:bg-black/[0.03]"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#3B7BF8] to-[#7C3AED]">
-                <UserPlus className="h-5 w-5" />
+              <span className="liquid-glass-btn flex h-12 w-12 items-center justify-center rounded-full text-white light:text-neutral-900">
+                <UserPlus className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] font-medium">{suggestion?.label ?? "Invite someone to xivago"}</span>
@@ -251,7 +300,7 @@ export function NewMessageSheet({ open, onClose }: { open: boolean; onClose: () 
                   transition={{ type: "spring", stiffness: 420, damping: 40 }}
                   className="overflow-hidden"
                 >
-                  <div className="mx-4 mb-3 space-y-2.5 rounded-2xl bg-[#1c1c1e] p-4 light:bg-white">
+                  <div className="mx-4 mb-3 space-y-2.5 rounded-[22px] bg-white/[0.07] p-4 ring-1 ring-white/10 light:bg-white/60 light:ring-black/[0.06]">
                     <Field label="Name (optional)" value={invite.name} onChange={(name) => setInvite((v) => ({ ...v, name }))} placeholder="Their name" />
                     <Field
                       label="Email"
@@ -355,7 +404,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={cn("mt-1 h-11 w-full rounded-xl bg-black/40 px-3 text-[16px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#3B7BF8] light:bg-white light:ring-black/10 light:placeholder:text-black/30")}
+        className={cn("mt-1 h-11 w-full rounded-xl bg-black/25 px-3 text-[16px] outline-none ring-1 ring-white/10 placeholder:text-white/30 focus:ring-[#3B7BF8] light:bg-white light:ring-black/10 light:placeholder:text-black/30")}
       />
     </label>
   );

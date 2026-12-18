@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmSpotTerms } from "@/components/purpose-consent";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -70,7 +71,7 @@ export function SlotStrip({
       router.push(`/login?callbackUrl=/demands/${demandId}`);
       return;
     }
-    setPurchasing(true);
+    void confirmSpotTerms(demandId, false).then((ok) => ok && setPurchasing(true));
   }
 
   function requestSlot(auth: CreditAuth) {

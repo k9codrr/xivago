@@ -1,3 +1,4 @@
+import { isTextClean } from "@/lib/text-moderation";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
     }
     const parsed = ratingCreateSchema.safeParse(body);
     if (!parsed.success) return apiValidationError(parsed.error);
+    if (parsed.data.comment && !isTextClean(parsed.data.comment)) {
+      return apiError(422, "TEXT_MODERATION_FAILED", "Please remove offensive words from your review.");
+    }
 
     const bid = await prisma.bid.findUnique({
       where: { id: parsed.data.bidId },

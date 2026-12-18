@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { prisma, type Prisma } from "@/lib/db";
+import { CONSENT_PURPOSES, type ConsentPurpose } from "@/lib/consent-purposes";
 
 /**
  * Version of the Terms of Service + Privacy Policy a user agrees to. Bump it
@@ -8,7 +9,7 @@ import { prisma, type Prisma } from "@/lib/db";
  * changes in a way users must re-accept: every user then sees the consent
  * screen again on their next visit, and a new ConsentLog row is written.
  */
-export const POLICY_VERSION = "2026-11-15";
+export const POLICY_VERSION = "2026-12-18";
 
 export const CONSENT_SOURCES = ["SIGNUP", "LOGIN", "PROMPT"] as const;
 export type ConsentSource = (typeof CONSENT_SOURCES)[number];
@@ -73,4 +74,68 @@ export async function recordConsent(
     where: { id: input.userId },
     data: { consentVersion: POLICY_VERSION, consentAcceptedAt: now, ageConfirmedAt: now },
   });
+}
+
+// ── Purpose-specific consents (lib/consent-purposes.ts) ─────────────────────
+
+
+type Db = Prisma.TransactionClient | typeof prisma;
+
+/**
+ * Give or withdraw one purpose's consent: one ConsentLog row (the audit
+ * trail) and the current state in UserConsent.
+ */
+export async function recordPurposeConsent(
+  db: Db,
+  input: {
+    userId: string;
+    purpose: ConsentPurpose;
+    granted: boolean;
+    source: string;
+    checkboxEvents?: CheckboxEvents;
+    context?: Prisma.InputJsonValue;
+    ipAddress: string | null;
+    userAgent: string | null;
+  },
+) {
+  const version = CONSENT_PURPOSES[input.purpose].version;
+  await db.consentLog.create({
+    data: {
+      userId: input.userId,
+      policyVersion: version,
+      purpose: input.purpose,
+      granted: input.granted,
+      source: input.source.slice(0, 20),
+      checkboxEvents: input.checkboxEvents?.length ? input.checkboxEvents : undefined,
+      context: input.context,
+      ipAddress: input.ipAddress,
+      userAgent: input.userAgent,
+    },
+  });
+  // UNLOCK_OBLIGATIONS is per unlock: logged each time, no standing state.
+  if (input.purpose === "UNLOCK_OBLIGATIONS") return;
+  await db.userConsent.upsert({
+    where: { userId_purpose: { userId: input.userId, purpose: input.purpose } },
+    update: { granted: input.granted, version },
+    create: { userId: input.userId, purpose: input.purpose, granted: input.granted, version },
+  });
+}
+
+/** Current state of every purpose for one user: granted on the current notice version. */
+export async function getPurposeConsents(userId: string): Promise<Record<ConsentPurpose, boolean>> {
+  const rows = await prisma.userConsent.findMany({ where: { userId }, select: { purpose: true, granted: true, version: true } });
+  const out = Object.fromEntries(Object.keys(CONSENT_PURPOSES).map((k) => [k, false])) as Record<ConsentPurpose, boolean>;
+  for (const r of rows) {
+    const p = r.purpose as ConsentPurpose;
+    if (p in CONSENT_PURPOSES) out[p] = r.granted && r.version === CONSENT_PURPOSES[p].version;
+  }
+  return out;
+}
+
+export async function hasPurposeConsent(userId: string, purpose: ConsentPurpose): Promise<boolean> {
+  const row = await prisma.userConsent.findUnique({
+    where: { userId_purpose: { userId, purpose } },
+    select: { granted: true, version: true },
+  });
+  return Boolean(row?.granted && row.version === CONSENT_PURPOSES[purpose].version);
 }

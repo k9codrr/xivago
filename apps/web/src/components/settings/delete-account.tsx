@@ -93,7 +93,7 @@ export function DeleteAccount() {
       <div className="card-shell p-4">
         <p className="text-sm text-neutral-500">
           Permanently delete your account and everything you&apos;ve posted. This can&apos;t be undone.{" "}
-          <Link href="/privacy" className="underline">
+          <Link href="/legal/delete-account" className="underline">
             Privacy Policy
           </Link>
         </p>
@@ -179,7 +179,7 @@ export function DeleteAccount() {
               <li>Your credits ({"you can't get them back"})</li>
             </ul>
             <p className="mt-3 text-xs text-white/40 light:text-black/40">
-              Withdraw any credits you bought before deleting. An active PRO subscription is cancelled. By law we keep
+              Ask for a refund of any unspent credits you bought before deleting. An active PRO subscription is cancelled. By law we keep
               your payment and invoice records (with your name, email and phone) for 8 years, and a record that the
               account was deleted.
             </p>

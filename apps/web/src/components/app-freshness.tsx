@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const REFRESH_AFTER_HIDDEN_MS = 60_000;
 
 /** Pages a signed-out visitor may stay on (mirrors PUBLIC_PREFIXES in middleware.ts). */
-const PUBLIC_PAGES = ["/login", "/signup", "/privacy", "/terms"];
+const PUBLIC_PAGES = ["/login", "/signup", "/privacy", "/terms", "/legal"];
 
 function isPublicPage(pathname: string) {
   return PUBLIC_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

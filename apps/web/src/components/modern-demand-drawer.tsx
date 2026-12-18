@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmSpotTerms } from "@/components/purpose-consent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -301,7 +302,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
       router.push(`/login?callbackUrl=/demands/${demand.id}`);
       return;
     }
-    setPurchasing(true);
+    void confirmSpotTerms(demand.id, isOffer).then((ok) => ok && setPurchasing(true));
   }
 
   function requestSlot(auth: CreditAuth) {
@@ -401,7 +402,7 @@ export function ModernDemandDrawer({ demand, open, onClose }: ModernDemandDrawer
     }
     if (!alreadyHolds) {
       toast.info("Grab a spot first to send an offer.");
-      setPurchasing(true);
+      void confirmSpotTerms(demand.id, isOffer).then((ok) => ok && setPurchasing(true));
       return;
     }
     setOfferOpen(true);

@@ -12,12 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/ui/field-error";
-import { ContinueConsentNotice } from "@/components/consent-checkbox";
-import { consentByContinuing, saveContinueConsent } from "@/lib/consent-client";
+import { ConsentCheckbox, MarketingCheckbox, SignupPrivacyNotice } from "@/components/consent-checkbox";
+import { savePendingConsent, savePendingMarketing, useConsentCheckbox } from "@/lib/consent-client";
 
 export default function SignupPage() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  // DPDP Act s.6: unticked boxes, ticked by the user before anything is sent.
+  const consent = useConsentCheckbox();
+  const [marketing, setMarketing] = useState(false);
 
   const {
     register,
@@ -27,7 +30,7 @@ export default function SignupPage() {
     formState: { errors },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
-    // Continuing = agreeing (see the notice above the button), so both are set up front.
+    // The real answers come from the checkboxes below (see onSubmit).
     defaultValues: { role: "VENDOR", acceptedTerms: true, ageConfirmed: true },
   });
 
@@ -38,13 +41,23 @@ export default function SignupPage() {
   }, [setValue]);
 
   async function onSubmit(values: SignupInput) {
+    if (!consent.checked) {
+      toast.error("Please confirm you're 18+ and accept the Terms to create an account.");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Logged in ConsentLog exactly as before, stamped at the moment they continued.
-        body: JSON.stringify({ ...values, acceptedTerms: true, ageConfirmed: true, consentEvents: consentByContinuing() }),
+        // Every tick / untick of the boxes is logged in ConsentLog with the account.
+        body: JSON.stringify({
+          ...values,
+          acceptedTerms: consent.termsChecked,
+          ageConfirmed: consent.ageChecked,
+          marketingOptIn: marketing,
+          consentEvents: consent.events,
+        }),
       });
       const data = await res.json();
 
@@ -143,11 +156,13 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <ContinueConsentNotice className="text-left text-neutral-500" linkClassName="text-brand-600" />
+            <ConsentCheckbox consent={consent} className="text-neutral-600" linkClassName="text-brand-600" />
+            <MarketingCheckbox checked={marketing} onChange={setMarketing} className="mt-2.5 text-neutral-600" />
+            <SignupPrivacyNotice className="mt-3 text-neutral-500" linkClassName="text-brand-600" />
             <FieldError message={errors.ageConfirmed?.message ?? errors.acceptedTerms?.message} />
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button type="submit" className="w-full" disabled={submitting || !consent.checked}>
             {submitting ? "Creating account…" : "Create account"}
           </Button>
         </form>
@@ -162,8 +177,10 @@ export default function SignupPage() {
           type="button"
           variant="outline"
           className="w-full"
+          disabled={!consent.checked}
           onClick={() => {
-            saveContinueConsent();
+            savePendingConsent(consent.events);
+            savePendingMarketing(marketing);
             signIn("facebook", { callbackUrl: "/onboarding" });
           }}
         >

@@ -202,6 +202,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               phone: true,
               createdAt: true,
               onboardedAt: true,
+              lastActiveAt: true,
               subscription: { select: { status: true } },
             },
           });
@@ -225,6 +226,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.createdAt = fresh.createdAt.toISOString();
         token.onboarded = fresh.onboardedAt != null;
         token.isPro = fresh.subscription?.status === "ACTIVE";
+        // Last activity, at most once a day (inactive-account clean-up, Privacy
+        // Policy s.9). Fire-and-forget so it never slows a request.
+        if (!fresh.lastActiveAt || Date.now() - fresh.lastActiveAt.getTime() > 86_400_000) {
+          void prisma.user
+            .update({ where: { id: userId }, data: { lastActiveAt: new Date(), inactivityNoticeAt: null } })
+            .catch(() => {});
+        }
       }
 
       return token;

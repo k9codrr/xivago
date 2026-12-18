@@ -3,6 +3,7 @@ import { prisma, ensureUsernames, isUsernameAvailable, Prisma } from "@/lib/db";
 import { requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
 import { apiError, apiValidationError } from "@/lib/api-response";
 import { profileEditSchema } from "@/lib/validation/profile";
+import { areFieldsClean } from "@/lib/text-moderation";
 import { normalizeProfileCategories } from "@/lib/category-selection";
 import { z } from "zod";
 import { requestMeta } from "@/lib/consent";
@@ -75,6 +76,16 @@ export async function PATCH(req: NextRequest) {
     const parsed = profileEditSchema.safeParse(profileBody);
     if (!parsed.success) return apiValidationError(parsed.error);
     const data = parsed.data;
+    // Word filter on public profile text (Apple 1.2, Google Play UGC policy).
+    {
+      const d = data as Record<string, unknown>;
+      const texts = ["name", "username", "bio", "headline", "companyName", "location"].map((k) =>
+        typeof d[k] === "string" ? (d[k] as string) : null,
+      );
+      if (!areFieldsClean(...texts)) {
+        return apiError(422, "TEXT_MODERATION_FAILED", "Please remove offensive words from your profile.");
+      }
+    }
     // Category picks are optional in the payload; older clients that don't
     // send them leave the stored picks untouched.
     if (data.username !== undefined && !(await isUsernameAvailable(prisma, data.username, user.id))) {

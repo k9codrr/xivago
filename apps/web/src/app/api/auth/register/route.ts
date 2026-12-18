@@ -6,7 +6,7 @@ import { apiError, apiValidationError } from "@/lib/api-response";
 import { env } from "@/lib/env";
 import { applyReferral, findReferrer, ReferralError, REFERRAL_ERROR_MESSAGES } from "@/lib/referrals";
 import { deliverPendingNotifications } from "@/lib/notifications";
-import { recordConsent, requestMeta } from "@/lib/consent";
+import { recordConsent, recordPurposeConsent, requestMeta } from "@/lib/consent";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
   const parsed = registerPayloadSchema.safeParse(body);
   if (!parsed.success) return apiValidationError(parsed.error);
-  const { name, email, password, role, consentEvents } = parsed.data;
+  const { name, email, password, role, consentEvents, marketingOptIn } = parsed.data;
   const referralCode = parsed.data.referralCode?.trim() || null;
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -65,6 +65,15 @@ export async function POST(req: NextRequest) {
         ageConfirmed: true, // enforced by registerPayloadSchema
         ...requestMeta(req.headers),
       });
+      if (marketingOptIn) {
+        await recordPurposeConsent(tx, {
+          userId: created.id,
+          purpose: "MARKETING",
+          granted: true,
+          source: "SIGNUP",
+          ...requestMeta(req.headers),
+        });
+      }
 
       return created;
     });

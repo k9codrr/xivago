@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmSpotTerms } from "@/components/purpose-consent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -142,7 +143,7 @@ export function CinemaActions({
       return void openChat();
     }
     if (!me) return needLogin("Log in to take a response spot.");
-    setPurchasing(true);
+    void confirmSpotTerms(demand.id, isOffer).then((ok) => ok && setPurchasing(true));
   }
 
   function secondary() {
@@ -155,7 +156,7 @@ export function CinemaActions({
     if (!me) return needLogin("Log in and take a spot first to make an offer.");
     if (!alreadyHolds) {
       toast.info("Grab a spot first to send an offer.");
-      setPurchasing(true);
+      void confirmSpotTerms(demand.id, isOffer).then((ok) => ok && setPurchasing(true));
       return;
     }
     setOfferOpen(true);

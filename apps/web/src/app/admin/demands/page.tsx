@@ -60,7 +60,14 @@ interface AdminDemand {
 interface AdminReport {
   id: string;
   reference: string;
-  targetType: "DEMAND" | "USER";
+  targetType: "DEMAND" | "USER" | "MESSAGE" | "CONVERSATION" | "COMMUNITY" | "RATING";
+  targetId: string | null;
+  snapshot: {
+    name?: string;
+    comment?: string | null;
+    conversationId?: string;
+    messages?: Array<{ id: string; senderId: string; text: string; createdAt: string; attachments?: Array<{ url: string; contentType: string }> }>;
+  } | null;
   reason: string;
   details: string | null;
   createdAt: string;
@@ -164,10 +171,12 @@ export default function AdminDemandsPage() {
   }, [query]);
 
   async function resolveReport(id: string, action: "resolve" | "dismiss") {
+    // Optional note for the reporter (shown in their Settings > My reports).
+    const note = window.prompt(action === "resolve" ? "Note for the reporter (optional), e.g. what was done:" : "Note for the reporter (optional):") ?? undefined;
     const res = await fetch(`/api/admin/reports/${id}/resolve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ action, note: note?.trim() || undefined }),
     });
     if (!res.ok) { toast.error("Could not update this report."); return; }
     setReports((prev) => prev?.filter((r) => r.id !== id) ?? null);
@@ -256,7 +265,7 @@ export default function AdminDemandsPage() {
                     r.targetType === "USER" ? "bg-purple-100 text-purple-700" : "bg-red-100 text-red-700",
                   )}
                 >
-                  {r.targetType === "USER" ? "USER" : "POST"}
+                  {r.targetType === "DEMAND" ? "POST" : r.targetType}
                 </span>
                 <span className="font-mono text-neutral-500">{r.reference}</span>
                 <span className="text-neutral-400">
@@ -265,14 +274,41 @@ export default function AdminDemandsPage() {
               </div>
               <p className="text-sm font-semibold dark:text-neutral-100">{r.reason}</p>
               {r.details && <p className="text-xs text-neutral-600 dark:text-neutral-400">{r.details}</p>}
+              {r.snapshot?.messages && (
+                <div className="space-y-1 rounded-lg bg-neutral-100 p-2 text-xs dark:bg-neutral-900">
+                  <p className="font-semibold text-neutral-500">Saved copy of the reported chat (last message is the reported one)</p>
+                  {r.snapshot.messages.map((m) => (
+                    <p key={m.id} className={cn(m.id === r.targetId && "font-semibold text-red-600")}>
+                      <span className="font-mono text-neutral-400">{m.senderId === r.reportedUser?.id ? "Reported user" : "Other"}:</span>{" "}
+                      {m.text || "(attachment)"}
+                      {m.attachments?.map((a) => (
+                        <a key={a.url} href={a.url} target="_blank" rel="noreferrer" className="ml-1 text-brand-600 underline">
+                          [{a.contentType.split("/")[0]}]
+                        </a>
+                      ))}
+                    </p>
+                  ))}
+                  {r.snapshot.conversationId && (
+                    <Link href={`/chats/${r.snapshot.conversationId}`} className="text-brand-600 hover:underline">
+                      Open chat (read-only)
+                    </Link>
+                  )}
+                </div>
+              )}
+              {r.snapshot?.comment !== undefined && r.targetType === "RATING" && (
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">Rating comment: {r.snapshot.comment || "(none)"}</p>
+              )}
+              {r.snapshot?.name && r.targetType === "COMMUNITY" && (
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">Community: {r.snapshot.name}</p>
+              )}
               <p className="text-xs text-neutral-500">
                 {r.demand ? (
                   <Link href={`/demands/${r.demand.id}`} className="text-brand-600 hover:underline">
                     {r.demand.summary.slice(0, 80)}
                   </Link>
-                ) : (
+                ) : r.targetType === "DEMAND" ? (
                   "Post deleted"
-                )}
+                ) : null}
                 {r.reportedUser && (
                   <>
                     {" · "}

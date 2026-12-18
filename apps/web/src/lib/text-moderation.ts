@@ -13,3 +13,8 @@ const textMatcher = new RegExpMatcher({
 export function isTextClean(text: string): boolean {
   return !textMatcher.hasMatch(text);
 }
+
+/** True when every non-empty string passed is clean. For profile fields and similar. */
+export function areFieldsClean(...values: Array<string | null | undefined>): boolean {
+  return values.every((v) => !v || isTextClean(v));
+}

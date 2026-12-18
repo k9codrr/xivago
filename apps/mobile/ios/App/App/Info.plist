@@ -67,9 +67,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Xivago uses your location to show requests and vendors near you.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Xivago uses your location to show requests and vendors near you.</string>
+	<string>Xivago uses your location, only while you use the app, to show requests and providers near you.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Xivago uses your camera to scan profile QR codes and to take photos for your posts and chats.</string>
 	<key>NSMicrophoneUsageDescription</key>

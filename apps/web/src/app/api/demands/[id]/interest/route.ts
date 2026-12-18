@@ -1,3 +1,4 @@
+import { isBlockedEitherWay } from "@/lib/blocks";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -106,6 +107,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
     if (conversation?.status === "DECLINED") {
       return apiError(403, "REQUEST_DECLINED", "This provider isn't taking messages from you.");
+    }
+    if (await isBlockedEitherWay(user.id, demand.authorId)) {
+      return apiError(403, "USER_BLOCKED", "You can't message this provider.");
     }
     if (!conversation) {
       conversation = await prisma.conversation.create({

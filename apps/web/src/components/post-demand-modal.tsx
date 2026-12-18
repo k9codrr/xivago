@@ -1361,6 +1361,7 @@
 "use client";
 
 import { BoostDaysPicker, useBoostSettings } from "@/components/boost/boost-days-picker";
+import { ensurePurposeConsent } from "@/components/purpose-consent";
 import { boostCost as boostCost_, clampBoostDays } from "@/lib/boost-shared";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1789,6 +1790,13 @@ export function PostDemandModal({ open, onClose, onFeedPost }: PostDemandModalPr
       setShowTopUpModal(true);
       return;
     }
+    // DPDP s.6: a Request shares the poster's details with providers who take
+    // a spot, so the first Request needs that consent; an Offer needs the
+    // provider declaration (Terms s.6.4). Both are asked once, unticked.
+    const ok = isRequirement
+      ? await ensurePurposeConsent("REQUEST_SHARING", { source: "POST_REQUEST" })
+      : await ensurePurposeConsent("PROVIDER_DECLARATION", { source: "POST_OFFER" });
+    if (!ok) return;
     setSubmitting(true);
   }
 

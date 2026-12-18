@@ -57,7 +57,7 @@ function mediaHref(postId: string, item: ForumAttachment, index: number): string
 }
 
 interface PostMediaProps {
-  post: Pick<ForumPost, "id" | "attachments">;
+  post: Pick<ForumPost, "id" | "attachments" | "aiGenerated">;
   className?: string;
   /** Margins and padding that let a multi-item row run to the screen edges from where it sits. */
   bleedClassName: string;
@@ -67,6 +67,12 @@ interface PostMediaProps {
 export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
   const items = post.attachments;
   if (items.length === 0) return null;
+  // IT Rules 2026: AI-generated or altered media carries a visible label.
+  const aiLabel = post.aiGenerated ? (
+    <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-black/65 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur">
+      AI-generated or edited
+    </span>
+  ) : null;
 
   if (items.length === 1) {
     return (
@@ -76,6 +82,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
         data-post-media // the feed card turns a double tap here into a like
         className={cn("relative block overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900", className)}
       >
+        {aiLabel}
         <MediaThumb item={items[0]!} className="max-h-[420px] w-full object-cover" />
       </Link>
     );
@@ -94,6 +101,7 @@ export function PostMedia({ post, className, bleedClassName }: PostMediaProps) {
           data-post-media
           className="relative h-72 w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900"
         >
+          {aiLabel}
           <MediaThumb item={item} className="h-full w-full object-cover" />
         </Link>
       ))}

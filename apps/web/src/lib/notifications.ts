@@ -39,9 +39,19 @@ export type NotificationType =
   | "post_mention"
   | "rating_received"
   | "refund_requested"
-  | "offer_interest";
+  | "offer_interest"
+  // Service notices (moderation, reports, policy reminders, account notices).
+  // Required by the IT Rules / DPDP Act, so they have no opt-out category.
+  | "content_removed"
+  | "report_update"
+  | "policy_reminder"
+  | "account_notice";
 
-const CATEGORY: Record<NotificationType, PushCategory> = {
+const CATEGORY: Record<NotificationType, PushCategory | undefined> = {
+  content_removed: undefined,
+  report_update: undefined,
+  policy_reminder: undefined,
+  account_notice: undefined,
   new_follower: "follows",
   slot_purchased: "slots",
   post_reaction: "social",
@@ -580,7 +590,7 @@ export async function notifyRefundRequestRejected(userId: string, paymentId: str
   await notify({
     userId,
     type: "credits_deducted",
-    title: "Withdrawal request declined",
+    title: "Refund request declined",
     body: clip(note, 140),
     url: REFUNDS_URL,
     entityId: `refund-request-${paymentId}`,
@@ -647,5 +657,45 @@ export async function recordFeaturedRefund(tx: Db, userId: string, amount: numbe
     url: CREDITS_URL,
     entityId: `${bidId}:${reason}`,
     data: { amount },
+  });
+}
+
+
+// ── Compliance notices ──────────────────────────────────────────────────────
+
+/**
+ * Tells a user that moderation removed their content or limited their
+ * account, why, and how to ask for a review (Terms of Use s.18.3).
+ */
+export async function notifyContentRemoved(input: {
+  userId: string;
+  what: string;
+  reason?: string | null;
+  entityId: string;
+}) {
+  const why = input.reason?.trim() ? ` Reason: ${clip(input.reason, 120)}.` : "";
+  await notify({
+    userId: input.userId,
+    type: "content_removed",
+    title: `Your ${input.what} was removed`,
+    body: `It broke our Community Guidelines or Terms.${why} Think we got it wrong? Ask for a review within 30 days.`,
+    url: "/legal/grievance",
+    entityId: `removed-${input.entityId}`,
+  });
+}
+
+/** Tells the reporter that their report was handled (Settings > My reports). */
+export async function notifyReportUpdate(userId: string, reference: string, resolved: boolean, note?: string | null) {
+  await notify({
+    userId,
+    type: "report_update",
+    title: `Report ${reference} ${resolved ? "resolved" : "closed"}`,
+    body: note?.trim()
+      ? clip(note, 140)
+      : resolved
+        ? "Thanks for reporting. We reviewed it and took action."
+        : "Thanks for reporting. We reviewed it and found no breach of our rules.",
+    url: "/settings/reports",
+    entityId: `report-${reference}`,
   });
 }

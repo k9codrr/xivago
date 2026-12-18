@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getOptionalUser, requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
+import { hiddenUserIds } from "@/lib/blocks";
 import { apiError, apiValidationError } from "@/lib/api-response";
 import { demandCreateSchema, demandFeedQuerySchema } from "@/lib/validation/demand";
 import { LOCATION_FREE_AREA_TYPES } from "@/lib/service-area";
@@ -38,8 +39,11 @@ export async function GET(req: NextRequest) {
     createdAtFilter = { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) };
   }
 
+  // Blocked either way: their requests and offers stay out of this viewer's feed.
+  const hidden = await hiddenUserIds(viewer?.id);
   const where: Prisma.DemandWhereInput = {
     AND: [
+      ...(hidden.length > 0 ? [{ authorId: { notIn: hidden } }] : []),
       {
         status: { notIn: HIDDEN_FROM_FEED },
         timelineEnd: { gt: now },

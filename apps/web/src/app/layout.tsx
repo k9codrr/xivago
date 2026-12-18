@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { PostModalProvider } from "@/components/post-modal-provider";
 import { AskXivagoProvider } from "@/components/concierge/ask-xivago-sheet";
 import { ConsentGate } from "@/components/consent-gate";
+import { PurposeConsentHost } from "@/components/purpose-consent";
 import { SwipeNavigator } from "@/components/swipe-navigator";
 import { GlobalHaptics } from "@/components/global-haptics";
 import { NativeKeyboard } from "@/components/native-keyboard";
@@ -84,6 +85,7 @@ export default function RootLayout({
               <AuthWatcher />
               <PlatformClasses />
               <ConsentGate />
+              <PurposeConsentHost />
               <GlobalHaptics />
               <NativeKeyboard />
               <NoZoom />

@@ -6,8 +6,15 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { toast } from "sonner";
 import {
+  Ban,
   Bell,
   ChevronRight,
+  Coins,
+  Database,
+  Flag,
+  LifeBuoy,
+  Scale,
+  Users,
   Compass,
   FileText,
   House,
@@ -145,6 +152,11 @@ export function SettingsForm() {
   // Pending edits on top of the saved values.
   const [draft, setDraft] = useState<Partial<Prefs>>({});
   const [panel, setPanel] = useState<Panel | null>(null);
+  // Deep link from Privacy & data: /settings?panel=delete opens that screen.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("panel");
+    if (wanted === "delete" || wanted === "password") setPanel(wanted);
+  }, []);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -358,13 +370,23 @@ export function SettingsForm() {
             <Row icon={KeyRound} tint="from-neutral-400 to-neutral-600 light:to-neutral-300" label="Password" onClick={() => setPanel("password")} />
           </Group>
 
+          <Group title="Privacy & safety" footer="Download your data, choose what you agree to, and manage who can reach you.">
+            <Row icon={Database} tint="from-sky-400 to-blue-600" label="Privacy & data" href="/settings/privacy-data" />
+            <Row icon={Ban} tint="from-rose-400 to-red-600" label="Blocked accounts" href="/settings/blocked" />
+            <Row icon={Flag} tint="from-amber-400 to-orange-600" label="My reports" href="/settings/reports" />
+          </Group>
+
           <Group title="Help">
             <Row icon={MapIcon} tint="from-teal-400 to-emerald-600" label="How xivago works" href="/guide" />
           </Group>
 
           <Group title="Legal">
-            <Row icon={Shield} tint="from-blue-400 to-indigo-600" label="Privacy Policy" href="/privacy" />
-            <Row icon={FileText} tint="from-slate-400 to-slate-600" label="Terms of Service" href="/terms" />
+            <Row icon={Shield} tint="from-blue-400 to-indigo-600" label="Privacy Policy" href="/legal/privacy" />
+            <Row icon={FileText} tint="from-slate-400 to-slate-600" label="Terms of Use" href="/legal/terms" />
+            <Row icon={Users} tint="from-emerald-400 to-teal-600" label="Community Guidelines" href="/legal/community-guidelines" />
+            <Row icon={Coins} tint="from-yellow-400 to-amber-600" label="Credits & Referral Terms" href="/legal/credits" />
+            <Row icon={LifeBuoy} tint="from-violet-400 to-purple-600" label="Grievances & contact" href="/legal/grievance" />
+            <Row icon={Scale} tint="from-slate-400 to-slate-600" label="All policies" href="/legal" />
           </Group>
 
           <Group>
@@ -474,7 +496,7 @@ export function SettingsForm() {
   );
 }
 
-function Group({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
+export function Group({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
   return (
     <section className="mb-7">
       {title && <h2 className="mb-2 px-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-neutral-500">{title}</h2>}
@@ -486,7 +508,7 @@ function Group({ title, footer, children }: { title?: string; footer?: string; c
   );
 }
 
-function Row({
+export function Row({
   icon: Icon,
   tint,
   label,

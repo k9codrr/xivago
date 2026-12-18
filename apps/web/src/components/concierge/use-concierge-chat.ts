@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatStreamEvent, DraftView, UiPart } from "@/lib/concierge/schemas";
 import type { ChatMode } from "@/lib/concierge/modes";
+import { ensurePurposeConsent } from "@/components/purpose-consent";
 
 /** Client state for the assistant: messages, the live stream, and its failure modes. */
 
@@ -145,6 +146,8 @@ export function useConciergeChat(opts: { initialConversationId?: string | null; 
     async (raw: string, options: { replaceFailed?: string; mode?: ChatMode } = {}) => {
       const text = raw.trim();
       if (!text || status === "streaming") return;
+      // DPDP s.6: ask once before the AI reads anything the user types.
+      if (!(await ensurePurposeConsent("AI_ASSISTANT", { source: "ASK_XIVAGO" }))) return;
 
       const userMsg: ChatMessage = { id: localId(), role: "user", parts: [{ type: "text", text }] };
       const replyId = localId();

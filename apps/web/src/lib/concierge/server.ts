@@ -1,3 +1,4 @@
+import { hasPurposeConsent } from "@/lib/consent";
 import "server-only";
 import { env } from "@/lib/env";
 import { getOptionalUser } from "@/lib/guards";
@@ -84,6 +85,7 @@ const limiter = createRateLimiter(env.CONCIERGE_RATE_PER_MIN, env.CONCIERGE_RATE
 export const conciergeDeps: ChatHandlerDeps = {
   getUser: conciergeUser,
   isEnabledFor: isConciergeEnabledFor,
+  hasConsent: (userId) => hasPurposeConsent(userId, "AI_ASSISTANT"),
   getProvider: conciergeProvider,
   data: prismaConciergeData,
   store: prismaConversationStore,

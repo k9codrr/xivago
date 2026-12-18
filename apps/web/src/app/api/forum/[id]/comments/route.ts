@@ -1,3 +1,4 @@
+import { hiddenUserIds } from "@/lib/blocks";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getOptionalUser, requireUser, UnauthorizedError, ForbiddenError } from "@/lib/guards";
@@ -33,8 +34,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
   }
 
+  // Blocked either way: their comments are hidden from this viewer.
+  const hidden = await hiddenUserIds(viewer?.id);
   const comments = await prisma.forumComment.findMany({
-    where: { messageId, deletedAt: null },
+    where: { messageId, deletedAt: null, ...(hidden.length > 0 ? { senderId: { notIn: hidden } } : {}) },
     select: COMMENT_SELECT,
     orderBy: { createdAt: "asc" },
     take,
